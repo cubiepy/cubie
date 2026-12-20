@@ -416,7 +416,7 @@ analysis.</p></li>
 equation to its time derivative.</p></li>
 <li><p><strong>state_priorities</strong> – Per-variable state-selection priority (higher values are
 preferred to stay differential states).</p></li>
-<li><p><strong>canonical_ranks</strong> – Per-variable rank from <code class="xref py py-func docutils literal notranslate"><span class="pre">variable_ranks()</span></code> used to break
+<li><p><strong>canonical_ranks</strong> – Per-variable rank from <code class="docutils literal notranslate"><span class="pre">variable_ranks</span></code> used to break
 ties between equal state priorities.</p></li>
 </ul>
 </dd>
@@ -481,7 +481,7 @@ recorded derivative equation.</p>
 when <code class="docutils literal notranslate"><span class="pre">sym</span></code> is not derived from a driver.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>ir.Sym or None</p>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">ir.Sym</span></code> or <code class="docutils literal notranslate"><span class="pre">None</span></code></p>
 </dd>
 </dl>
 </dd></dl>
@@ -520,7 +520,7 @@ numeric-coefficient terms (zero for a homogeneous
 integer-linear equation).</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a>, ir.Expr]</p>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">tuple[bool,</span> <span class="pre">ir.Expr]</span></code></p>
 </dd>
 </dl>
 </dd></dl>
@@ -547,10 +547,9 @@ integer-linear equation).</p>
 <dt class="sig sig-object py" id="cubie.odesystems.symbolic.structural.StructuralState.linear_subsys_adjmat">
 <span class="sig-name descname"><span class="pre">linear_subsys_adjmat</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">SparseMatrixCLIL</span></span></span><a class="reference internal" href="../../../_modules/cubie/odesystems/symbolic/structural/system_structure.html#StructuralState.linear_subsys_adjmat"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.odesystems.symbolic.structural.StructuralState.linear_subsys_adjmat" title="Link to this definition"></a></dt>
 <dd><p>Build the integer-linear homogeneous equation matrix.</p>
-<p>Populate <code class="docutils literal notranslate"><span class="pre">solvable_graph</span></code> and return a
-<code class="xref py py-class docutils literal notranslate"><span class="pre">SparseMatrixCLIL</span></code> for equations of the form
-<code class="docutils literal notranslate"><span class="pre">sum(c_i</span> <span class="pre">*</span> <span class="pre">v_i)</span> <span class="pre">==</span> <span class="pre">0</span></code> with small integer coefficients
-<code class="docutils literal notranslate"><span class="pre">c_i</span></code>.</p>
+<p>Populate <code class="docutils literal notranslate"><span class="pre">solvable_graph</span></code> and return a <code class="docutils literal notranslate"><span class="pre">SparseMatrixCLIL</span></code>
+for equations of the form <code class="docutils literal notranslate"><span class="pre">sum(c_i</span> <span class="pre">*</span> <span class="pre">v_i)</span> <span class="pre">==</span> <span class="pre">0</span></code> with small
+integer coefficients <code class="docutils literal notranslate"><span class="pre">c_i</span></code>.</p>
 </dd></dl>
 
 <dl class="py method">

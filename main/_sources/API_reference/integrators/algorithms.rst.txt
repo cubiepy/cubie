@@ -4,7 +4,7 @@ Algorithms
 ``cubie.integrators.algorithms``
 --------------------------------
 
-.. currentmodule:: cubie.integrators.algorithms
+.. module:: cubie.integrators.algorithms
 
 .. toctree::
    :hidden:

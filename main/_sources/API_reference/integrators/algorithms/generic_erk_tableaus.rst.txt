@@ -18,7 +18,7 @@ instances. You can pass any key from this registry to
    dictionary by algorithm name.
 
 When you pass ``algorithm="erk"`` without specifying a tableau, cubie
-uses :data:`~cubie.integrators.algorithms.generic_erk_tableaus.DEFAULT_ERK_TABLEAU`
+uses ``DEFAULT_ERK_TABLEAU``
 (Tsitouras 5(4), ``"tsit5"``).
 
 Available aliases

@@ -476,7 +476,7 @@
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
-<span class="sd">    ndarray</span>
+<span class="sd">    numpy.ndarray</span>
 <span class="sd">        Two-dimensional array in (variable, run) format where each column</span>
 <span class="sd">        is a unique combination of the supplied values.</span>
 
@@ -523,7 +523,7 @@
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
-<span class="sd">    tuple of ndarray and ndarray</span>
+<span class="sd">    tuple[numpy.ndarray, numpy.ndarray]</span>
 <span class="sd">        Pair of index and value arrays describing the combinatorial grid.</span>
 <span class="sd">        Value array is in (variable, run) format.</span>
 
@@ -577,7 +577,7 @@
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
-<span class="sd">    tuple of ndarray and ndarray</span>
+<span class="sd">    tuple[numpy.ndarray, numpy.ndarray]</span>
 <span class="sd">        Pair of index and value arrays describing the row-wise grid.</span>
 <span class="sd">        Value array is in (variable, run) format.</span>
 
@@ -652,7 +652,7 @@
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
-<span class="sd">    tuple of ndarray and ndarray</span>
+<span class="sd">    tuple[numpy.ndarray, numpy.ndarray]</span>
 <span class="sd">        Pair of index and value arrays describing the generated grid.</span>
 <span class="sd">        Value array is in (variable, run) format.</span>
 
@@ -694,7 +694,7 @@
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
-<span class="sd">    tuple of ndarray and ndarray</span>
+<span class="sd">    tuple[numpy.ndarray, numpy.ndarray]</span>
 <span class="sd">        Extended versions of ``grid1`` and ``grid2`` in (variable, run)</span>
 <span class="sd">        format aligned to the chosen strategy.</span>
 
@@ -772,7 +772,7 @@
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
-<span class="sd">    ndarray</span>
+<span class="sd">    numpy.ndarray</span>
 <span class="sd">        Two-dimensional array in (variable, run) format containing complete</span>
 <span class="sd">        parameter values for each run.</span>
 
@@ -1373,7 +1373,7 @@
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        Optional[ndarray]</span>
+<span class="sd">        numpy.ndarray or None</span>
 <span class="sd">            Two-dimensional array in (variable, run) format sized to</span>
 <span class="sd">            ``values_object`` or ``None`` when no data remain after</span>
 <span class="sd">            sanitisation.</span>
@@ -1552,7 +1552,7 @@
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        tuple[ndarray, ndarray]</span>
+<span class="sd">        tuple[numpy.ndarray, numpy.ndarray]</span>
 <span class="sd">            Aligned (states, params) arrays with matching run counts.</span>
 
 <span class="sd">        Raises</span>
@@ -1640,7 +1640,7 @@
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        ndarray</span>
+<span class="sd">        numpy.ndarray</span>
 <span class="sd">            Array in (variable, run) format at</span>
 <span class="sd">            ``tiles * plan["n_runs"] * repeats`` runs.</span>
 <span class="sd">        """</span>
@@ -1716,7 +1716,7 @@
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        tuple of ndarray and ndarray</span>
+<span class="sd">        tuple[numpy.ndarray, numpy.ndarray]</span>
 <span class="sd">            State and parameter arrays with ``dtype`` matching</span>
 <span class="sd">            ``self.precision``.</span>
 <span class="sd">        """</span>
@@ -1861,7 +1861,7 @@
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        ndarray</span>
+<span class="sd">        numpy.ndarray</span>
 <span class="sd">            2D array in (variable, run) format with defaults.</span>
 <span class="sd">        """</span>
         <span class="n">defaults</span> <span class="o">=</span> <span class="n">values_object</span><span class="o">.</span><span class="n">defaults_array</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">precision</span><span class="p">)</span>

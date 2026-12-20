@@ -631,7 +631,7 @@
 <span class="w">    </span><span class="sd">"""Order timed candidates by success tier, then fastest time.</span>
 
 <span class="sd">    The top tier holds every candidate whose success rate is at least</span>
-<span class="sd">    :data:`SUCCESS_TIER_FRACTION` of the best success rate.</span>
+<span class="sd">    ``SUCCESS_TIER_FRACTION`` of the best success rate.</span>
 <span class="sd">    """</span>
     <span class="n">timed</span> <span class="o">=</span> <span class="p">[</span><span class="n">timing</span> <span class="k">for</span> <span class="n">timing</span> <span class="ow">in</span> <span class="n">timings</span> <span class="k">if</span> <span class="n">timing</span><span class="o">.</span><span class="n">timed</span><span class="p">]</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">timed</span><span class="p">:</span>
@@ -1215,8 +1215,8 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">time</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">candidates</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Candidate</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">CandidateTiming</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Time every candidate on the staged batch, forward then back.</span>
 
-<span class="sd">        Solve each candidate :data:`SOLVES_PER_ROUND` times in each of</span>
-<span class="sd">        :data:`ROUNDS` rounds, reversing the order in the second round.</span>
+<span class="sd">        Solve each candidate ``SOLVES_PER_ROUND`` times in each of</span>
+<span class="sd">        ``ROUNDS`` rounds, reversing the order in the second round.</span>
 <span class="sd">        Record the error and no times for any rejected or failing</span>
 <span class="sd">        candidate.</span>
 <span class="sd">        """</span>

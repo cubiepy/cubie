@@ -344,10 +344,10 @@ reallocated on the next solve.</p></li>
 <li><p><strong>loop_settings</strong> – Explicit loop configuration overriding solver defaults. Keys
 such as <code class="docutils literal notranslate"><span class="pre">save_every</span></code> and <code class="docutils literal notranslate"><span class="pre">summarise_every</span></code> may also be
 supplied as keyword arguments.</p></li>
-<li><p><strong>time_logging_level</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><em>None</em><em>, </em><em>default=None</em>) – Time logging verbosity level: <code class="docutils literal notranslate"><span class="pre">&quot;silent&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;default&quot;</span></code>,
+<li><p><strong>time_logging_level</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><em>None</em>) – Time logging verbosity level: <code class="docutils literal notranslate"><span class="pre">&quot;silent&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;default&quot;</span></code>,
 <code class="docutils literal notranslate"><span class="pre">&quot;verbose&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;debug&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">None</span></code>, or <code class="docutils literal notranslate"><span class="pre">&quot;None&quot;</span></code> to disable
-timing.</p></li>
-<li><p><strong>auto_performance</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=True</em>) – When <code class="docutils literal notranslate"><span class="pre">True</span></code> (default), choose buffer locations, loop
+timing (default <code class="docutils literal notranslate"><span class="pre">None</span></code>).</p></li>
+<li><p><strong>auto_performance</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – When <code class="docutils literal notranslate"><span class="pre">True</span></code> (default), choose buffer locations, loop
 unrolling and launch residency automatically for the system and
 GPU without overriding explicit <code class="docutils literal notranslate"><span class="pre">unroll_*</span></code>, <code class="docutils literal notranslate"><span class="pre">*_location</span></code> or
 <code class="docutils literal notranslate"><span class="pre">blocksize</span></code> arguments. When <code class="docutils literal notranslate"><span class="pre">False</span></code>, restore those settings
@@ -672,7 +672,7 @@ for all observables.</p>
 <dd class="field-even"><p>Integer indices corresponding to the requested observables.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>ndarray</p>
+<dd class="field-odd"><p><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)">numpy.ndarray</a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -690,7 +690,7 @@ states.</p>
 <dd class="field-even"><p>Integer indices corresponding to the requested states.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>ndarray</p>
+<dd class="field-odd"><p><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)">numpy.ndarray</a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -874,7 +874,7 @@ n_runs) parameter values, one row per parameter given, in
 parameter name order.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Tuple[ndarray, ndarray]</p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)">numpy.ndarray</a>, <a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)">numpy.ndarray</a>]</p>
 </dd>
 </dl>
 <p class="rubric">Examples</p>

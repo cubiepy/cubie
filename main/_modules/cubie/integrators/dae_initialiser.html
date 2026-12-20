@@ -395,7 +395,7 @@
 <span class="sd">        Number of state variables.</span>
 <span class="sd">    mass_flags</span>
 <span class="sd">        Per-state mass-diagonal flags as delivered by</span>
-<span class="sd">        :attr:`~cubie.odesystems.baseODE.BaseODE.mass_diagonal_flags`:</span>
+<span class="sd">        :attr:`~cubie.odesystems.BaseODE.mass_diagonal_flags`:</span>
 <span class="sd">        ``True`` for a differential row, ``False`` for a torn</span>
 <span class="sd">        algebraic row.</span>
 <span class="sd">    dae_initialisation</span>
@@ -934,7 +934,8 @@
 <span class="sd">        updates</span>
 <span class="sd">            Mapping of setting names to new values.</span>
 <span class="sd">        silent</span>
-<span class="sd">            Whether :meth:`update` ignores unrecognised names.</span>
+<span class="sd">            Whether :meth:`~cubie.CUDAFactory.CUDAFactory.update`</span>
+<span class="sd">            ignores unrecognised names.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>

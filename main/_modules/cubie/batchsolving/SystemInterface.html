@@ -425,7 +425,7 @@
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        ndarray</span>
+<span class="sd">        numpy.ndarray</span>
 <span class="sd">            Array of integer indices corresponding to the provided</span>
 <span class="sd">            identifiers.</span>
 <span class="sd">        """</span>
@@ -456,7 +456,7 @@
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        ndarray</span>
+<span class="sd">        numpy.ndarray</span>
 <span class="sd">            Array of integer indices corresponding to the provided</span>
 <span class="sd">            identifiers.</span>
 <span class="sd">        """</span>
@@ -484,8 +484,9 @@
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        ndarray</span>
-<span class="sd">            Array of integer indices corresponding to the provided identifiers.</span>
+<span class="sd">        numpy.ndarray</span>
+<span class="sd">            Array of integer indices corresponding to the provided</span>
+<span class="sd">            identifiers.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">parameters</span><span class="o">.</span><span class="n">get_indices</span><span class="p">(</span><span class="n">keys_or_indices</span><span class="p">,</span> <span class="n">silent</span><span class="o">=</span><span class="n">silent</span><span class="p">)</span></div>
 
@@ -597,7 +598,7 @@
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        Tuple[Optional[np.ndarray], Optional[np.ndarray]]</span>
+<span class="sd">        tuple[numpy.ndarray or None, numpy.ndarray or None]</span>
 <span class="sd">            Tuple of (state_indices, observable_indices). Returns</span>
 <span class="sd">            ``(None, None)`` when labels is None.</span>
 
@@ -662,7 +663,7 @@
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        Tuple[np.ndarray, np.ndarray]</span>
+<span class="sd">        tuple[numpy.ndarray, numpy.ndarray]</span>
 <span class="sd">            Final (state_indices, observable_indices) arrays.</span>
 
 <span class="sd">        Notes</span>

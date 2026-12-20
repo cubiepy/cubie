@@ -315,7 +315,7 @@
 <ul class="simple">
 <li><p>Solve many problems at once (thousands if possible).</p></li>
 <li><p>Reduce the number of variables and samples you save or summarise.</p></li>
-<li><p>Reuse existing <code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code> instances.</p></li>
+<li><p>Reuse existing <a class="reference internal" href="../../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver" title="cubie.batchsolving.solver.Solver"><code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code></a> instances.</p></li>
 </ul>
 </section>
 <section id="parallelism">
@@ -356,7 +356,8 @@ how cubie decides which parameters are fixed.</p>
 <h2>Profiling with TimeLogger<a class="headerlink" href="#profiling-with-timelogger" title="Link to this heading"></a></h2>
 <p>Cubie includes a built-in profiler that logs the time spent in each
 phase of a solve. You can enable it with <code class="docutils literal notranslate"><span class="pre">time_logging_level</span></code> on
-<code class="xref py py-func docutils literal notranslate"><span class="pre">solve_ivp()</span></code> or <code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code>:</p>
+<a class="reference internal" href="../../API_reference/batchsolving/solve_ivp.html#cubie.batchsolving.solver.solve_ivp" title="cubie.batchsolving.solver.solve_ivp"><code class="xref py py-func docutils literal notranslate"><span class="pre">solve_ivp()</span></code></a> or
+<a class="reference internal" href="../../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver" title="cubie.batchsolving.solver.Solver"><code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code></a>:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">cubie</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">qb</span>
 
@@ -408,7 +409,7 @@ hold them, slower once they spill) or in shared memory (a limited
 resource per block). With <code class="docutils literal notranslate"><span class="pre">auto_performance=True</span></code> (the default), cubie
 picks buffer locations, loop unrolling and launch size from your system
 and GPU. You can measure the fastest combination directly with
-<code class="xref py py-meth docutils literal notranslate"><span class="pre">optimize()</span></code>, or set any buffer’s location yourself
+<a class="reference internal" href="../../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.optimize" title="cubie.batchsolving.solver.Solver.optimize"><code class="xref py py-meth docutils literal notranslate"><span class="pre">optimize()</span></code></a>, or set any buffer’s location yourself
 with its <code class="docutils literal notranslate"><span class="pre">*_location</span></code> option (see
 <a class="reference internal" href="../using_the_solver/configuration.html"><span class="doc">Solver Options</span></a>).</p>
 </section>
@@ -419,8 +420,9 @@ into GPU code. Cubie caches compiled kernels on disk so later solves
 with the same settings skip compilation (see
 <a class="reference internal" href="../advanced/caching.html"><span class="doc">Caching and Recompilation</span></a>). Even with the disk cache, if you
 plan to run multiple batches with the same system, create one
-<code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code> and call <code class="xref py py-meth docutils literal notranslate"><span class="pre">solve()</span></code> repeatedly
-instead of calling <code class="xref py py-func docutils literal notranslate"><span class="pre">solve_ivp()</span></code>. Reusing the solver keeps
+<a class="reference internal" href="../../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver" title="cubie.batchsolving.solver.Solver"><code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code></a> and call
+<a class="reference internal" href="../../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.solve" title="cubie.batchsolving.solver.Solver.solve"><code class="xref py py-meth docutils literal notranslate"><span class="pre">solve()</span></code></a> repeatedly
+instead of calling <a class="reference internal" href="../../API_reference/batchsolving/solve_ivp.html#cubie.batchsolving.solver.solve_ivp" title="cubie.batchsolving.solver.solve_ivp"><code class="xref py py-func docutils literal notranslate"><span class="pre">solve_ivp()</span></code></a>. Reusing the solver keeps
 the compiled kernel and GPU buffers ready between batches.</p>
 </section>
 </section>

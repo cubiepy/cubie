@@ -405,41 +405,49 @@
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    precision : PrecisionDType</span>
+<span class="sd">    precision : ``PrecisionDType``</span>
 <span class="sd">        Floating-point precision for device calculations.</span>
 <span class="sd">    solver_width : int</span>
 <span class="sd">        Length of the linear system vectors (must be at least ``1``).</span>
-<span class="sd">    norm_fn : Callable, optional</span>
+<span class="sd">    norm_fn : collections.abc.Callable or None</span>
 <span class="sd">        Compiled norm device function for convergence checks.</span>
-<span class="sd">    zero_initial_guess : bool, default=False</span>
+<span class="sd">    zero_initial_guess : bool</span>
 <span class="sd">        Whether the caller is guaranteed to zero ``x`` before every</span>
-<span class="sd">        solve. When ``True``, skip evaluating ``A @ x`` for the initial</span>
-<span class="sd">        residual. Set at construction only. ``update()`` ignores this</span>
-<span class="sd">        field while ``settings_dict`` preserves it across linear-solver</span>
-<span class="sd">        swaps.</span>
-<span class="sd">    norm_reference : {"state", "base_state"}, default="state"</span>
+<span class="sd">        solve (default ``False``). When ``True``, skip evaluating</span>
+<span class="sd">        ``A @ x`` for the initial residual. Set at construction only.</span>
+<span class="sd">        ``update()`` ignores this field while ``settings_dict``</span>
+<span class="sd">        preserves it across linear-solver swaps.</span>
+<span class="sd">    norm_reference : str</span>
 <span class="sd">        Device-function argument passed as the scaling reference to the</span>
-<span class="sd">        weighted norm. Use ``"state"`` for direct linear solves where</span>
+<span class="sd">        weighted norm (``"state"`` or ``"base_state"``, default</span>
+<span class="sd">        ``"state"``). Use ``"state"`` for direct linear solves where</span>
 <span class="sd">        the first argument is the model state, or ``"base_state"`` for</span>
 <span class="sd">        Newton-owned solves where the first argument is the stage</span>
 <span class="sd">        increment.</span>
-<span class="sd">    lu_factor_location : {"local", "shared"}, default="local"</span>
-<span class="sd">        Memory location for the direct LU factor buffer.</span>
-<span class="sd">    preconditioned_vec_location : {"local", "shared"}, default="local"</span>
-<span class="sd">        Memory location for the MR/SD preconditioned vector buffer.</span>
-<span class="sd">    temp_location : {"local", "shared"}, default="local"</span>
-<span class="sd">        Memory location for the MR/SD temporary buffer.</span>
-<span class="sd">    r0_hat_location : {"local", "shared"}, default="local"</span>
-<span class="sd">        Memory location for the BiCGSTAB shadow residual buffer.</span>
-<span class="sd">    p_location : {"local", "shared"}, default="local"</span>
-<span class="sd">        Memory location for the BiCGSTAB search direction buffer.</span>
-<span class="sd">    v_location : {"local", "shared"}, default="local"</span>
-<span class="sd">        Memory location for the BiCGSTAB operator-product buffer.</span>
-<span class="sd">    tmp_location : {"local", "shared"}, default="local"</span>
-<span class="sd">        Memory location for the BiCGSTAB temporary buffer.</span>
-<span class="sd">    s_hat_location : {"local", "shared"}, default="local"</span>
+<span class="sd">    lu_factor_location : str</span>
+<span class="sd">        Memory location for the direct LU factor buffer (``"local"`` or</span>
+<span class="sd">        ``"shared"``, default ``"local"``).</span>
+<span class="sd">    preconditioned_vec_location : str</span>
+<span class="sd">        Memory location for the MR/SD preconditioned vector buffer</span>
+<span class="sd">        (``"local"`` or ``"shared"``, default ``"local"``).</span>
+<span class="sd">    temp_location : str</span>
+<span class="sd">        Memory location for the MR/SD temporary buffer (``"local"`` or</span>
+<span class="sd">        ``"shared"``, default ``"local"``).</span>
+<span class="sd">    r0_hat_location : str</span>
+<span class="sd">        Memory location for the BiCGSTAB shadow residual buffer</span>
+<span class="sd">        (``"local"`` or ``"shared"``, default ``"local"``).</span>
+<span class="sd">    p_location : str</span>
+<span class="sd">        Memory location for the BiCGSTAB search direction buffer</span>
+<span class="sd">        (``"local"`` or ``"shared"``, default ``"local"``).</span>
+<span class="sd">    v_location : str</span>
+<span class="sd">        Memory location for the BiCGSTAB operator-product buffer</span>
+<span class="sd">        (``"local"`` or ``"shared"``, default ``"local"``).</span>
+<span class="sd">    tmp_location : str</span>
+<span class="sd">        Memory location for the BiCGSTAB temporary buffer (``"local"``</span>
+<span class="sd">        or ``"shared"``, default ``"local"``).</span>
+<span class="sd">    s_hat_location : str</span>
 <span class="sd">        Memory location for the BiCGSTAB preconditioned residual</span>
-<span class="sd">        buffer.</span>
+<span class="sd">        buffer (``"local"`` or ``"shared"``, default ``"local"``).</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
@@ -491,20 +499,20 @@
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    max_iters : int, optional</span>
+<span class="sd">    max_iters : int or None</span>
 <span class="sd">        Maximum linear iterations per solve. Defaults to</span>
 <span class="sd">        ``ceil(1.5 * solver_width)`` when ``None``.</span>
-<span class="sd">    operator_apply_fn : Callable, optional</span>
+<span class="sd">    operator_apply_fn : collections.abc.Callable or None</span>
 <span class="sd">        Device function applying the linear operator ``F @ v``.</span>
-<span class="sd">    preconditioner_fn : Callable, optional</span>
+<span class="sd">    preconditioner_fn : collections.abc.Callable or None</span>
 <span class="sd">        Device function applying an approximate inverse preconditioner.</span>
-<span class="sd">    residual_reduction : float, optional</span>
+<span class="sd">    residual_reduction : float or None</span>
 <span class="sd">        Factor by which the weighted residual must be reduced relative</span>
 <span class="sd">        to the initial weighted right-hand side. Defaults to machine</span>
 <span class="sd">        epsilon for the configured precision when ``None``. Adaptive</span>
 <span class="sd">        runs supply the controller's minimum ``rtol``, divided by 100</span>
 <span class="sd">        for linearly implicit steps.</span>
-<span class="sd">    residual_floor : float, optional</span>
+<span class="sd">    residual_floor : float or None</span>
 <span class="sd">        Absolute term in the stopping test, in weighted-norm units</span>
 <span class="sd">        where ``1.0`` matches the ``krylov_atol`` and ``krylov_rtol``</span>
 <span class="sd">        envelope. Defaults to the square root of machine epsilon for</span>
@@ -588,26 +596,27 @@
 <span class="sd">    ----------</span>
 <span class="sd">    config_class : type</span>
 <span class="sd">        Attrs config class for the concrete linear solver.</span>
-<span class="sd">    precision : PrecisionDType</span>
+<span class="sd">    precision : ``PrecisionDType``</span>
 <span class="sd">        Floating-point precision for device calculations.</span>
 <span class="sd">    solver_width : int</span>
 <span class="sd">        Length of the right-hand side and solution vectors.</span>
-<span class="sd">    instance_label : str, default="krylov"</span>
-<span class="sd">        Prefix for tolerance and configuration settings.</span>
-<span class="sd">    norm : ScaledNorm, optional</span>
+<span class="sd">    instance_label : str</span>
+<span class="sd">        Prefix for tolerance and configuration settings (default</span>
+<span class="sd">        ``"krylov"``).</span>
+<span class="sd">    norm : :class:`~cubie.integrators.norms.ScaledNorm` or None</span>
 <span class="sd">        Weighted norm factory used for convergence checks.</span>
 <span class="sd">    **kwargs</span>
 <span class="sd">        Settings forwarded to ``config_class`` and the norm factory.</span>
 
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
-<span class="sd">    :class:`LinearSolverBaseConfig`</span>
+<span class="sd">    LinearSolverBaseConfig</span>
 <span class="sd">        Base configuration for linear solvers.</span>
-<span class="sd">    :class:`~cubie.integrators.matrix_free_solvers.MRLinearSolver`</span>
+<span class="sd">    ~cubie.integrators.matrix_free_solvers.linear_solver.MRLinearSolver</span>
 <span class="sd">        Preconditioned steepest-descent and minimal-residual solver.</span>
-<span class="sd">    :class:`~cubie.integrators.matrix_free_solvers.BiCGSTABSolver`</span>
+<span class="sd">    ~cubie.integrators.matrix_free_solvers.bicgstab_solver.BiCGSTABSolver</span>
 <span class="sd">        Preconditioned BiCGSTAB solver.</span>
-<span class="sd">    :class:`~cubie.integrators.matrix_free_solvers.LUSolver`</span>
+<span class="sd">    ~cubie.integrators.matrix_free_solvers.lu_solver.LUSolver</span>
 <span class="sd">        Direct sparse LU solver.</span>
 <span class="sd">    """</span>
 
@@ -628,13 +637,14 @@
 <span class="sd">        ----------</span>
 <span class="sd">        config_class : type</span>
 <span class="sd">            Attrs config class for the concrete linear solver.</span>
-<span class="sd">        precision : PrecisionDType</span>
+<span class="sd">        precision : ``PrecisionDType``</span>
 <span class="sd">            Floating-point precision for device calculations.</span>
 <span class="sd">        solver_width : int</span>
 <span class="sd">            Length of the right-hand side and solution vectors.</span>
-<span class="sd">        instance_label : str, default="krylov"</span>
-<span class="sd">            Prefix for tolerance and configuration settings.</span>
-<span class="sd">        norm : ScaledNorm, optional</span>
+<span class="sd">        instance_label : str</span>
+<span class="sd">            Prefix for tolerance and configuration settings (default</span>
+<span class="sd">            ``"krylov"``).</span>
+<span class="sd">        norm : :class:`~cubie.integrators.norms.ScaledNorm` or None</span>
 <span class="sd">            Weighted norm factory used for convergence checks.</span>
 <span class="sd">        **kwargs</span>
 <span class="sd">            Settings forwarded to ``config_class`` and the norm</span>
@@ -698,10 +708,11 @@
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
-<span class="sd">        updates : dict of str to Any</span>
+<span class="sd">        updates : dict</span>
 <span class="sd">            Mapping of setting names to new values.</span>
 <span class="sd">        silent : bool</span>
-<span class="sd">            Whether :meth:`update` ignores unrecognised setting names.</span>
+<span class="sd">            Whether :meth:`~cubie.CUDAFactory.CUDAFactory.update`</span>
+<span class="sd">            ignores unrecognised setting names.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>

@@ -834,7 +834,7 @@
 <span class="sd">        or ``None`` when no device answered.</span>
 <span class="sd">    registry</span>
 <span class="sd">        Mapping from instance identifiers to</span>
-<span class="sd">        :class:`InstanceMemorySettings`.</span>
+<span class="sd">        ``InstanceMemorySettings``.</span>
 <span class="sd">    stream_groups</span>
 <span class="sd">        :class:`~cubie.memory.stream_groups.StreamGroups` instance</span>
 <span class="sd">        managing CUDA stream assignments.</span>
@@ -1131,7 +1131,7 @@
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        InstanceMemorySettings</span>
+<span class="sd">        ``InstanceMemorySettings``</span>
 <span class="sd">            Memory settings registered for ``instance``.</span>
 
 <span class="sd">        Raises</span>
@@ -1192,7 +1192,7 @@
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        Stream or int</span>
+<span class="sd">        ``Stream`` or int</span>
 <span class="sd">            Dedicated CUDA stream for the group. Because each process</span>
 <span class="sd">            owns its own manager, this stream is private to the</span>
 <span class="sd">            process and synchronising it never orders against the</span>
@@ -1742,7 +1742,8 @@
 <span class="sd">        ------</span>
 <span class="sd">        TypeError</span>
 <span class="sd">            If ``requests`` is not a dictionary or contains an entry</span>
-<span class="sd">            that is not an :class:`ArrayRequest`.</span>
+<span class="sd">            that is not an</span>
+<span class="sd">            :class:`~cubie.memory.array_requests.ArrayRequest`.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">requests</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
             <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
@@ -2215,7 +2216,7 @@
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        dict of str to object</span>
+<span class="sd">        dict</span>
 <span class="sd">            Dictionary mapping labels to allocated arrays.</span>
 <span class="sd">        """</span>
         <span class="n">responses</span> <span class="o">=</span> <span class="p">{}</span>
@@ -2786,7 +2787,7 @@
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        dict of str to tuple of int</span>
+<span class="sd">        dict</span>
 <span class="sd">            Mapping from array labels to their per-chunk shapes.</span>
 
 <span class="sd">        Notes</span>

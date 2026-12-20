@@ -335,7 +335,7 @@ the stream-ordered pool’s reserve granule. Defaults to
 <li><p><strong>totalmem</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> | </em><em>None</em>) – Total GPU memory in bytes as of the last <a class="reference internal" href="#cubie.memory.mem_manager.MemoryManager.probe_device" title="cubie.memory.mem_manager.MemoryManager.probe_device"><code class="xref py py-meth docutils literal notranslate"><span class="pre">probe_device()</span></code></a>,
 or <code class="docutils literal notranslate"><span class="pre">None</span></code> when no device answered.</p></li>
 <li><p><strong>registry</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>cubie.memory.mem_manager.InstanceMemorySettings</em><em>]</em>) – Mapping from instance identifiers to
-<code class="xref py py-class docutils literal notranslate"><span class="pre">InstanceMemorySettings</span></code>.</p></li>
+<code class="docutils literal notranslate"><span class="pre">InstanceMemorySettings</span></code>.</p></li>
 <li><p><strong>stream_groups</strong> (<a class="reference internal" href="stream_groups.html#cubie.memory.stream_groups.StreamGroups" title="cubie.memory.stream_groups.StreamGroups"><em>cubie.memory.stream_groups.StreamGroups</em></a>) – <a class="reference internal" href="stream_groups.html#cubie.memory.stream_groups.StreamGroups" title="cubie.memory.stream_groups.StreamGroups"><code class="xref py py-class docutils literal notranslate"><span class="pre">StreamGroups</span></code></a> instance
 managing CUDA stream assignments.</p></li>
 <li><p><strong>pinned_max_bytes</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> | </em><em>None</em>) – Cumulative ceiling for pinned host memory in bytes, or <code class="docutils literal notranslate"><span class="pre">None</span></code>
@@ -438,7 +438,8 @@ auto pool while enforcing <code class="docutils literal notranslate"><span class
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">requests</span></code> is not a dictionary or contains an entry
-    that is not an <code class="xref py py-class docutils literal notranslate"><span class="pre">ArrayRequest</span></code>.</p>
+    that is not an
+    <a class="reference internal" href="array_request.html#cubie.memory.array_requests.ArrayRequest" title="cubie.memory.array_requests.ArrayRequest"><code class="xref py py-class docutils literal notranslate"><span class="pre">ArrayRequest</span></code></a>.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -581,7 +582,7 @@ client is collected between queueing and allocation.</p></li>
 <dd class="field-even"><p>Dictionary mapping labels to allocated arrays.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a> of str to object</p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -733,7 +734,7 @@ staging passes <code class="docutils literal notranslate"><span class="pre">Fals
 <dd class="field-even"><p>Mapping from array labels to their per-chunk shapes.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a> of str to tuple of <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a></p>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
@@ -910,7 +911,7 @@ process and synchronising it never orders against the
 device-wide default stream.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Stream or <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Stream</span></code> or int</p>
 </dd>
 </dl>
 </dd></dl>
@@ -942,7 +943,7 @@ includes idle bytes reserved in the device pool.</p>
 <dd class="field-even"><p>Memory settings registered for <code class="docutils literal notranslate"><span class="pre">instance</span></code>.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>InstanceMemorySettings</p>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">InstanceMemorySettings</span></code></p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#KeyError" title="(in Python v3.15)"><strong>KeyError</strong></a> – If the instance is not registered.</p>

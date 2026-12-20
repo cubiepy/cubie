@@ -362,11 +362,11 @@
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    precision : PrecisionDType</span>
+<span class="sd">    precision : ``PrecisionDType``</span>
 <span class="sd">        Floating-point precision for device calculations.</span>
 <span class="sd">    solver_width : int</span>
 <span class="sd">        Length of the solver vector (must be at least ``1``).</span>
-<span class="sd">    norm_fn : Callable, optional</span>
+<span class="sd">    norm_fn : collections.abc.Callable or None</span>
 <span class="sd">        Compiled norm device function for convergence checks. Updated</span>
 <span class="sd">        when the norm factory rebuilds to invalidate the solver cache.</span>
 <span class="sd">    """</span>
@@ -394,14 +394,14 @@
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    precision : PrecisionDType</span>
+<span class="sd">    precision : ``PrecisionDType``</span>
 <span class="sd">        Floating-point precision for device calculations.</span>
 <span class="sd">    solver_type : str</span>
 <span class="sd">        Prefix for tolerance and configuration settings, such as</span>
 <span class="sd">        ``"krylov"`` or ``"newton"``.</span>
 <span class="sd">    solver_width : int</span>
 <span class="sd">        Length of the solver vector.</span>
-<span class="sd">    norm : ScaledNorm, optional</span>
+<span class="sd">    norm : :class:`~cubie.integrators.norms.ScaledNorm` or None</span>
 <span class="sd">        Norm factory owned by this solver. Defaults to a new</span>
 <span class="sd">        :class:`~cubie.integrators.norms.ScaledNorm` when omitted.</span>
 <span class="sd">    **kwargs</span>
@@ -423,14 +423,14 @@
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
-<span class="sd">        precision : PrecisionDType</span>
+<span class="sd">        precision : ``PrecisionDType``</span>
 <span class="sd">            Floating-point precision for device calculations.</span>
 <span class="sd">        solver_type : str</span>
 <span class="sd">            Prefix for tolerance and configuration settings, such as</span>
 <span class="sd">            ``"krylov"`` or ``"newton"``.</span>
 <span class="sd">        solver_width : int</span>
 <span class="sd">            Length of the solver vector.</span>
-<span class="sd">        norm : ScaledNorm, optional</span>
+<span class="sd">        norm : :class:`~cubie.integrators.norms.ScaledNorm` or None</span>
 <span class="sd">            Norm factory owned by this solver.</span>
 <span class="sd">        **kwargs</span>
 <span class="sd">            Settings forwarded to the default norm factory. ``n_states``</span>
@@ -461,10 +461,11 @@
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
-<span class="sd">        updates : dict of str to Any</span>
+<span class="sd">        updates : dict</span>
 <span class="sd">            Mapping of setting names to new values.</span>
 <span class="sd">        silent : bool</span>
-<span class="sd">            Whether :meth:`update` ignores unrecognised setting names.</span>
+<span class="sd">            Whether :meth:`~cubie.CUDAFactory.CUDAFactory.update`</span>
+<span class="sd">            ignores unrecognised setting names.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>

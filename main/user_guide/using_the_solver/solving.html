@@ -314,7 +314,8 @@
 <h1>Solving ODEs<a class="headerlink" href="#solving-odes" title="Link to this heading"></a></h1>
 <section id="quick-start-with-solve-ivp">
 <h2>Quick Start with <code class="docutils literal notranslate"><span class="pre">solve_ivp</span></code><a class="headerlink" href="#quick-start-with-solve-ivp" title="Link to this heading"></a></h2>
-<p>The fastest way to get started is <code class="xref py py-func docutils literal notranslate"><span class="pre">solve_ivp()</span></code>. For a simple
+<p>The fastest way to get started is
+<a class="reference internal" href="../../API_reference/batchsolving/solve_ivp.html#cubie.batchsolving.solver.solve_ivp" title="cubie.batchsolving.solver.solve_ivp"><code class="xref py py-func docutils literal notranslate"><span class="pre">solve_ivp()</span></code></a>. For a simple
 system, you can just write the equations straight into this call as strings.
 Here we solve the Lotka–Volterra system for a batch of parameter values:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -347,7 +348,7 @@ inspect it, and <a class="reference internal" href="inputs.html"><span class="do
 <h2>The <code class="docutils literal notranslate"><span class="pre">Solver</span></code> Class<a class="headerlink" href="#the-solver-class" title="Link to this heading"></a></h2>
 <p>If you plan to solve the same system multiple times (e.g. exploring
 different parameter sets interactively), build the system once, create a
-<code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code> for it and call
+<a class="reference internal" href="../../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver" title="cubie.batchsolving.solver.Solver"><code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code></a> for it and call
 <a class="reference internal" href="../../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.solve" title="cubie.batchsolving.solver.Solver.solve"><code class="xref py py-meth docutils literal notranslate"><span class="pre">solve()</span></code></a> repeatedly. You avoid
 some overhead on each solve this way, and you don’t clutter up your solve
 calls with definitions of the system every time:</p>

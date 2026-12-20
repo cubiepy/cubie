@@ -319,15 +319,15 @@
 <dd><p>Bases: <a class="reference internal" href="base_solver.html#cubie.integrators.matrix_free_solvers.base_solver.MatrixFreeSolver" title="cubie.integrators.matrix_free_solvers.base_solver.MatrixFreeSolver"><code class="xref py py-class docutils literal notranslate"><span class="pre">MatrixFreeSolver</span></code></a></p>
 <p>Factory for Newton–Krylov nonlinear solver device functions.</p>
 <p>Wrap an inner linear solver from
-<code class="xref py py-mod docutils literal notranslate"><span class="pre">cubie.integrators.matrix_free_solvers.linear_solver_base</span></code> to
+<a class="reference internal" href="linear_solver_base.html#module-cubie.integrators.matrix_free_solvers.linear_solver_base" title="cubie.integrators.matrix_free_solvers.linear_solver_base"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cubie.integrators.matrix_free_solvers.linear_solver_base</span></code></a> to
 compute each Newton update.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>precision</strong> (<em>PrecisionDType</em>) – Floating-point precision for device calculations.</p></li>
+<li><p><strong>precision</strong> (<code class="docutils literal notranslate"><span class="pre">PrecisionDType</span></code>) – Floating-point precision for device calculations.</p></li>
 <li><p><strong>solver_width</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Length of the nonlinear solver vector.</p></li>
 <li><p><strong>linear_solver</strong> (<a class="reference internal" href="linear_solver_base.html#cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBase" title="cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBase"><em>LinearSolverBase</em></a>) – Inner linear solver built with <code class="docutils literal notranslate"><span class="pre">zero_initial_guess=True</span></code>.</p></li>
-<li><p><strong>norm</strong> (<a class="reference internal" href="../norms.html#cubie.integrators.norms.CorrectionNorm" title="cubie.integrators.norms.CorrectionNorm"><em>CorrectionNorm</em></a><em>, </em><em>optional</em>) – Correction norm factory. Defaults to a new
+<li><p><strong>norm</strong> (<a class="reference internal" href="../norms.html#cubie.integrators.norms.CorrectionNorm" title="cubie.integrators.norms.CorrectionNorm"><code class="xref py py-class docutils literal notranslate"><span class="pre">CorrectionNorm</span></code></a> or None) – Correction norm factory. Defaults to a new
 <a class="reference internal" href="../norms.html#cubie.integrators.norms.DIRKCorrectionNorm" title="cubie.integrators.norms.DIRKCorrectionNorm"><code class="xref py py-class docutils literal notranslate"><span class="pre">DIRKCorrectionNorm</span></code></a> when
 omitted.</p></li>
 <li><p><strong>**kwargs</strong> – Settings forwarded to <a class="reference internal" href="#cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylovConfig" title="cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylovConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">NewtonKrylovConfig</span></code></a> and the norm
@@ -343,10 +343,10 @@ factory, including <code class="docutils literal notranslate"><span class="pre">
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>precision</strong> (<em>PrecisionDType</em>) – Floating-point precision for device calculations.</p></li>
+<li><p><strong>precision</strong> (<code class="docutils literal notranslate"><span class="pre">PrecisionDType</span></code>) – Floating-point precision for device calculations.</p></li>
 <li><p><strong>solver_width</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Length of the nonlinear solver vector.</p></li>
 <li><p><strong>linear_solver</strong> (<a class="reference internal" href="linear_solver_base.html#cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBase" title="cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBase"><em>LinearSolverBase</em></a>) – Inner linear solver built with <code class="docutils literal notranslate"><span class="pre">zero_initial_guess=True</span></code>.</p></li>
-<li><p><strong>norm</strong> (<a class="reference internal" href="../norms.html#cubie.integrators.norms.CorrectionNorm" title="cubie.integrators.norms.CorrectionNorm"><em>CorrectionNorm</em></a><em>, </em><em>optional</em>) – Correction norm factory. Defaults to DIRK scaling.</p></li>
+<li><p><strong>norm</strong> (<a class="reference internal" href="../norms.html#cubie.integrators.norms.CorrectionNorm" title="cubie.integrators.norms.CorrectionNorm"><code class="xref py py-class docutils literal notranslate"><span class="pre">CorrectionNorm</span></code></a> or None) – Correction norm factory. Defaults to DIRK scaling.</p></li>
 <li><p><strong>**kwargs</strong> – Settings forwarded to <a class="reference internal" href="#cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylovConfig" title="cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylovConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">NewtonKrylovConfig</span></code></a> and the
 norm factory.</p></li>
 </ul>
@@ -369,8 +369,9 @@ norm factory.</p></li>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>updates</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a><em> of </em><em>str to Any</em>) – Mapping of setting names to new values.</p></li>
-<li><p><strong>silent</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Whether <code class="xref py py-meth docutils literal notranslate"><span class="pre">update()</span></code> ignores unrecognised setting names.</p></li>
+<li><p><strong>updates</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a>) – Mapping of setting names to new values.</p></li>
+<li><p><strong>silent</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Whether <a class="reference internal" href="../../cuda_factory.html#cubie.CUDAFactory.CUDAFactory.update" title="cubie.CUDAFactory.CUDAFactory.update"><code class="xref py py-meth docutils literal notranslate"><span class="pre">update()</span></code></a>
+ignores unrecognised setting names.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -492,20 +493,24 @@ solver, or <code class="docutils literal notranslate"><span class="pre">None</sp
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>precision</strong> (<em>PrecisionDType</em>) – Floating-point precision for device calculations.</p></li>
+<li><p><strong>precision</strong> (<code class="docutils literal notranslate"><span class="pre">PrecisionDType</span></code>) – Floating-point precision for device calculations.</p></li>
 <li><p><strong>solver_width</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Length of the nonlinear solver vector (must be at least <code class="docutils literal notranslate"><span class="pre">1</span></code>).</p></li>
-<li><p><strong>max_iters</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=8</em>) – Maximum Newton iterations per nonlinear solve.</p></li>
-<li><p><strong>use_cached_auxiliaries</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=False</em>) – Whether the linear solver evaluates at <code class="docutils literal notranslate"><span class="pre">step_start</span></code> using
-cached Jacobian auxiliaries (inexact Newton).</p></li>
-<li><p><strong>norm_fn</strong> (<em>Callable</em><em>, </em><em>optional</em>) – Compiled correction norm device function for convergence
+<li><p><strong>max_iters</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Maximum Newton iterations per nonlinear solve (default <code class="docutils literal notranslate"><span class="pre">8</span></code>).</p></li>
+<li><p><strong>use_cached_auxiliaries</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Whether the linear solver evaluates at <code class="docutils literal notranslate"><span class="pre">step_start</span></code> using
+cached Jacobian auxiliaries (inexact Newton, default
+<code class="docutils literal notranslate"><span class="pre">False</span></code>).</p></li>
+<li><p><strong>norm_fn</strong> (<a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" title="(in Python v3.15)"><em>collections.abc.Callable</em></a><em> or </em><em>None</em>) – Compiled correction norm device function for convergence
 checks.</p></li>
-<li><p><strong>residual_fn</strong> (<em>Callable</em><em>, </em><em>optional</em>) – Device function evaluating the nonlinear stage residual.</p></li>
-<li><p><strong>krylov_linear_solver_fn</strong> (<em>Callable</em><em>, </em><em>optional</em>) – Compiled inner linear solver device function.</p></li>
-<li><p><strong>delta_location</strong> (<em>{&quot;local&quot;</em><em>, </em><em>&quot;shared&quot;}</em><em>, </em><em>default=&quot;local&quot;</em>) – Memory location for the Newton update buffer.</p></li>
-<li><p><strong>residual_location</strong> (<em>{&quot;local&quot;</em><em>, </em><em>&quot;shared&quot;}</em><em>, </em><em>default=&quot;local&quot;</em>) – Memory location for the nonlinear residual buffer.</p></li>
-<li><p><strong>krylov_iters_local_location</strong> (<em>{&quot;local&quot;</em><em>, </em><em>&quot;shared&quot;}</em><em>, </em><em>default=&quot;local&quot;</em>) – Memory location for the single-element linear iteration counter
-buffer.</p></li>
-<li><p><strong>prev_theta_location</strong> (<em>{&quot;local&quot;</em><em>, </em><em>&quot;shared&quot;}</em><em>, </em><em>default=&quot;local&quot;</em>) – Memory location for the persistent contraction-estimate buffer.</p></li>
+<li><p><strong>residual_fn</strong> (<a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" title="(in Python v3.15)"><em>collections.abc.Callable</em></a><em> or </em><em>None</em>) – Device function evaluating the nonlinear stage residual.</p></li>
+<li><p><strong>krylov_linear_solver_fn</strong> (<a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" title="(in Python v3.15)"><em>collections.abc.Callable</em></a><em> or </em><em>None</em>) – Compiled inner linear solver device function.</p></li>
+<li><p><strong>delta_location</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Memory location for the Newton update buffer (<code class="docutils literal notranslate"><span class="pre">&quot;local&quot;</span></code> or
+<code class="docutils literal notranslate"><span class="pre">&quot;shared&quot;</span></code>, default <code class="docutils literal notranslate"><span class="pre">&quot;local&quot;</span></code>).</p></li>
+<li><p><strong>residual_location</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Memory location for the nonlinear residual buffer (<code class="docutils literal notranslate"><span class="pre">&quot;local&quot;</span></code>
+or <code class="docutils literal notranslate"><span class="pre">&quot;shared&quot;</span></code>, default <code class="docutils literal notranslate"><span class="pre">&quot;local&quot;</span></code>).</p></li>
+<li><p><strong>krylov_iters_local_location</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Memory location for the single-element linear iteration counter
+buffer (<code class="docutils literal notranslate"><span class="pre">&quot;local&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;shared&quot;</span></code>, default <code class="docutils literal notranslate"><span class="pre">&quot;local&quot;</span></code>).</p></li>
+<li><p><strong>prev_theta_location</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Memory location for the persistent contraction-estimate buffer
+(<code class="docutils literal notranslate"><span class="pre">&quot;local&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;shared&quot;</span></code>, default <code class="docutils literal notranslate"><span class="pre">&quot;local&quot;</span></code>).</p></li>
 </ul>
 </dd>
 </dl>

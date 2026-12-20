@@ -1,7 +1,7 @@
 CUBIE_RESULT_CODES
 ==================
 
-.. currentmodule:: cubie.result_codes
+.. module:: cubie.result_codes
 
 In :mod:`cubie.result_codes`, cubie defines the per-run status bit flags
 recorded on each solve and provides :func:`decode_status_codes` to decode

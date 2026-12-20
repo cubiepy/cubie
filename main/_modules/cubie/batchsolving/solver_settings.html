@@ -355,7 +355,8 @@
 <a class="viewcode-back" href="../../../API_reference/batchsolving/solver_settings.html#cubie.batchsolving.solver_settings.SolverSettings">[docs]</a>
 <span class="nd">@frozen</span><span class="p">(</span><span class="n">field_transformer</span><span class="o">=</span><span class="n">_owned_fields</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">SolverSettings</span><span class="p">(</span><span class="n">_CubieConfigBase</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Hold every setting accepted by :class:`~cubie.Solver`.</span>
+<span class="w">    </span><span class="sd">"""Hold every setting accepted by</span>
+<span class="sd">    :class:`~cubie.batchsolving.solver.Solver`.</span>
 
 <span class="sd">    Fields left unset hold ``None``. Array values are stored as</span>
 <span class="sd">    read-only copies and list values are stored as tuples.</span>
@@ -542,7 +543,8 @@
 <a class="viewcode-back" href="../../../API_reference/batchsolving/solver_settings.html#cubie.batchsolving.solver_settings.EffectiveSettings">[docs]</a>
 <span class="nd">@frozen</span><span class="p">(</span><span class="n">field_transformer</span><span class="o">=</span><span class="n">_owned_fields</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">EffectiveSettings</span><span class="p">(</span><span class="n">SolverSettings</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Hold every setting in effect for a :class:`~cubie.Solver`.</span>
+<span class="w">    </span><span class="sd">"""Hold every setting in effect for a</span>
+<span class="sd">    :class:`~cubie.batchsolving.solver.Solver`.</span>
 
 <span class="sd">    This record includes every value from :class:`SolverSettings`</span>
 <span class="sd">    together with the resolved defaults and loop flags.</span>

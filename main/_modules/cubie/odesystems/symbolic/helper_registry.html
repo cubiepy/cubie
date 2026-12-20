@@ -434,7 +434,7 @@
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
-<span class="sd">    JVPEquations</span>
+<span class="sd">    ``JVPEquations``</span>
 <span class="sd">        Ordered JVP equations and auxiliary cache-selection plan.</span>
 <span class="sd">    """</span>
     <span class="n">helpers</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">get_cached_output</span><span class="p">(</span><span class="s2">"helpers"</span><span class="p">)</span>
@@ -473,7 +473,8 @@
 <span class="sd">        system</span>
 <span class="sd">            :class:`~cubie.odesystems.SymbolicODE` being compiled.</span>
 <span class="sd">        request</span>
-<span class="sd">            Validated :class:`SolverHelperRequest`.</span>
+<span class="sd">            Validated</span>
+<span class="sd">            :class:`~cubie.odesystems.solver_helpers.SolverHelperRequest`.</span>
 <span class="sd">        func_name</span>
 <span class="sd">            Name of the factory function to emit.</span>
 
@@ -524,7 +525,8 @@
 <span class="sd">        system</span>
 <span class="sd">            :class:`~cubie.odesystems.SymbolicODE` being compiled.</span>
 <span class="sd">        request</span>
-<span class="sd">            Validated :class:`SolverHelperRequest`.</span>
+<span class="sd">            Validated</span>
+<span class="sd">            :class:`~cubie.odesystems.solver_helpers.SolverHelperRequest`.</span>
 <span class="sd">        func_name</span>
 <span class="sd">            Name of the factory function to emit.</span>
 
@@ -559,7 +561,8 @@
 <span class="sd">        system</span>
 <span class="sd">            :class:`~cubie.odesystems.SymbolicODE` being compiled.</span>
 <span class="sd">        request</span>
-<span class="sd">            :class:`SolverHelperRequest` to validate.</span>
+<span class="sd">            :class:`~cubie.odesystems.solver_helpers.SolverHelperRequest`</span>
+<span class="sd">            to validate.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
@@ -600,7 +603,8 @@
 <span class="sd">        system</span>
 <span class="sd">            :class:`~cubie.odesystems.SymbolicODE` being compiled.</span>
 <span class="sd">        request</span>
-<span class="sd">            :class:`SolverHelperRequest` to validate.</span>
+<span class="sd">            :class:`~cubie.odesystems.solver_helpers.SolverHelperRequest`</span>
+<span class="sd">            to validate.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
@@ -630,7 +634,8 @@
 <span class="sd">        system</span>
 <span class="sd">            :class:`~cubie.odesystems.SymbolicODE` being compiled.</span>
 <span class="sd">        request</span>
-<span class="sd">            Validated :class:`SolverHelperRequest`.</span>
+<span class="sd">            Validated</span>
+<span class="sd">            :class:`~cubie.odesystems.solver_helpers.SolverHelperRequest`.</span>
 <span class="sd">        func_name</span>
 <span class="sd">            Name of the factory function to emit.</span>
 
@@ -680,11 +685,14 @@
 <a class="viewcode-back" href="../../../../API_reference/odesystems/symbolic/helper_registry.html#cubie.odesystems.symbolic.helper_registry.NoPreconditioner.legal_variants">[docs]</a>
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">legal_variants</span><span class="p">(</span><span class="bp">cls</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Return every :class:`HelperVariant` as accepted by this role.</span>
+<span class="w">        </span><span class="sd">"""Return every legal helper variant for this role.</span>
+
+<span class="sd">        Accepts every</span>
+<span class="sd">        :class:`~cubie.odesystems.solver_helpers.HelperVariant`.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        frozenset[HelperVariant]</span>
+<span class="sd">        frozenset[~cubie.odesystems.solver_helpers.HelperVariant]</span>
 <span class="sd">            All helper variants. The identity copy width is sized from</span>
 <span class="sd">            the request's stacked and stage settings.</span>
 <span class="sd">        """</span>
@@ -702,7 +710,8 @@
 <span class="sd">        system</span>
 <span class="sd">            :class:`~cubie.odesystems.SymbolicODE` being compiled.</span>
 <span class="sd">        request</span>
-<span class="sd">            Validated :class:`SolverHelperRequest`.</span>
+<span class="sd">            Validated</span>
+<span class="sd">            :class:`~cubie.odesystems.solver_helpers.SolverHelperRequest`.</span>
 <span class="sd">        func_name</span>
 <span class="sd">            Name of the factory function to emit.</span>
 
@@ -742,12 +751,13 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        variant</span>
-<span class="sd">            Requested :class:`HelperVariant`.</span>
+<span class="sd">            Requested</span>
+<span class="sd">            :class:`~cubie.odesystems.solver_helpers.HelperVariant`.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        bool</span>
-<span class="sd">            ``True`` only for :attr:`HelperVariant.CACHED`.</span>
+<span class="sd">            ``True`` only for ``HelperVariant.CACHED``.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="n">variant</span> <span class="ow">is</span> <span class="n">HelperVariant</span><span class="o">.</span><span class="n">CACHED</span></div>
 
@@ -764,7 +774,8 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        request</span>
-<span class="sd">            Validated :class:`SolverHelperRequest`.</span>
+<span class="sd">            Validated</span>
+<span class="sd">            :class:`~cubie.odesystems.solver_helpers.SolverHelperRequest`.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -797,7 +808,8 @@
 <span class="sd">        system</span>
 <span class="sd">            :class:`~cubie.odesystems.SymbolicODE` being compiled.</span>
 <span class="sd">        request</span>
-<span class="sd">            Validated :class:`SolverHelperRequest`.</span>
+<span class="sd">            Validated</span>
+<span class="sd">            :class:`~cubie.odesystems.solver_helpers.SolverHelperRequest`.</span>
 <span class="sd">        func_name</span>
 <span class="sd">            Name of the factory function to emit.</span>
 
@@ -849,7 +861,7 @@
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        frozenset[HelperVariant]</span>
+<span class="sd">        frozenset[~cubie.odesystems.solver_helpers.HelperVariant]</span>
 <span class="sd">            ``PREFACTORED`` and ``PREFACTORED_STACKED``.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="nb">frozenset</span><span class="p">(</span>
@@ -869,7 +881,8 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        variant</span>
-<span class="sd">            Requested :class:`HelperVariant`.</span>
+<span class="sd">            Requested</span>
+<span class="sd">            :class:`~cubie.odesystems.solver_helpers.HelperVariant`.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -890,7 +903,8 @@
 <span class="sd">        system</span>
 <span class="sd">            :class:`~cubie.odesystems.SymbolicODE` being compiled.</span>
 <span class="sd">        request</span>
-<span class="sd">            Validated :class:`SolverHelperRequest`.</span>
+<span class="sd">            Validated</span>
+<span class="sd">            :class:`~cubie.odesystems.solver_helpers.SolverHelperRequest`.</span>
 <span class="sd">        func_name</span>
 <span class="sd">            Name of the factory function to emit.</span>
 
@@ -935,7 +949,7 @@
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        frozenset[HelperVariant]</span>
+<span class="sd">        frozenset[~cubie.odesystems.solver_helpers.HelperVariant]</span>
 <span class="sd">            ``{HelperVariant.PREFACTORED_STACKED}``.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="nb">frozenset</span><span class="p">({</span><span class="n">HelperVariant</span><span class="o">.</span><span class="n">PREFACTORED_STACKED</span><span class="p">})</span></div>
@@ -950,7 +964,8 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        variant</span>
-<span class="sd">            Requested :class:`HelperVariant`.</span>
+<span class="sd">            Requested</span>
+<span class="sd">            :class:`~cubie.odesystems.solver_helpers.HelperVariant`.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -969,7 +984,8 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        request</span>
-<span class="sd">            Validated :class:`SolverHelperRequest`.</span>
+<span class="sd">            Validated</span>
+<span class="sd">            :class:`~cubie.odesystems.solver_helpers.SolverHelperRequest`.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -1000,7 +1016,8 @@
 <span class="sd">        system</span>
 <span class="sd">            :class:`~cubie.odesystems.SymbolicODE` being compiled.</span>
 <span class="sd">        request</span>
-<span class="sd">            Validated :class:`SolverHelperRequest`.</span>
+<span class="sd">            Validated</span>
+<span class="sd">            :class:`~cubie.odesystems.solver_helpers.SolverHelperRequest`.</span>
 <span class="sd">        func_name</span>
 <span class="sd">            Name of the factory function to emit.</span>
 
@@ -1046,7 +1063,8 @@
 <span class="sd">        system</span>
 <span class="sd">            :class:`~cubie.odesystems.SymbolicODE` being compiled.</span>
 <span class="sd">        request</span>
-<span class="sd">            Validated :class:`SolverHelperRequest`.</span>
+<span class="sd">            Validated</span>
+<span class="sd">            :class:`~cubie.odesystems.solver_helpers.SolverHelperRequest`.</span>
 <span class="sd">        func_name</span>
 <span class="sd">            Name of the factory function to emit.</span>
 
@@ -1091,7 +1109,7 @@
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        frozenset[HelperVariant]</span>
+<span class="sd">        frozenset[~cubie.odesystems.solver_helpers.HelperVariant]</span>
 <span class="sd">            ``{HelperVariant.PLAIN}``.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="nb">frozenset</span><span class="p">({</span><span class="n">HelperVariant</span><span class="o">.</span><span class="n">PLAIN</span><span class="p">})</span></div>
@@ -1108,7 +1126,8 @@
 <span class="sd">        system</span>
 <span class="sd">            :class:`~cubie.odesystems.SymbolicODE` being compiled.</span>
 <span class="sd">        request</span>
-<span class="sd">            Validated :class:`SolverHelperRequest`.</span>
+<span class="sd">            Validated</span>
+<span class="sd">            :class:`~cubie.odesystems.solver_helpers.SolverHelperRequest`.</span>
 <span class="sd">        func_name</span>
 <span class="sd">            Name of the factory function to emit.</span>
 
@@ -1145,7 +1164,7 @@
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        frozenset[HelperVariant]</span>
+<span class="sd">        frozenset[~cubie.odesystems.solver_helpers.HelperVariant]</span>
 <span class="sd">            ``{HelperVariant.PLAIN}``.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="nb">frozenset</span><span class="p">({</span><span class="n">HelperVariant</span><span class="o">.</span><span class="n">PLAIN</span><span class="p">})</span></div>
@@ -1162,7 +1181,8 @@
 <span class="sd">        system</span>
 <span class="sd">            :class:`~cubie.odesystems.SymbolicODE` being compiled.</span>
 <span class="sd">        request</span>
-<span class="sd">            Validated :class:`SolverHelperRequest`.</span>
+<span class="sd">            Validated</span>
+<span class="sd">            :class:`~cubie.odesystems.solver_helpers.SolverHelperRequest`.</span>
 <span class="sd">        func_name</span>
 <span class="sd">            Name of the factory function to emit.</span>
 
@@ -1219,7 +1239,8 @@
 <span class="sd">        system</span>
 <span class="sd">            :class:`~cubie.odesystems.SymbolicODE` being compiled.</span>
 <span class="sd">        request</span>
-<span class="sd">            Validated :class:`SolverHelperRequest`.</span>
+<span class="sd">            Validated</span>
+<span class="sd">            :class:`~cubie.odesystems.solver_helpers.SolverHelperRequest`.</span>
 <span class="sd">        func_name</span>
 <span class="sd">            Name of the factory function to emit.</span>
 
@@ -1257,7 +1278,8 @@
 <span class="sd">        system</span>
 <span class="sd">            :class:`~cubie.odesystems.SymbolicODE` being compiled.</span>
 <span class="sd">        request</span>
-<span class="sd">            Validated :class:`SolverHelperRequest`.</span>
+<span class="sd">            Validated</span>
+<span class="sd">            :class:`~cubie.odesystems.solver_helpers.SolverHelperRequest`.</span>
 <span class="sd">        func_name</span>
 <span class="sd">            Name of the factory function to emit.</span>
 
@@ -1296,7 +1318,8 @@
 <span class="sd">        system</span>
 <span class="sd">            :class:`~cubie.odesystems.SymbolicODE` being compiled.</span>
 <span class="sd">        request</span>
-<span class="sd">            Validated :class:`SolverHelperRequest`.</span>
+<span class="sd">            Validated</span>
+<span class="sd">            :class:`~cubie.odesystems.solver_helpers.SolverHelperRequest`.</span>
 <span class="sd">        func_name</span>
 <span class="sd">            Name of the factory function to emit.</span>
 
@@ -1321,8 +1344,7 @@
 <span class="w">    </span><span class="sd">"""Role for the cache-preparation companion of cached helpers.</span>
 
 <span class="sd">    Attached as ``HelperResult.prepare_jac`` on every cached</span>
-<span class="sd">    Jacobian-based member and accepts only</span>
-<span class="sd">    :attr:`HelperVariant.CACHED`.</span>
+<span class="sd">    Jacobian-based member and accepts only ``HelperVariant.CACHED``.</span>
 <span class="sd">    """</span>
 
     <span class="n">name</span> <span class="o">=</span> <span class="s2">"prepare_jac"</span>
@@ -1338,7 +1360,7 @@
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        frozenset[HelperVariant]</span>
+<span class="sd">        frozenset[~cubie.odesystems.solver_helpers.HelperVariant]</span>
 <span class="sd">            ``{HelperVariant.CACHED}``.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="nb">frozenset</span><span class="p">({</span><span class="n">HelperVariant</span><span class="o">.</span><span class="n">CACHED</span><span class="p">})</span></div>
@@ -1355,7 +1377,8 @@
 <span class="sd">        system</span>
 <span class="sd">            :class:`~cubie.odesystems.SymbolicODE` being compiled.</span>
 <span class="sd">        request</span>
-<span class="sd">            Validated :class:`SolverHelperRequest`.</span>
+<span class="sd">            Validated</span>
+<span class="sd">            :class:`~cubie.odesystems.solver_helpers.SolverHelperRequest`.</span>
 <span class="sd">        func_name</span>
 <span class="sd">            Name of the factory function to emit.</span>
 
@@ -1391,7 +1414,8 @@
 <span class="sd">    system</span>
 <span class="sd">        :class:`~cubie.odesystems.SymbolicODE` being compiled.</span>
 <span class="sd">    request</span>
-<span class="sd">        Validated :class:`SolverHelperRequest`.</span>
+<span class="sd">        Validated</span>
+<span class="sd">        :class:`~cubie.odesystems.solver_helpers.SolverHelperRequest`.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>

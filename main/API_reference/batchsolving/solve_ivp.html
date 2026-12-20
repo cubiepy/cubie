@@ -323,7 +323,7 @@
 prebuilt <a class="reference internal" href="../odesystems/base_ode.html#cubie.odesystems.BaseODE" title="cubie.odesystems.baseODE.BaseODE"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseODE</span></code></a>, or raw
 equations as a Python callable, an equation string, or an
 iterable of equation strings. Raw equations are built with
-<code class="xref py py-func docutils literal notranslate"><span class="pre">create_ODE_system()</span></code>,
+<a class="reference internal" href="../odesystems/create_ode_system.html#cubie.odesystems.create_ODE_system" title="cubie.odesystems.create_ODE_system"><code class="xref py py-func docutils literal notranslate"><span class="pre">create_ODE_system()</span></code></a>,
 taking state and parameter names from <code class="docutils literal notranslate"><span class="pre">y0</span></code> and <code class="docutils literal notranslate"><span class="pre">parameters</span></code>
 dicts (or inferring <code class="docutils literal notranslate"><span class="pre">d</span></code>-prefixed derivatives from the
 equations when <code class="docutils literal notranslate"><span class="pre">y0</span></code> is omitted or an array). For repeated
@@ -350,25 +350,25 @@ instance. Default is <code class="docutils literal notranslate"><span class="pre
 <li><p><strong>settling_time</strong> – Warm-up period prior to storing outputs. Default is <code class="docutils literal notranslate"><span class="pre">0.0</span></code>.</p></li>
 <li><p><strong>t0</strong> – Initial integration time supplied to the solver. Default is
 <code class="docutils literal notranslate"><span class="pre">0.0</span></code>.</p></li>
-<li><p><strong>save_variables</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – Variable names (states or observables) to save in time-domain
+<li><p><strong>save_variables</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><em>None</em>) – Variable names (states or observables) to save in time-domain
 output. Defaults to <code class="docutils literal notranslate"><span class="pre">None</span></code> (all states and observables), or
 <code class="docutils literal notranslate"><span class="pre">[]</span></code> to save none. When both <code class="docutils literal notranslate"><span class="pre">save_variables</span></code> and index
 parameters (<code class="docutils literal notranslate"><span class="pre">saved_state_indices</span></code>,
 <code class="docutils literal notranslate"><span class="pre">saved_observable_indices</span></code>) are given, their union is saved.</p></li>
-<li><p><strong>summarise_variables</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – Variable names (states or observables) to include in summary
+<li><p><strong>summarise_variables</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><em>None</em>) – Variable names (states or observables) to include in summary
 calculations. Defaults to <code class="docutils literal notranslate"><span class="pre">None</span></code> (all saved variables), or
 <code class="docutils literal notranslate"><span class="pre">[]</span></code> to summarise none. When both <code class="docutils literal notranslate"><span class="pre">summarise_variables</span></code> and
 index parameters are given, their union is summarised.</p></li>
 <li><p><strong>grid_type</strong> – Grid strategy for dict inputs: <code class="docutils literal notranslate"><span class="pre">&quot;combinatorial&quot;</span></code> (default) to
 solve every combination of values, or <code class="docutils literal notranslate"><span class="pre">&quot;verbatim&quot;</span></code> to pair
 them run for run.</p></li>
-<li><p><strong>time_logging_level</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><em>None</em><em>, </em><em>default=None</em>) – Time logging verbosity level: <code class="docutils literal notranslate"><span class="pre">&quot;silent&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;default&quot;</span></code>,
+<li><p><strong>time_logging_level</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><em>None</em>) – Time logging verbosity level: <code class="docutils literal notranslate"><span class="pre">&quot;silent&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;default&quot;</span></code>,
 <code class="docutils literal notranslate"><span class="pre">&quot;verbose&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;debug&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">None</span></code>, or <code class="docutils literal notranslate"><span class="pre">&quot;None&quot;</span></code> to disable
-timing.</p></li>
-<li><p><strong>nan_error_trajectories</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=True</em>) – When <code class="docutils literal notranslate"><span class="pre">True</span></code> (default), overwrite the output of runs with
+timing (default <code class="docutils literal notranslate"><span class="pre">None</span></code>).</p></li>
+<li><p><strong>nan_error_trajectories</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – When <code class="docutils literal notranslate"><span class="pre">True</span></code> (default), overwrite the output of runs with
 nonzero status codes with NaN. When <code class="docutils literal notranslate"><span class="pre">False</span></code>, return all
 trajectories unchanged.</p></li>
-<li><p><strong>fix_constant_parameters</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=True</em>) – When <code class="docutils literal notranslate"><span class="pre">True</span></code> (default), compile parameters that stay constant
+<li><p><strong>fix_constant_parameters</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – When <code class="docutils literal notranslate"><span class="pre">True</span></code> (default), compile parameters that stay constant
 across a batch directly into the GPU code so the solve runs
 faster. When <code class="docutils literal notranslate"><span class="pre">False</span></code>, keep them in the GPU parameter array
 instead, avoiding recompilation when a constant value changes

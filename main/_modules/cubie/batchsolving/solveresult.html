@@ -582,7 +582,8 @@
 <span class="sd">    singlevar_summary_legend</span>
 <span class="sd">        Mapping from summary offsets to legend labels.</span>
 <span class="sd">    active_outputs</span>
-<span class="sd">        :class:`ActiveOutputs` flags describing enabled arrays.</span>
+<span class="sd">        :class:`~cubie.batchsolving.BatchSolverConfig.ActiveOutputs`</span>
+<span class="sd">        flags describing enabled arrays.</span>
 <span class="sd">    stride_order</span>
 <span class="sd">        Order of axes in the host arrays.</span>
 <span class="sd">    save_time</span>
@@ -1175,7 +1176,7 @@
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        tuple[Optional[NDArray], NDArray]</span>
+<span class="sd">        tuple[numpy.ndarray or None, numpy.ndarray]</span>
 <span class="sd">            Pair containing the time array (or ``None``) and the state array</span>
 <span class="sd">            with time removed.</span>
 <span class="sd">        """</span>
@@ -1223,18 +1224,19 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">DeviceSolveResult</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Device-array handles to one solve's output buffers.</span>
 
-<span class="sd">    Returned by :meth:`Solver.solve` when ``on_device=True``. Nothing</span>
-<span class="sd">    is copied to the host: the fields are the solver's device output</span>
-<span class="sd">    buffers plus the kernel's memory-manager stream — the stream</span>
-<span class="sd">    every launch and transfer for that solver runs on. The solve does</span>
-<span class="sd">    not synchronize before returning — buffer contents are valid once</span>
-<span class="sd">    :attr:`stream` has been synchronized, and work queued on that</span>
-<span class="sd">    stream executes in order after the solve.</span>
+<span class="sd">    Returned by :meth:`~cubie.batchsolving.solver.Solver.solve` when</span>
+<span class="sd">    ``on_device=True``. Nothing is copied to the host: the fields are</span>
+<span class="sd">    the solver's device output buffers plus the kernel's</span>
+<span class="sd">    memory-manager stream — the stream every launch and transfer for</span>
+<span class="sd">    that solver runs on. The solve does not synchronize before</span>
+<span class="sd">    returning — buffer contents are valid once ``stream`` has been</span>
+<span class="sd">    synchronized, and work queued on that stream executes in order</span>
+<span class="sd">    after the solve.</span>
 
 <span class="sd">    This class holds handles only; it performs no stream or memory</span>
-<span class="sd">    operations. Callers queue follow-up device work on</span>
-<span class="sd">    :attr:`stream`, and read on the host by synchronizing that stream</span>
-<span class="sd">    first (or run a normal host solve instead).</span>
+<span class="sd">    operations. Callers queue follow-up device work on ``stream``, and</span>
+<span class="sd">    read on the host by synchronizing that stream first (or run a</span>
+<span class="sd">    normal host solve instead).</span>
 
 <span class="sd">    The handles are views into the solver's working buffers: the next</span>
 <span class="sd">    ``solve()`` on the same solver overwrites their contents, and a</span>

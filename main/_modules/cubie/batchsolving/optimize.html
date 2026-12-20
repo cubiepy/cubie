@@ -515,7 +515,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">ranking</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">LaunchResult</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Every timed launch: the top success tier by time, then the rest."""</span>
+<span class="w">        </span><span class="sd">"""Every timed launch, top success tier first then the rest."""</span>
         <span class="k">return</span> <span class="n">rank_timings</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">launches</span><span class="p">)</span>
 
 <div class="viewcode-block" id="OptimizeResult.summary">
@@ -711,7 +711,8 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    kernel</span>
-<span class="sd">        A compiled :class:`~cubie.batchsolving.BatchSolverKernel`.</span>
+<span class="sd">        A compiled</span>
+<span class="sd">        :class:`~cubie.batchsolving.BatchSolverKernel.BatchSolverKernel`.</span>
 <span class="sd">    blocksizes</span>
 <span class="sd">        Block sizes to consider; ``None`` picks the measured set for</span>
 <span class="sd">        shared-memory or local-only kernels.</span>
@@ -908,10 +909,10 @@
 <span class="sd">        The configured :class:`~cubie.batchsolving.solver.Solver`.</span>
 <span class="sd">    initial_values</span>
 <span class="sd">        Initial state values for each run, as accepted by</span>
-<span class="sd">        :meth:`Solver.solve`.</span>
+<span class="sd">        :meth:`~cubie.batchsolving.solver.Solver.solve`.</span>
 <span class="sd">    parameters</span>
 <span class="sd">        Parameter values for each run, as accepted by</span>
-<span class="sd">        :meth:`Solver.solve`.</span>
+<span class="sd">        :meth:`~cubie.batchsolving.solver.Solver.solve`.</span>
 <span class="sd">    drivers</span>
 <span class="sd">        :class:`~cubie.array_interpolator.DriverSamples` replacing</span>
 <span class="sd">        the solver's configured samples.</span>
@@ -946,8 +947,8 @@
 <span class="sd">        Compile the kernels but do not run them.</span>
 <span class="sd">    fix_constant_parameters</span>
 <span class="sd">        Compile in every dict entry and every row of a full-height</span>
-<span class="sd">        parameter array that holds one value, as :meth:`Solver.solve`</span>
-<span class="sd">        does.</span>
+<span class="sd">        parameter array that holds one value, as</span>
+<span class="sd">        :meth:`~cubie.batchsolving.solver.Solver.solve` does.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>

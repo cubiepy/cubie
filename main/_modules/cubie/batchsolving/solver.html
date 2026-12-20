@@ -525,7 +525,7 @@
 <span class="sd">        prebuilt :class:`~cubie.odesystems.baseODE.BaseODE`, or raw</span>
 <span class="sd">        equations as a Python callable, an equation string, or an</span>
 <span class="sd">        iterable of equation strings. Raw equations are built with</span>
-<span class="sd">        :func:`~cubie.odesystems.symbolic.symbolicODE.create_ODE_system`,</span>
+<span class="sd">        :func:`~cubie.odesystems.create_ODE_system`,</span>
 <span class="sd">        taking state and parameter names from ``y0`` and ``parameters``</span>
 <span class="sd">        dicts (or inferring ``d``-prefixed derivatives from the</span>
 <span class="sd">        equations when ``y0`` is omitted or an array). For repeated</span>
@@ -559,13 +559,13 @@
 <span class="sd">    t0</span>
 <span class="sd">        Initial integration time supplied to the solver. Default is</span>
 <span class="sd">        ``0.0``.</span>
-<span class="sd">    save_variables : list of str, optional</span>
+<span class="sd">    save_variables : list of str or None</span>
 <span class="sd">        Variable names (states or observables) to save in time-domain</span>
 <span class="sd">        output. Defaults to ``None`` (all states and observables), or</span>
 <span class="sd">        ``[]`` to save none. When both ``save_variables`` and index</span>
 <span class="sd">        parameters (``saved_state_indices``,</span>
 <span class="sd">        ``saved_observable_indices``) are given, their union is saved.</span>
-<span class="sd">    summarise_variables : list of str, optional</span>
+<span class="sd">    summarise_variables : list of str or None</span>
 <span class="sd">        Variable names (states or observables) to include in summary</span>
 <span class="sd">        calculations. Defaults to ``None`` (all saved variables), or</span>
 <span class="sd">        ``[]`` to summarise none. When both ``summarise_variables`` and</span>
@@ -574,15 +574,15 @@
 <span class="sd">        Grid strategy for dict inputs: ``"combinatorial"`` (default) to</span>
 <span class="sd">        solve every combination of values, or ``"verbatim"`` to pair</span>
 <span class="sd">        them run for run.</span>
-<span class="sd">    time_logging_level : str or None, default=None</span>
+<span class="sd">    time_logging_level : str or None</span>
 <span class="sd">        Time logging verbosity level: ``"silent"``, ``"default"``,</span>
 <span class="sd">        ``"verbose"``, ``"debug"``, ``None``, or ``"None"`` to disable</span>
-<span class="sd">        timing.</span>
-<span class="sd">    nan_error_trajectories : bool, default=True</span>
+<span class="sd">        timing (default ``None``).</span>
+<span class="sd">    nan_error_trajectories : bool</span>
 <span class="sd">        When ``True`` (default), overwrite the output of runs with</span>
 <span class="sd">        nonzero status codes with NaN. When ``False``, return all</span>
 <span class="sd">        trajectories unchanged.</span>
-<span class="sd">    fix_constant_parameters : bool, default=True</span>
+<span class="sd">    fix_constant_parameters : bool</span>
 <span class="sd">        When ``True`` (default), compile parameters that stay constant</span>
 <span class="sd">        across a batch directly into the GPU code so the solve runs</span>
 <span class="sd">        faster. When ``False``, keep them in the GPU parameter array</span>
@@ -692,11 +692,11 @@
 <span class="sd">        Explicit loop configuration overriding solver defaults. Keys</span>
 <span class="sd">        such as ``save_every`` and ``summarise_every`` may also be</span>
 <span class="sd">        supplied as keyword arguments.</span>
-<span class="sd">    time_logging_level : str or None, default=None</span>
+<span class="sd">    time_logging_level : str or None</span>
 <span class="sd">        Time logging verbosity level: ``"silent"``, ``"default"``,</span>
 <span class="sd">        ``"verbose"``, ``"debug"``, ``None``, or ``"None"`` to disable</span>
-<span class="sd">        timing.</span>
-<span class="sd">    auto_performance : bool, default=True</span>
+<span class="sd">        timing (default ``None``).</span>
+<span class="sd">    auto_performance : bool</span>
 <span class="sd">        When ``True`` (default), choose buffer locations, loop</span>
 <span class="sd">        unrolling and launch residency automatically for the system and</span>
 <span class="sd">        GPU without overriding explicit ``unroll_*``, ``*_location`` or</span>
@@ -1171,7 +1171,7 @@
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        Tuple[ndarray, ndarray]</span>
+<span class="sd">        tuple[numpy.ndarray, numpy.ndarray]</span>
 <span class="sd">            The (n_states, n_runs) initial values and the (n_given,</span>
 <span class="sd">            n_runs) parameter values, one row per parameter given, in</span>
 <span class="sd">            parameter name order.</span>
@@ -1559,7 +1559,7 @@
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        ndarray</span>
+<span class="sd">        numpy.ndarray</span>
 <span class="sd">            Integer indices corresponding to the requested states.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">system_interface</span><span class="o">.</span><span class="n">state_indices</span><span class="p">(</span><span class="n">state_labels</span><span class="p">)</span></div>
@@ -1580,7 +1580,7 @@
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        ndarray</span>
+<span class="sd">        numpy.ndarray</span>
 <span class="sd">            Integer indices corresponding to the requested observables.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">system_interface</span><span class="o">.</span><span class="n">observable_indices</span><span class="p">(</span><span class="n">observable_labels</span><span class="p">)</span></div>

@@ -321,9 +321,9 @@
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>parent</strong> – The configured <a class="reference internal" href="solver.html#cubie.batchsolving.solver.Solver" title="cubie.batchsolving.solver.Solver"><code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code></a>.</p></li>
 <li><p><strong>initial_values</strong> – Initial state values for each run, as accepted by
-<code class="xref py py-meth docutils literal notranslate"><span class="pre">Solver.solve()</span></code>.</p></li>
+<a class="reference internal" href="solver.html#cubie.batchsolving.solver.Solver.solve" title="cubie.batchsolving.solver.Solver.solve"><code class="xref py py-meth docutils literal notranslate"><span class="pre">solve()</span></code></a>.</p></li>
 <li><p><strong>parameters</strong> – Parameter values for each run, as accepted by
-<code class="xref py py-meth docutils literal notranslate"><span class="pre">Solver.solve()</span></code>.</p></li>
+<a class="reference internal" href="solver.html#cubie.batchsolving.solver.Solver.solve" title="cubie.batchsolving.solver.Solver.solve"><code class="xref py py-meth docutils literal notranslate"><span class="pre">solve()</span></code></a>.</p></li>
 <li><p><strong>drivers</strong> – <a class="reference internal" href="../array_interpolator.html#cubie.array_interpolator.DriverSamples" title="cubie.array_interpolator.DriverSamples"><code class="xref py py-class docutils literal notranslate"><span class="pre">DriverSamples</span></code></a> replacing
 the solver’s configured samples.</p></li>
 <li><p><strong>duration</strong> – Integration time of the caller’s solves.</p></li>
@@ -344,8 +344,8 @@ raising the duration, never past yours, then the batch.</p></li>
 <li><p><strong>max_parallel</strong> – Maximum compilations to run in parallel.</p></li>
 <li><p><strong>compile_only</strong> – Compile the kernels but do not run them.</p></li>
 <li><p><strong>fix_constant_parameters</strong> – Compile in every dict entry and every row of a full-height
-parameter array that holds one value, as <code class="xref py py-meth docutils literal notranslate"><span class="pre">Solver.solve()</span></code>
-does.</p></li>
+parameter array that holds one value, as
+<a class="reference internal" href="solver.html#cubie.batchsolving.solver.Solver.solve" title="cubie.batchsolving.solver.Solver.solve"><code class="xref py py-meth docutils literal notranslate"><span class="pre">solve()</span></code></a> does.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -373,7 +373,8 @@ does.</p></li>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>kernel</strong> – A compiled <code class="xref py py-class docutils literal notranslate"><span class="pre">BatchSolverKernel</span></code>.</p></li>
+<li><p><strong>kernel</strong> – A compiled
+<a class="reference internal" href="batch_solver_kernel.html#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel" title="cubie.batchsolving.BatchSolverKernel.BatchSolverKernel"><code class="xref py py-class docutils literal notranslate"><span class="pre">BatchSolverKernel</span></code></a>.</p></li>
 <li><p><strong>blocksizes</strong> – Block sizes to consider; <code class="docutils literal notranslate"><span class="pre">None</span></code> picks the measured set for
 shared-memory or local-only kernels.</p></li>
 <li><p><strong>runs</strong> – Runs in the timed launches; <code class="docutils literal notranslate"><span class="pre">None</span></code> sizes a full block.</p></li>
@@ -474,12 +475,7 @@ nothing was applied.</p></li>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.optimize.OptimizeResult.ranking">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">ranking</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><span class="pre">List</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#cubie.batchsolving.optimize.LaunchResult" title="cubie.batchsolving.optimize.LaunchResult"><span class="pre">LaunchResult</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cubie.batchsolving.optimize.OptimizeResult.ranking" title="Link to this definition"></a></dt>
-<dd><p>the top success tier by time, then the rest.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Every timed launch</p>
-</dd>
-</dl>
+<dd><p>Every timed launch, top success tier first then the rest.</p>
 </dd></dl>
 
 <dl class="py method">

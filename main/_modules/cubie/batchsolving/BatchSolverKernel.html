@@ -457,12 +457,14 @@
 <span class="sd">        Initial integration time.</span>
 <span class="sd">    runs : int</span>
 <span class="sd">        Total number of runs in the batch.</span>
-<span class="sd">    num_chunks : int, default=1</span>
-<span class="sd">        Number of chunks the batch is divided into.</span>
-<span class="sd">    chunk_length : int, default=0</span>
-<span class="sd">        Number of runs per chunk (except possibly the last).</span>
-<span class="sd">    precision : type, default=numpy.float64</span>
-<span class="sd">        Run precision; :attr:`time_scalars` casts to this dtype.</span>
+<span class="sd">    num_chunks : int</span>
+<span class="sd">        Number of chunks the batch is divided into (default ``1``).</span>
+<span class="sd">    chunk_length : int</span>
+<span class="sd">        Number of runs per chunk (except possibly the last, default</span>
+<span class="sd">        ``0``).</span>
+<span class="sd">    precision : type</span>
+<span class="sd">        Run precision (default ``numpy.float64``).</span>
+<span class="sd">        :attr:`time_scalars` casts to this dtype.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
@@ -651,10 +653,11 @@
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
 <span class="sd">    This factory delegates per-run integration logic to</span>
-<span class="sd">    :class:`SingleIntegratorRun` and expects upstream APIs to perform</span>
-<span class="sd">    batch construction. The compiled kernel executes the loop function</span>
-<span class="sd">    against kernel-managed memory slices and distributes work across</span>
-<span class="sd">    GPU threads for each input batch.</span>
+<span class="sd">    :class:`~cubie.integrators.SingleIntegratorRun.SingleIntegratorRun`</span>
+<span class="sd">    and expects upstream APIs to perform batch construction. The</span>
+<span class="sd">    compiled kernel executes the loop function against kernel-managed</span>
+<span class="sd">    memory slices and distributes work across GPU threads for each</span>
+<span class="sd">    input batch.</span>
 <span class="sd">    """</span>
 
     <span class="n">settings_keys</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">(</span><span class="n">ALL_KERNEL_PARAMETERS</span><span class="p">)</span>
@@ -752,7 +755,7 @@
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        MemoryManager</span>
+<span class="sd">        :class:`~cubie.memory.mem_manager.MemoryManager`</span>
 <span class="sd">            Memory manager configured for solver allocations.</span>
 <span class="sd">        """</span>
 
@@ -1692,7 +1695,8 @@
 <span class="sd">            Setting names to new values; gains the derived driver</span>
 <span class="sd">            settings after an interpolator change.</span>
 <span class="sd">        silent</span>
-<span class="sd">            Whether :meth:`update` ignores unrecognised names.</span>
+<span class="sd">            Whether :meth:`~cubie.CUDAFactory.CUDAFactory.update`</span>
+<span class="sd">            ignores unrecognised names.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -1917,7 +1921,7 @@
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        BatchSolverCache</span>
+<span class="sd">        ``BatchSolverCache``</span>
 <span class="sd">            Compiled kernel and per-build cached metadata.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="n">BatchSolverCache</span><span class="p">(</span>
@@ -2408,11 +2412,12 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">coefficients_shape</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Expected driver-coefficient layout for input validation.</span>
 
-<span class="sd">        A :class:`BatchSolverConfig` compile setting the owning</span>
-<span class="sd">        :class:`Solver` keeps aligned with</span>
-<span class="sd">        ``ArrayInterpolator.coefficients_shape`` — the exact</span>
-<span class="sd">        ``(num_segments, num_drivers, order + 1)`` layout baked into</span>
-<span class="sd">        the compiled driver evaluators — so supplied coefficient</span>
+<span class="sd">        Compile setting on</span>
+<span class="sd">        :class:`~cubie.batchsolving.BatchSolverConfig.BatchSolverConfig`</span>
+<span class="sd">        that the owning :class:`~cubie.batchsolving.solver.Solver` keeps</span>
+<span class="sd">        aligned with ``ArrayInterpolator.coefficients_shape`` — the</span>
+<span class="sd">        exact ``(num_segments, num_drivers, order + 1)`` layout baked</span>
+<span class="sd">        into the compiled driver evaluators — so supplied coefficient</span>
 <span class="sd">        arrays are checked against the shape the kernel was compiled</span>
 <span class="sd">        for. Update via ``update(coefficients_shape=...)``.</span>
 <span class="sd">        """</span>

@@ -4,7 +4,7 @@ ODE systems
 ``cubie.odesystems``
 --------------------
 
-.. currentmodule:: cubie.odesystems
+.. module:: cubie.odesystems
 
 .. toctree::
    :hidden:
