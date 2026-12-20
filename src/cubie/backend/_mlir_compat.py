@@ -1947,9 +1947,10 @@ apply_inlined_callee_ast_transforms()
 # ------------------------------------------------------------------ #
 
 
-# Pending upstream pull request built on the callee IR cache of
-# numba-cuda-mlir 197 and the inlinee transforms of numba-cuda-mlir
-# 292; open upstream as a follow-up once either merges.
+# We keep a pending upstream pull request in this section. We built it
+# on the callee IR cache of numba-cuda-mlir 197 and the inlinee
+# transforms of numba-cuda-mlir 292, so we open it upstream as a
+# follow-up once either of those merges.
 
 
 def _cached_transform_inlinee(self, function, arg_typs=None):

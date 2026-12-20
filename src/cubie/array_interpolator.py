@@ -342,7 +342,7 @@ class ArrayInterpolatorConfig(CUDAFactoryConfig):
     wrap : bool
         Whether the vector should repeat or provide zero values
         outside of the sampled range.
-    boundary_condition : str
+    boundary_condition : str, optional
         Boundary condition for the spline fit: ``"natural"``,
         ``"periodic"``, ``"clamped"``, or ``"not-a-knot"``. When
         ``None``, selects ``"periodic"`` if ``wrap`` is ``True`` and
@@ -468,7 +468,10 @@ class ArrayInterpolatorConfig(CUDAFactoryConfig):
 
     @property
     def input_array(self) -> FloatArray:
-        """Sample columns ``(num_samples, num_inputs)``, or empty."""
+        """Sample array of shape ``(num_samples, num_inputs)``.
+
+        Empty ``(0, 0)`` array when no driver samples are set.
+        """
         if self.drivers is None:
             return empty((0, 0))
         return self.drivers.input_array

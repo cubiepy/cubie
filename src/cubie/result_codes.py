@@ -3,17 +3,16 @@
 Published Classes
 -----------------
 :class:`CUBIE_RESULT_CODES`
-    Bit-flag status codes OR-combined into the per-run status word that
-    propagates from the device solver up to
+    Bit-flag status codes OR-combined into each run's status word on
     :class:`~cubie.batchsolving.solver.Solver`.
 
 Notes
 -----
-The codes form a bit-field: device functions OR their contributions into
-a single ``int32`` status word (``SUCCESS`` is ``0``), and the host
-decodes the word back into named flags through
-:class:`CUBIE_RESULT_CODES`. Device code captures the integer values as
-compile-time closure constants rather than repeating magic literals.
+Cubie combines per-run status flags into a single ``int32`` bit-field
+on the device (``SUCCESS`` is ``0``) and decodes that word back into
+named :class:`CUBIE_RESULT_CODES` flags on the host. Cubie captures
+the integer flag values as compile-time closure constants in device
+functions.
 """
 
 from enum import IntFlag
