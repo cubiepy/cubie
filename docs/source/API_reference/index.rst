@@ -1,6 +1,8 @@
 Reference Manual
 ================
 
+.. module:: cubie
+
 .. toctree::
    :hidden:
    :maxdepth: 2

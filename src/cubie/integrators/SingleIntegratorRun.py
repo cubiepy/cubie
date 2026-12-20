@@ -67,9 +67,10 @@ class SingleIntegratorRun(SingleIntegratorRunCore):
     """Build a single-trajectory integrator and expose its metadata.
 
     This class inherits component assembly, setting updates, and
-    compilation from :class:`SingleIntegratorRunCore` and adds
-    read-only properties for memory sizing, step bounds, tolerances,
-    and output layout.
+    compilation from
+    :class:`~cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore`
+    and adds read-only properties for memory sizing, step bounds,
+    tolerances, and output layout.
     """
 
     # ------------------------------------------------------------------

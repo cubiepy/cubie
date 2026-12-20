@@ -71,31 +71,35 @@ class NewtonKrylovConfig(MatrixFreeSolverConfig):
 
     Parameters
     ----------
-    precision : PrecisionDType
+    precision : ``PrecisionDType``
         Floating-point precision for device calculations.
     solver_width : int
         Length of the nonlinear solver vector (must be at least ``1``).
-    max_iters : int, default=8
-        Maximum Newton iterations per nonlinear solve.
-    use_cached_auxiliaries : bool, default=False
+    max_iters : int
+        Maximum Newton iterations per nonlinear solve (default ``8``).
+    use_cached_auxiliaries : bool
         Whether the linear solver evaluates at ``step_start`` using
-        cached Jacobian auxiliaries (inexact Newton).
-    norm_fn : Callable, optional
+        cached Jacobian auxiliaries (inexact Newton, default
+        ``False``).
+    norm_fn : collections.abc.Callable or None
         Compiled correction norm device function for convergence
         checks.
-    residual_fn : Callable, optional
+    residual_fn : collections.abc.Callable or None
         Device function evaluating the nonlinear stage residual.
-    krylov_linear_solver_fn : Callable, optional
+    krylov_linear_solver_fn : collections.abc.Callable or None
         Compiled inner linear solver device function.
-    delta_location : {"local", "shared"}, default="local"
-        Memory location for the Newton update buffer.
-    residual_location : {"local", "shared"}, default="local"
-        Memory location for the nonlinear residual buffer.
-    krylov_iters_local_location : {"local", "shared"}, default="local"
+    delta_location : str
+        Memory location for the Newton update buffer (``"local"`` or
+        ``"shared"``, default ``"local"``).
+    residual_location : str
+        Memory location for the nonlinear residual buffer (``"local"``
+        or ``"shared"``, default ``"local"``).
+    krylov_iters_local_location : str
         Memory location for the single-element linear iteration counter
-        buffer.
-    prev_theta_location : {"local", "shared"}, default="local"
-        Memory location for the persistent contraction-estimate buffer.
+        buffer (``"local"`` or ``"shared"``, default ``"local"``).
+    prev_theta_location : str
+        Memory location for the persistent contraction-estimate buffer
+        (``"local"`` or ``"shared"``, default ``"local"``).
 
     Notes
     -----
@@ -149,13 +153,13 @@ class NewtonKrylov(MatrixFreeSolver):
 
     Parameters
     ----------
-    precision : PrecisionDType
+    precision : ``PrecisionDType``
         Floating-point precision for device calculations.
     solver_width : int
         Length of the nonlinear solver vector.
     linear_solver : LinearSolverBase
         Inner linear solver built with ``zero_initial_guess=True``.
-    norm : CorrectionNorm, optional
+    norm : :class:`~cubie.integrators.norms.CorrectionNorm` or None
         Correction norm factory. Defaults to a new
         :class:`~cubie.integrators.norms.DIRKCorrectionNorm` when
         omitted.
@@ -177,13 +181,13 @@ class NewtonKrylov(MatrixFreeSolver):
 
         Parameters
         ----------
-        precision : PrecisionDType
+        precision : ``PrecisionDType``
             Floating-point precision for device calculations.
         solver_width : int
             Length of the nonlinear solver vector.
         linear_solver : LinearSolverBase
             Inner linear solver built with ``zero_initial_guess=True``.
-        norm : CorrectionNorm, optional
+        norm : :class:`~cubie.integrators.norms.CorrectionNorm` or None
             Correction norm factory. Defaults to DIRK scaling.
         **kwargs
             Settings forwarded to :class:`NewtonKrylovConfig` and the
@@ -565,10 +569,11 @@ class NewtonKrylov(MatrixFreeSolver):
 
         Parameters
         ----------
-        updates : dict of str to Any
+        updates : dict
             Mapping of setting names to new values.
         silent : bool
-            Whether :meth:`update` ignores unrecognised setting names.
+            Whether :meth:`~cubie.CUDAFactory.CUDAFactory.update`
+            ignores unrecognised setting names.
 
         Returns
         -------

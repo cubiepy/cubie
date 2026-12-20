@@ -271,7 +271,7 @@ def build_config(
     required : dict
         Required parameters that must be provided. These are typically
         function parameters like precision, n, dxdt_fn.
-    instance_label : str, optional
+    instance_label : str
         Instance label for MultipleInstanceCUDAFactoryConfig classes.
         When provided, prefixed keys (e.g., 'krylov_atol') are
         transformed to unprefixed keys ('atol') before field matching.
@@ -282,7 +282,7 @@ def build_config(
 
     Returns
     -------
-    config_class instance
+    object
         Configured attrs object.
 
     Raises
@@ -721,7 +721,7 @@ class CUDAFactoryConfig(_CubieConfigBase):
     Notes
     -----
     Instances are immutable: direct attribute assignment raises
-    :class:`attrs.exceptions.FrozenInstanceError`. All changes flow
+    ``attrs.exceptions.FrozenInstanceError``. All changes flow
     through :meth:`CUDAFactory.update_compile_settings`, which derives
     a replacement snapshot and invalidates the factory when any field
     changed. Fields with ``eq=False`` are excluded from hashing
@@ -850,11 +850,11 @@ class CUDAFactory(DerivedValues, ABC):
 
     Attributes
     ----------
-    _compile_settings : attrs class or None
-        Current compile-settings snapshot.
+    _compile_settings : object or None
+        Current compile-settings snapshot (attrs class instance).
     _cache_valid : bool
         Whether cached outputs are valid.
-    _cache : attrs class or None
+    _cache : CUDADispatcherCache or None
         Container for cached outputs (CUDADispatcherCache subclass).
 
     Notes
@@ -942,8 +942,9 @@ class CUDAFactory(DerivedValues, ABC):
 
         Parameters
         ----------
-        compile_settings : attrs class
-            Settings snapshot used to configure the CUDA function.
+        compile_settings : object
+            Settings snapshot (attrs class instance) used to configure
+            the CUDA function.
 
         Notes
         -----
@@ -988,10 +989,11 @@ class CUDAFactory(DerivedValues, ABC):
 
         Parameters
         ----------
-        updates_dict : dict, optional
+        updates_dict : dict or None
             Mapping of setting names to new values.
-        silent : bool, default=False
-            Suppress errors for unrecognised parameters.
+        silent : bool
+            Suppress errors for unrecognised parameters. Defaults to
+            ``False``.
         **kwargs
             Additional settings to update.
 
@@ -1195,7 +1197,7 @@ class CUDAFactory(DerivedValues, ABC):
         Inspect only immediate attributes (no nested attrs, dicts, or
         iterables). Yield each child once (uniqueness by id), sorted
         alphabetically by attribute name for deterministic ordering.
-        Skip names listed in :attr:`_excluded_child_factories`.
+        Skip names listed in ``_excluded_child_factories``.
         """
         seen = set()
         excluded = self._excluded_child_factories

@@ -249,13 +249,13 @@ def solve_ivp(
     t0
         Initial integration time supplied to the solver. Default is
         ``0.0``.
-    save_variables : list of str, optional
+    save_variables : list of str or None
         Variable names (states or observables) to save in time-domain
         output. Defaults to ``None`` (all states and observables), or
         ``[]`` to save none. When both ``save_variables`` and index
         parameters (``saved_state_indices``,
         ``saved_observable_indices``) are given, their union is saved.
-    summarise_variables : list of str, optional
+    summarise_variables : list of str or None
         Variable names (states or observables) to include in summary
         calculations. Defaults to ``None`` (all saved variables), or
         ``[]`` to summarise none. When both ``summarise_variables`` and
@@ -264,15 +264,15 @@ def solve_ivp(
         Grid strategy for dict inputs: ``"combinatorial"`` (default) to
         solve every combination of values, or ``"verbatim"`` to pair
         them run for run.
-    time_logging_level : str or None, default=None
+    time_logging_level : str or None
         Time logging verbosity level: ``"silent"``, ``"default"``,
         ``"verbose"``, ``"debug"``, ``None``, or ``"None"`` to disable
-        timing.
-    nan_error_trajectories : bool, default=True
+        timing (default ``None``).
+    nan_error_trajectories : bool
         When ``True`` (default), overwrite the output of runs with
         nonzero status codes with NaN. When ``False``, return all
         trajectories unchanged.
-    fix_constant_parameters : bool, default=True
+    fix_constant_parameters : bool
         When ``True`` (default), compile parameters that stay constant
         across a batch directly into the GPU code so the solve runs
         faster. When ``False``, keep them in the GPU parameter array
@@ -379,11 +379,11 @@ class Solver(DerivedValues):
         Explicit loop configuration overriding solver defaults. Keys
         such as ``save_every`` and ``summarise_every`` may also be
         supplied as keyword arguments.
-    time_logging_level : str or None, default=None
+    time_logging_level : str or None
         Time logging verbosity level: ``"silent"``, ``"default"``,
         ``"verbose"``, ``"debug"``, ``None``, or ``"None"`` to disable
-        timing.
-    auto_performance : bool, default=True
+        timing (default ``None``).
+    auto_performance : bool
         When ``True`` (default), choose buffer locations, loop
         unrolling and launch residency automatically for the system and
         GPU without overriding explicit ``unroll_*``, ``*_location`` or
@@ -826,7 +826,7 @@ class Solver(DerivedValues):
 
         Returns
         -------
-        Tuple[ndarray, ndarray]
+        tuple[numpy.ndarray, numpy.ndarray]
             The (n_states, n_runs) initial values and the (n_given,
             n_runs) parameter values, one row per parameter given, in
             parameter name order.
@@ -1199,7 +1199,7 @@ class Solver(DerivedValues):
 
         Returns
         -------
-        ndarray
+        numpy.ndarray
             Integer indices corresponding to the requested states.
         """
         return self.system_interface.state_indices(state_labels)
@@ -1217,7 +1217,7 @@ class Solver(DerivedValues):
 
         Returns
         -------
-        ndarray
+        numpy.ndarray
             Integer indices corresponding to the requested observables.
         """
         return self.system_interface.observable_indices(observable_labels)

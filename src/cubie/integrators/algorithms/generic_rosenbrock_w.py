@@ -183,9 +183,9 @@ class GenericRosenbrockWStep(ODEImplicitStep):
         """Initialise the Rosenbrock-W step configuration.
 
         Select Gustafsson controller defaults
-        (:data:`ROSENBROCK_ADAPTIVE_DEFAULTS`) when ``tableau`` has an
+        (``ROSENBROCK_ADAPTIVE_DEFAULTS``) when ``tableau`` has an
         embedded error estimate. Otherwise select fixed-step defaults
-        (:data:`ROSENBROCK_FIXED_DEFAULTS`).
+        (``ROSENBROCK_FIXED_DEFAULTS``).
 
         Parameters
         ----------
@@ -206,12 +206,12 @@ class GenericRosenbrockWStep(ODEImplicitStep):
             Callable returning device helpers for Jacobian operations.
         tableau
             Rosenbrock-W tableau describing the coefficients and gamma
-            values. Defaults to :data:`DEFAULT_ROSENBROCK_TABLEAU`.
+            values. Defaults to ``DEFAULT_ROSENBROCK_TABLEAU``.
         **kwargs
             Optional parameters passed to
-            :class:`RosenbrockWStepConfig`, :class:`ImplicitStepConfig`
-            and the owned linear solver config. ``None`` values are
-            ignored.
+            :class:`~cubie.integrators.algorithms.generic_rosenbrock_w.RosenbrockWStepConfig`,
+            :class:`ImplicitStepConfig` and the owned linear solver
+            config. ``None`` values are ignored.
         """
         tableau_value = tableau
 

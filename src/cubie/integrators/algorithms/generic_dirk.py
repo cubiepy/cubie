@@ -204,9 +204,9 @@ class DIRKStep(ODEImplicitStep):
         """Initialise the DIRK step configuration.
 
         Select order-dependent PI controller defaults
-        (:data:`DIRK_ADAPTIVE_DEFAULTS`) when ``tableau`` has an
-        embedded error estimate. Otherwise select fixed-step defaults
-        (:data:`DIRK_FIXED_DEFAULTS`).
+        (``DIRK_ADAPTIVE_DEFAULTS``) when ``tableau`` has an embedded
+        error estimate. Otherwise select fixed-step defaults
+        (``DIRK_FIXED_DEFAULTS``).
 
         Parameters
         ----------
@@ -224,14 +224,15 @@ class DIRKStep(ODEImplicitStep):
             Callable returning device helpers for Jacobian operations.
         tableau
             DIRK tableau describing the coefficients. Defaults to
-            :data:`DEFAULT_DIRK_TABLEAU`.
+            ``DEFAULT_DIRK_TABLEAU``.
         n_drivers
             Number of external driver signals.
         attempt_dense_prediction
             Warm-start Newton solves from the previous accepted step.
             Ignored when the tableau does not support stage prediction.
         **kwargs
-            Optional parameters passed to :class:`DIRKStepConfig`,
+            Optional parameters passed to
+            :class:`~cubie.integrators.algorithms.generic_dirk.DIRKStepConfig`,
             :class:`ImplicitStepConfig` and the owned solver configs.
             ``None`` values are ignored.
         """

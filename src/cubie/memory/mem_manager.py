@@ -521,7 +521,7 @@ class MemoryManager:
         or ``None`` when no device answered.
     registry
         Mapping from instance identifiers to
-        :class:`InstanceMemorySettings`.
+        ``InstanceMemorySettings``.
     stream_groups
         :class:`~cubie.memory.stream_groups.StreamGroups` instance
         managing CUDA stream assignments.
@@ -801,7 +801,7 @@ class MemoryManager:
 
         Returns
         -------
-        InstanceMemorySettings
+        ``InstanceMemorySettings``
             Memory settings registered for ``instance``.
 
         Raises
@@ -853,7 +853,7 @@ class MemoryManager:
 
         Returns
         -------
-        Stream or int
+        ``Stream`` or int
             Dedicated CUDA stream for the group. Because each process
             owns its own manager, this stream is private to the
             process and synchronising it never orders against the
@@ -1334,7 +1334,8 @@ class MemoryManager:
         ------
         TypeError
             If ``requests`` is not a dictionary or contains an entry
-            that is not an :class:`ArrayRequest`.
+            that is not an
+            :class:`~cubie.memory.array_requests.ArrayRequest`.
         """
         if not isinstance(requests, dict):
             raise TypeError(
@@ -1756,7 +1757,7 @@ class MemoryManager:
 
         Returns
         -------
-        dict of str to object
+        dict
             Dictionary mapping labels to allocated arrays.
         """
         responses = {}
@@ -2297,7 +2298,7 @@ class MemoryManager:
 
         Returns
         -------
-        dict of str to tuple of int
+        dict
             Mapping from array labels to their per-chunk shapes.
 
         Notes

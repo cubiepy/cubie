@@ -4,7 +4,7 @@ Backend
 ``cubie.backend``
 -----------------
 
-.. currentmodule:: cubie.backend
+.. module:: cubie.backend
 
 .. toctree::
    :hidden:

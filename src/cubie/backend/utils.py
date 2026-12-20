@@ -231,7 +231,7 @@ def shared_keeps_occupancy(
         Device hardware record.
     bytes_per_run : int
         Dynamic shared memory used per thread (run) in bytes.
-    fraction : int, optional
+    fraction : int
         Reciprocal occupancy target (default ``1`` requires full
         register-limited occupancy).
 
@@ -424,7 +424,7 @@ def kernel_resources(
     ----------
     dispatcher : Any
         Compiled kernel dispatcher.
-    signature : tuple, optional
+    signature : tuple or None
         Argument-type signature of the specialization. Defaults to the
         single compiled overload on ``dispatcher`` when ``None``.
 
@@ -456,7 +456,7 @@ def active_blocks_per_multiprocessor(
         Number of threads per block.
     dynamic_shared : int
         Dynamic shared memory requested per block in bytes.
-    signature : tuple, optional
+    signature : tuple or None
         Argument-type signature of the specialization. Defaults to the
         single compiled overload on ``dispatcher`` when ``None``.
 

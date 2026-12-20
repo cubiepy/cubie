@@ -72,9 +72,9 @@ ALL_OUTPUT_FUNCTION_PARAMETERS = {
 """Keyword arguments accepted by :class:`OutputFunctions`.
 
 Pass these keyword arguments to :class:`OutputFunctions` or
-:meth:`OutputFunctions.update`. Includes the unroll and JIT parameter
-names from :mod:`cubie.CUDAFactory` and filters forwarded ``**kwargs``
-from parent components.
+:meth:`~cubie.CUDAFactory.CUDAFactory.update`. Includes the unroll and
+JIT parameter names from :mod:`cubie.CUDAFactory` and filters forwarded
+``**kwargs`` from parent components.
 
 .. list-table:: Parameter Summary
    :header-rows: 1
@@ -248,7 +248,7 @@ class OutputFunctions(CUDAFactory):
             exceeds the new bounds.
         silent
             Whether unrecognised setting names are ignored in
-            :meth:`update`.
+            :meth:`~cubie.CUDAFactory.CUDAFactory.update`.
 
         Returns
         -------

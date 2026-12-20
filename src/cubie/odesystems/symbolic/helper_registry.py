@@ -121,7 +121,7 @@ def system_jvp_equations(system) -> JVPEquations:
 
     Returns
     -------
-    JVPEquations
+    ``JVPEquations``
         Ordered JVP equations and auxiliary cache-selection plan.
     """
     helpers = system.get_cached_output("helpers")
@@ -155,7 +155,8 @@ class LinearOperator(SolverHelperRole):
         system
             :class:`~cubie.odesystems.SymbolicODE` being compiled.
         request
-            Validated :class:`SolverHelperRequest`.
+            Validated
+            :class:`~cubie.odesystems.solver_helpers.SolverHelperRequest`.
         func_name
             Name of the factory function to emit.
 
@@ -200,7 +201,8 @@ class NeumannPreconditioner(SolverHelperRole):
         system
             :class:`~cubie.odesystems.SymbolicODE` being compiled.
         request
-            Validated :class:`SolverHelperRequest`.
+            Validated
+            :class:`~cubie.odesystems.solver_helpers.SolverHelperRequest`.
         func_name
             Name of the factory function to emit.
 
@@ -232,7 +234,8 @@ class NeumannPreconditioner(SolverHelperRole):
         system
             :class:`~cubie.odesystems.SymbolicODE` being compiled.
         request
-            :class:`SolverHelperRequest` to validate.
+            :class:`~cubie.odesystems.solver_helpers.SolverHelperRequest`
+            to validate.
 
         Raises
         ------
@@ -267,7 +270,8 @@ class JacobiPreconditioner(SolverHelperRole):
         system
             :class:`~cubie.odesystems.SymbolicODE` being compiled.
         request
-            :class:`SolverHelperRequest` to validate.
+            :class:`~cubie.odesystems.solver_helpers.SolverHelperRequest`
+            to validate.
 
         Raises
         ------
@@ -294,7 +298,8 @@ class JacobiPreconditioner(SolverHelperRole):
         system
             :class:`~cubie.odesystems.SymbolicODE` being compiled.
         request
-            Validated :class:`SolverHelperRequest`.
+            Validated
+            :class:`~cubie.odesystems.solver_helpers.SolverHelperRequest`.
         func_name
             Name of the factory function to emit.
 
@@ -338,11 +343,14 @@ class NoPreconditioner(SolverHelperRole):
 
     @classmethod
     def legal_variants(cls):
-        """Return every :class:`HelperVariant` as accepted by this role.
+        """Return every legal helper variant for this role.
+
+        Accepts every
+        :class:`~cubie.odesystems.solver_helpers.HelperVariant`.
 
         Returns
         -------
-        frozenset[HelperVariant]
+        frozenset[~cubie.odesystems.solver_helpers.HelperVariant]
             All helper variants. The identity copy width is sized from
             the request's stacked and stage settings.
         """
@@ -357,7 +365,8 @@ class NoPreconditioner(SolverHelperRole):
         system
             :class:`~cubie.odesystems.SymbolicODE` being compiled.
         request
-            Validated :class:`SolverHelperRequest`.
+            Validated
+            :class:`~cubie.odesystems.solver_helpers.SolverHelperRequest`.
         func_name
             Name of the factory function to emit.
 
@@ -391,12 +400,13 @@ class LuSolve(SolverHelperRole):
         Parameters
         ----------
         variant
-            Requested :class:`HelperVariant`.
+            Requested
+            :class:`~cubie.odesystems.solver_helpers.HelperVariant`.
 
         Returns
         -------
         bool
-            ``True`` only for :attr:`HelperVariant.CACHED`.
+            ``True`` only for ``HelperVariant.CACHED``.
         """
         return variant is HelperVariant.CACHED
 
@@ -410,7 +420,8 @@ class LuSolve(SolverHelperRole):
         Parameters
         ----------
         request
-            Validated :class:`SolverHelperRequest`.
+            Validated
+            :class:`~cubie.odesystems.solver_helpers.SolverHelperRequest`.
 
         Returns
         -------
@@ -440,7 +451,8 @@ class LuSolve(SolverHelperRole):
         system
             :class:`~cubie.odesystems.SymbolicODE` being compiled.
         request
-            Validated :class:`SolverHelperRequest`.
+            Validated
+            :class:`~cubie.odesystems.solver_helpers.SolverHelperRequest`.
         func_name
             Name of the factory function to emit.
 
@@ -486,7 +498,7 @@ class LuPrepareBlocks(SolverHelperRole):
 
         Returns
         -------
-        frozenset[HelperVariant]
+        frozenset[~cubie.odesystems.solver_helpers.HelperVariant]
             ``PREFACTORED`` and ``PREFACTORED_STACKED``.
         """
         return frozenset(
@@ -503,7 +515,8 @@ class LuPrepareBlocks(SolverHelperRole):
         Parameters
         ----------
         variant
-            Requested :class:`HelperVariant`.
+            Requested
+            :class:`~cubie.odesystems.solver_helpers.HelperVariant`.
 
         Returns
         -------
@@ -521,7 +534,8 @@ class LuPrepareBlocks(SolverHelperRole):
         system
             :class:`~cubie.odesystems.SymbolicODE` being compiled.
         request
-            Validated :class:`SolverHelperRequest`.
+            Validated
+            :class:`~cubie.odesystems.solver_helpers.SolverHelperRequest`.
         func_name
             Name of the factory function to emit.
 
@@ -560,7 +574,7 @@ class LuSmoothingSolve(SolverHelperRole):
 
         Returns
         -------
-        frozenset[HelperVariant]
+        frozenset[~cubie.odesystems.solver_helpers.HelperVariant]
             ``{HelperVariant.PREFACTORED_STACKED}``.
         """
         return frozenset({HelperVariant.PREFACTORED_STACKED})
@@ -572,7 +586,8 @@ class LuSmoothingSolve(SolverHelperRole):
         Parameters
         ----------
         variant
-            Requested :class:`HelperVariant`.
+            Requested
+            :class:`~cubie.odesystems.solver_helpers.HelperVariant`.
 
         Returns
         -------
@@ -588,7 +603,8 @@ class LuSmoothingSolve(SolverHelperRole):
         Parameters
         ----------
         request
-            Validated :class:`SolverHelperRequest`.
+            Validated
+            :class:`~cubie.odesystems.solver_helpers.SolverHelperRequest`.
 
         Returns
         -------
@@ -616,7 +632,8 @@ class LuSmoothingSolve(SolverHelperRole):
         system
             :class:`~cubie.odesystems.SymbolicODE` being compiled.
         request
-            Validated :class:`SolverHelperRequest`.
+            Validated
+            :class:`~cubie.odesystems.solver_helpers.SolverHelperRequest`.
         func_name
             Name of the factory function to emit.
 
@@ -656,7 +673,8 @@ class Residual(SolverHelperRole):
         system
             :class:`~cubie.odesystems.SymbolicODE` being compiled.
         request
-            Validated :class:`SolverHelperRequest`.
+            Validated
+            :class:`~cubie.odesystems.solver_helpers.SolverHelperRequest`.
         func_name
             Name of the factory function to emit.
 
@@ -695,7 +713,7 @@ class InitResidual(SolverHelperRole):
 
         Returns
         -------
-        frozenset[HelperVariant]
+        frozenset[~cubie.odesystems.solver_helpers.HelperVariant]
             ``{HelperVariant.PLAIN}``.
         """
         return frozenset({HelperVariant.PLAIN})
@@ -709,7 +727,8 @@ class InitResidual(SolverHelperRole):
         system
             :class:`~cubie.odesystems.SymbolicODE` being compiled.
         request
-            Validated :class:`SolverHelperRequest`.
+            Validated
+            :class:`~cubie.odesystems.solver_helpers.SolverHelperRequest`.
         func_name
             Name of the factory function to emit.
 
@@ -740,7 +759,7 @@ class InitLuSolve(SolverHelperRole):
 
         Returns
         -------
-        frozenset[HelperVariant]
+        frozenset[~cubie.odesystems.solver_helpers.HelperVariant]
             ``{HelperVariant.PLAIN}``.
         """
         return frozenset({HelperVariant.PLAIN})
@@ -754,7 +773,8 @@ class InitLuSolve(SolverHelperRole):
         system
             :class:`~cubie.odesystems.SymbolicODE` being compiled.
         request
-            Validated :class:`SolverHelperRequest`.
+            Validated
+            :class:`~cubie.odesystems.solver_helpers.SolverHelperRequest`.
         func_name
             Name of the factory function to emit.
 
@@ -805,7 +825,8 @@ class ApplyMass(SolverHelperRole):
         system
             :class:`~cubie.odesystems.SymbolicODE` being compiled.
         request
-            Validated :class:`SolverHelperRequest`.
+            Validated
+            :class:`~cubie.odesystems.solver_helpers.SolverHelperRequest`.
         func_name
             Name of the factory function to emit.
 
@@ -837,7 +858,8 @@ class EvaluateInvMassF(SolverHelperRole):
         system
             :class:`~cubie.odesystems.SymbolicODE` being compiled.
         request
-            Validated :class:`SolverHelperRequest`.
+            Validated
+            :class:`~cubie.odesystems.solver_helpers.SolverHelperRequest`.
         func_name
             Name of the factory function to emit.
 
@@ -870,7 +892,8 @@ class TimeDerivativeRHS(SolverHelperRole):
         system
             :class:`~cubie.odesystems.SymbolicODE` being compiled.
         request
-            Validated :class:`SolverHelperRequest`.
+            Validated
+            :class:`~cubie.odesystems.solver_helpers.SolverHelperRequest`.
         func_name
             Name of the factory function to emit.
 
@@ -891,8 +914,7 @@ class PrepareJac(SolverHelperRole):
     """Role for the cache-preparation companion of cached helpers.
 
     Attached as ``HelperResult.prepare_jac`` on every cached
-    Jacobian-based member and accepts only
-    :attr:`HelperVariant.CACHED`.
+    Jacobian-based member and accepts only ``HelperVariant.CACHED``.
     """
 
     name = "prepare_jac"
@@ -906,7 +928,7 @@ class PrepareJac(SolverHelperRole):
 
         Returns
         -------
-        frozenset[HelperVariant]
+        frozenset[~cubie.odesystems.solver_helpers.HelperVariant]
             ``{HelperVariant.CACHED}``.
         """
         return frozenset({HelperVariant.CACHED})
@@ -920,7 +942,8 @@ class PrepareJac(SolverHelperRole):
         system
             :class:`~cubie.odesystems.SymbolicODE` being compiled.
         request
-            Validated :class:`SolverHelperRequest`.
+            Validated
+            :class:`~cubie.odesystems.solver_helpers.SolverHelperRequest`.
         func_name
             Name of the factory function to emit.
 
@@ -952,7 +975,8 @@ def helper_source_hash(system, request: SolverHelperRequest) -> str:
     system
         :class:`~cubie.odesystems.SymbolicODE` being compiled.
     request
-        Validated :class:`SolverHelperRequest`.
+        Validated
+        :class:`~cubie.odesystems.solver_helpers.SolverHelperRequest`.
 
     Returns
     -------

@@ -1,7 +1,7 @@
 Solver helpers
 ==============
 
-.. currentmodule:: cubie.odesystems.solver_helpers
+.. module:: cubie.odesystems.solver_helpers
 
 For implicit methods, cubie requests compiled Jacobian--vector products,
 residuals, preconditioners, sparse LU solvers, mass-matrix operators and
@@ -18,7 +18,7 @@ Registries and binding constants
    :type: dict[str, type[SolverHelperRole]]
 
    Registered :class:`SolverHelperRole` subclasses keyed by
-   :attr:`SolverHelperRole.name`.
+   ``SolverHelperRole.name``.
 
 .. py:data:: PRECONDITIONER_ROLES
    :type: dict[str, type[SolverHelperRole]]
