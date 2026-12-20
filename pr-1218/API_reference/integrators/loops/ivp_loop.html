@@ -380,7 +380,8 @@ unroll or JIT options). <code class="docutils literal notranslate"><span class="
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>updates</strong> – Setting names to new values.</p></li>
-<li><p><strong>silent</strong> – Whether <code class="xref py py-meth docutils literal notranslate"><span class="pre">update()</span></code> ignores unrecognised names.</p></li>
+<li><p><strong>silent</strong> – Whether <a class="reference internal" href="../../cuda_factory.html#cubie.CUDAFactory.CUDAFactory.update" title="cubie.CUDAFactory.CUDAFactory.update"><code class="xref py py-meth docutils literal notranslate"><span class="pre">update()</span></code></a>
+ignores unrecognised names.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -421,7 +422,7 @@ unroll or JIT options). <code class="docutils literal notranslate"><span class="
 <dd class="field-odd"><p>Compiled CUDA device function.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p>callable</p>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" title="(in Python v3.15)">collections.abc.Callable</a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -529,11 +530,11 @@ unroll or JIT options). <code class="docutils literal notranslate"><span class="
 <span class="sig-prename descclassname"><span class="pre">cubie.integrators.loops.ode_loop.</span></span><span class="sig-name descname"><span class="pre">ALL_LOOP_SETTINGS</span></span><a class="headerlink" href="#cubie.integrators.loops.ode_loop.ALL_LOOP_SETTINGS" title="Link to this definition"></a></dt>
 <dd><p>Compile-critical loop setting names accepted by <a class="reference internal" href="#cubie.integrators.loops.ode_loop.IVPLoop" title="cubie.integrators.loops.ode_loop.IVPLoop"><code class="xref py py-class docutils literal notranslate"><span class="pre">IVPLoop</span></code></a>.</p>
 <p>Pass these setting names as keyword arguments to <a class="reference internal" href="#cubie.integrators.loops.ode_loop.IVPLoop" title="cubie.integrators.loops.ode_loop.IVPLoop"><code class="xref py py-class docutils literal notranslate"><span class="pre">IVPLoop</span></code></a> or
-<code class="xref py py-meth docutils literal notranslate"><span class="pre">IVPLoop.update()</span></code>. Forwarded keyword arguments are filtered
-against this set. In addition to the loop-specific parameters below,
-this set includes all unroll settings from
-<code class="xref py py-data docutils literal notranslate"><span class="pre">ALL_UNROLL_PARAMETERS</span></code> and JIT compiler flags
-from <code class="xref py py-data docutils literal notranslate"><span class="pre">ALL_JIT_PARAMETERS</span></code>.</p>
+<a class="reference internal" href="../../cuda_factory.html#cubie.CUDAFactory.CUDAFactory.update" title="cubie.CUDAFactory.CUDAFactory.update"><code class="xref py py-meth docutils literal notranslate"><span class="pre">update()</span></code></a>. Forwarded keyword
+arguments are filtered against this set. In addition to the
+loop-specific parameters below, this set includes all unroll settings
+from <code class="docutils literal notranslate"><span class="pre">ALL_UNROLL_PARAMETERS</span></code> and JIT compiler flags from
+<code class="docutils literal notranslate"><span class="pre">ALL_JIT_PARAMETERS</span></code>.</p>
 <table class="docutils align-default" id="id1">
 <caption><span class="caption-text">Parameter Summary</span><a class="headerlink" href="#id1" title="Link to this table"></a></caption>
 <thead>

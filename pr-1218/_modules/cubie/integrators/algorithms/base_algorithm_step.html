@@ -991,7 +991,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">AlgorithmDefaults</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Default controller and solver settings for an integration step.</span>
 
-<span class="sd">    Keys in :data:`ALL_ALGORITHM_STEP_PARAMETERS` apply to the step and</span>
+<span class="sd">    Keys in ``ALL_ALGORITHM_STEP_PARAMETERS`` apply to the step and</span>
 <span class="sd">    all other keys apply to the step controller.</span>
 <span class="sd">    """</span>
 
@@ -1142,7 +1142,7 @@
 <span class="sd">    :class:`~cubie.integrators.algorithms.ode_explicitstep.ODEExplicitStep`</span>
 <span class="sd">    or</span>
 <span class="sd">    :class:`~cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep`</span>
-<span class="sd">    and implement :meth:`build_step`, or override :meth:`compile_step`</span>
+<span class="sd">    and implement ``build_step``, or override :meth:`compile_step`</span>
 <span class="sd">    directly. Set ``is_linear = True`` on a subclass that solves each</span>
 <span class="sd">    stage with a linear solver without Newton iteration, and set</span>
 <span class="sd">    ``default_tableau`` to the default tableau for a bare group name</span>

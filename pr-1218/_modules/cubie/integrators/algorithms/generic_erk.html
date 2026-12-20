@@ -463,9 +463,9 @@
 <span class="w">        </span><span class="sd">"""Initialise the explicit Runge--Kutta step configuration.</span>
 
 <span class="sd">        Select adaptive step-control defaults</span>
-<span class="sd">        (:data:`ERK_ADAPTIVE_DEFAULTS`) when ``tableau`` has an</span>
-<span class="sd">        embedded error estimate. Otherwise select fixed-step defaults</span>
-<span class="sd">        (:data:`ERK_FIXED_DEFAULTS`).</span>
+<span class="sd">        (``ERK_ADAPTIVE_DEFAULTS``) when ``tableau`` has an embedded</span>
+<span class="sd">        error estimate. Otherwise select fixed-step defaults</span>
+<span class="sd">        (``ERK_FIXED_DEFAULTS``).</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -485,11 +485,12 @@
 <span class="sd">            ignored.</span>
 <span class="sd">        tableau</span>
 <span class="sd">            Explicit Runge--Kutta tableau. Defaults to</span>
-<span class="sd">            :data:`DEFAULT_ERK_TABLEAU` (Tsitouras 5(4)).</span>
+<span class="sd">            ``DEFAULT_ERK_TABLEAU`` (Tsitouras 5(4)).</span>
 <span class="sd">        n_drivers</span>
 <span class="sd">            Number of external driver signals.</span>
 <span class="sd">        **kwargs</span>
-<span class="sd">            Optional parameters accepted by :class:`ERKStepConfig`.</span>
+<span class="sd">            Optional parameters accepted by</span>
+<span class="sd">            :class:`~cubie.integrators.algorithms.generic_erk.ERKStepConfig`.</span>
 <span class="sd">            ``None`` values are ignored.</span>
 
 <span class="sd">        Examples</span>

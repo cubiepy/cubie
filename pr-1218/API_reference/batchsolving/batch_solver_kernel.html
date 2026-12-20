@@ -505,7 +505,7 @@ manager.</p>
 <dd class="field-even"><p>Memory manager configured for solver allocations.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="../memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager" title="cubie.memory.mem_manager.MemoryManager">MemoryManager</a></p>
+<dd class="field-odd"><p><a class="reference internal" href="../memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager" title="cubie.memory.mem_manager.MemoryManager"><code class="xref py py-class docutils literal notranslate"><span class="pre">MemoryManager</span></code></a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -602,7 +602,7 @@ units.</p>
 <dd class="field-odd"><p>Compiled kernel and per-build cached metadata.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p>BatchSolverCache</p>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">BatchSolverCache</span></code></p>
 </dd>
 </dl>
 </dd></dl>
@@ -1223,9 +1223,11 @@ precision workloads where the skew preserves alignment.</p>
 <li><p><strong>warmup</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Full warmup time before the main simulation.</p></li>
 <li><p><strong>t0</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Initial integration time.</p></li>
 <li><p><strong>runs</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Total number of runs in the batch.</p></li>
-<li><p><strong>num_chunks</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=1</em>) – Number of chunks the batch is divided into.</p></li>
-<li><p><strong>chunk_length</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=0</em>) – Number of runs per chunk (except possibly the last).</p></li>
-<li><p><strong>precision</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><em>type</em></a><em>, </em><em>default=numpy.float64</em>) – Run precision; <a class="reference internal" href="#cubie.batchsolving.BatchSolverKernel.RunParams.time_scalars" title="cubie.batchsolving.BatchSolverKernel.RunParams.time_scalars"><code class="xref py py-attr docutils literal notranslate"><span class="pre">time_scalars</span></code></a> casts to this dtype.</p></li>
+<li><p><strong>num_chunks</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Number of chunks the batch is divided into (default <code class="docutils literal notranslate"><span class="pre">1</span></code>).</p></li>
+<li><p><strong>chunk_length</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Number of runs per chunk (except possibly the last, default
+<code class="docutils literal notranslate"><span class="pre">0</span></code>).</p></li>
+<li><p><strong>precision</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><em>type</em></a>) – Run precision (default <code class="docutils literal notranslate"><span class="pre">numpy.float64</span></code>).
+<a class="reference internal" href="#cubie.batchsolving.BatchSolverKernel.RunParams.time_scalars" title="cubie.batchsolving.BatchSolverKernel.RunParams.time_scalars"><code class="xref py py-attr docutils literal notranslate"><span class="pre">time_scalars</span></code></a> casts to this dtype.</p></li>
 </ul>
 </dd>
 </dl>

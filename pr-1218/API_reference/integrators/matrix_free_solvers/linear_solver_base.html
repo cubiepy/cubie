@@ -311,8 +311,8 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  <section id="linearsolverbase">
-<h1>LinearSolverBase<a class="headerlink" href="#linearsolverbase" title="Link to this heading"></a></h1>
+  <section id="module-cubie.integrators.matrix_free_solvers.linear_solver_base">
+<span id="linearsolverbase"></span><h1>LinearSolverBase<a class="headerlink" href="#module-cubie.integrators.matrix_free_solvers.linear_solver_base" title="Link to this heading"></a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBase">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cubie.integrators.matrix_free_solvers.linear_solver_base.</span></span><span class="sig-name descname"><span class="pre">LinearSolverBase</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config_class</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><span class="pre">type</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">precision</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><span class="pre">type</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float16</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><span class="pre">type</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float32</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><span class="pre">type</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.html#numpy.dtype" title="(in NumPy v2.5)"><span class="pre">dtype</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float16</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.html#numpy.dtype" title="(in NumPy v2.5)"><span class="pre">dtype</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float32</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.html#numpy.dtype" title="(in NumPy v2.5)"><span class="pre">dtype</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver_width</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">instance_label</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'krylov'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">norm</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../norms.html#cubie.integrators.norms.ScaledNorm" title="cubie.integrators.norms.ScaledNorm"><span class="pre">ScaledNorm</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../_modules/cubie/integrators/matrix_free_solvers/linear_solver_base.html#LinearSolverBase"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBase" title="Link to this definition"></a></dt>
@@ -325,10 +325,11 @@ linear solvers and the direct sparse LU solver.</p>
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>config_class</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><em>type</em></a>) – Attrs config class for the concrete linear solver.</p></li>
-<li><p><strong>precision</strong> (<em>PrecisionDType</em>) – Floating-point precision for device calculations.</p></li>
+<li><p><strong>precision</strong> (<code class="docutils literal notranslate"><span class="pre">PrecisionDType</span></code>) – Floating-point precision for device calculations.</p></li>
 <li><p><strong>solver_width</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Length of the right-hand side and solution vectors.</p></li>
-<li><p><strong>instance_label</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>default=&quot;krylov&quot;</em>) – Prefix for tolerance and configuration settings.</p></li>
-<li><p><strong>norm</strong> (<a class="reference internal" href="../norms.html#cubie.integrators.norms.ScaledNorm" title="cubie.integrators.norms.ScaledNorm"><em>ScaledNorm</em></a><em>, </em><em>optional</em>) – Weighted norm factory used for convergence checks.</p></li>
+<li><p><strong>instance_label</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Prefix for tolerance and configuration settings (default
+<code class="docutils literal notranslate"><span class="pre">&quot;krylov&quot;</span></code>).</p></li>
+<li><p><strong>norm</strong> (<a class="reference internal" href="../norms.html#cubie.integrators.norms.ScaledNorm" title="cubie.integrators.norms.ScaledNorm"><code class="xref py py-class docutils literal notranslate"><span class="pre">ScaledNorm</span></code></a> or None) – Weighted norm factory used for convergence checks.</p></li>
 <li><p><strong>**kwargs</strong> – Settings forwarded to <code class="docutils literal notranslate"><span class="pre">config_class</span></code> and the norm factory.</p></li>
 </ul>
 </dd>
@@ -336,13 +337,13 @@ linear solvers and the direct sparse LU solver.</p>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
 <dl class="simple">
-<dt><a class="reference internal" href="#cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig" title="cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">LinearSolverBaseConfig</span></code></a></dt><dd><p>Base configuration for linear solvers.</p>
+<dt><a class="reference internal" href="#cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig" title="cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LinearSolverBaseConfig</span></code></a></dt><dd><p>Base configuration for linear solvers.</p>
 </dd>
-<dt><code class="xref py py-class docutils literal notranslate"><span class="pre">MRLinearSolver</span></code></dt><dd><p>Preconditioned steepest-descent and minimal-residual solver.</p>
+<dt><a class="reference internal" href="mr_linear_solver.html#cubie.integrators.matrix_free_solvers.linear_solver.MRLinearSolver" title="cubie.integrators.matrix_free_solvers.linear_solver.MRLinearSolver"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MRLinearSolver</span></code></a></dt><dd><p>Preconditioned steepest-descent and minimal-residual solver.</p>
 </dd>
-<dt><code class="xref py py-class docutils literal notranslate"><span class="pre">BiCGSTABSolver</span></code></dt><dd><p>Preconditioned BiCGSTAB solver.</p>
+<dt><a class="reference internal" href="bicgstab_solver.html#cubie.integrators.matrix_free_solvers.bicgstab_solver.BiCGSTABSolver" title="cubie.integrators.matrix_free_solvers.bicgstab_solver.BiCGSTABSolver"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BiCGSTABSolver</span></code></a></dt><dd><p>Preconditioned BiCGSTAB solver.</p>
 </dd>
-<dt><code class="xref py py-class docutils literal notranslate"><span class="pre">LUSolver</span></code></dt><dd><p>Direct sparse LU solver.</p>
+<dt><a class="reference internal" href="lu_solver.html#cubie.integrators.matrix_free_solvers.lu_solver.LUSolver" title="cubie.integrators.matrix_free_solvers.lu_solver.LUSolver"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LUSolver</span></code></a></dt><dd><p>Direct sparse LU solver.</p>
 </dd>
 </dl>
 </div>
@@ -354,10 +355,11 @@ linear solvers and the direct sparse LU solver.</p>
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>config_class</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><em>type</em></a>) – Attrs config class for the concrete linear solver.</p></li>
-<li><p><strong>precision</strong> (<em>PrecisionDType</em>) – Floating-point precision for device calculations.</p></li>
+<li><p><strong>precision</strong> (<code class="docutils literal notranslate"><span class="pre">PrecisionDType</span></code>) – Floating-point precision for device calculations.</p></li>
 <li><p><strong>solver_width</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Length of the right-hand side and solution vectors.</p></li>
-<li><p><strong>instance_label</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>default=&quot;krylov&quot;</em>) – Prefix for tolerance and configuration settings.</p></li>
-<li><p><strong>norm</strong> (<a class="reference internal" href="../norms.html#cubie.integrators.norms.ScaledNorm" title="cubie.integrators.norms.ScaledNorm"><em>ScaledNorm</em></a><em>, </em><em>optional</em>) – Weighted norm factory used for convergence checks.</p></li>
+<li><p><strong>instance_label</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Prefix for tolerance and configuration settings (default
+<code class="docutils literal notranslate"><span class="pre">&quot;krylov&quot;</span></code>).</p></li>
+<li><p><strong>norm</strong> (<a class="reference internal" href="../norms.html#cubie.integrators.norms.ScaledNorm" title="cubie.integrators.norms.ScaledNorm"><code class="xref py py-class docutils literal notranslate"><span class="pre">ScaledNorm</span></code></a> or None) – Weighted norm factory used for convergence checks.</p></li>
 <li><p><strong>**kwargs</strong> – Settings forwarded to <code class="docutils literal notranslate"><span class="pre">config_class</span></code> and the norm
 factory.</p></li>
 </ul>
@@ -372,8 +374,9 @@ factory.</p></li>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>updates</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a><em> of </em><em>str to Any</em>) – Mapping of setting names to new values.</p></li>
-<li><p><strong>silent</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Whether <code class="xref py py-meth docutils literal notranslate"><span class="pre">update()</span></code> ignores unrecognised setting names.</p></li>
+<li><p><strong>updates</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a>) – Mapping of setting names to new values.</p></li>
+<li><p><strong>silent</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Whether <a class="reference internal" href="../../cuda_factory.html#cubie.CUDAFactory.CUDAFactory.update" title="cubie.CUDAFactory.CUDAFactory.update"><code class="xref py py-meth docutils literal notranslate"><span class="pre">update()</span></code></a>
+ignores unrecognised setting names.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -484,28 +487,36 @@ iterative stopping test.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>precision</strong> (<em>PrecisionDType</em>) – Floating-point precision for device calculations.</p></li>
+<li><p><strong>precision</strong> (<code class="docutils literal notranslate"><span class="pre">PrecisionDType</span></code>) – Floating-point precision for device calculations.</p></li>
 <li><p><strong>solver_width</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Length of the linear system vectors (must be at least <code class="docutils literal notranslate"><span class="pre">1</span></code>).</p></li>
-<li><p><strong>norm_fn</strong> (<em>Callable</em><em>, </em><em>optional</em>) – Compiled norm device function for convergence checks.</p></li>
-<li><p><strong>zero_initial_guess</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=False</em>) – Whether the caller is guaranteed to zero <code class="docutils literal notranslate"><span class="pre">x</span></code> before every
-solve. When <code class="docutils literal notranslate"><span class="pre">True</span></code>, skip evaluating <code class="docutils literal notranslate"><span class="pre">A</span> <span class="pre">&#64;</span> <span class="pre">x</span></code> for the initial
-residual. Set at construction only. <code class="docutils literal notranslate"><span class="pre">update()</span></code> ignores this
-field while <code class="docutils literal notranslate"><span class="pre">settings_dict</span></code> preserves it across linear-solver
-swaps.</p></li>
-<li><p><strong>norm_reference</strong> (<em>{&quot;state&quot;</em><em>, </em><em>&quot;base_state&quot;}</em><em>, </em><em>default=&quot;state&quot;</em>) – Device-function argument passed as the scaling reference to the
-weighted norm. Use <code class="docutils literal notranslate"><span class="pre">&quot;state&quot;</span></code> for direct linear solves where
+<li><p><strong>norm_fn</strong> (<a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" title="(in Python v3.15)"><em>collections.abc.Callable</em></a><em> or </em><em>None</em>) – Compiled norm device function for convergence checks.</p></li>
+<li><p><strong>zero_initial_guess</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Whether the caller is guaranteed to zero <code class="docutils literal notranslate"><span class="pre">x</span></code> before every
+solve (default <code class="docutils literal notranslate"><span class="pre">False</span></code>). When <code class="docutils literal notranslate"><span class="pre">True</span></code>, skip evaluating
+<code class="docutils literal notranslate"><span class="pre">A</span> <span class="pre">&#64;</span> <span class="pre">x</span></code> for the initial residual. Set at construction only.
+<code class="docutils literal notranslate"><span class="pre">update()</span></code> ignores this field while <code class="docutils literal notranslate"><span class="pre">settings_dict</span></code>
+preserves it across linear-solver swaps.</p></li>
+<li><p><strong>norm_reference</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Device-function argument passed as the scaling reference to the
+weighted norm (<code class="docutils literal notranslate"><span class="pre">&quot;state&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;base_state&quot;</span></code>, default
+<code class="docutils literal notranslate"><span class="pre">&quot;state&quot;</span></code>). Use <code class="docutils literal notranslate"><span class="pre">&quot;state&quot;</span></code> for direct linear solves where
 the first argument is the model state, or <code class="docutils literal notranslate"><span class="pre">&quot;base_state&quot;</span></code> for
 Newton-owned solves where the first argument is the stage
 increment.</p></li>
-<li><p><strong>lu_factor_location</strong> (<em>{&quot;local&quot;</em><em>, </em><em>&quot;shared&quot;}</em><em>, </em><em>default=&quot;local&quot;</em>) – Memory location for the direct LU factor buffer.</p></li>
-<li><p><strong>preconditioned_vec_location</strong> (<em>{&quot;local&quot;</em><em>, </em><em>&quot;shared&quot;}</em><em>, </em><em>default=&quot;local&quot;</em>) – Memory location for the MR/SD preconditioned vector buffer.</p></li>
-<li><p><strong>temp_location</strong> (<em>{&quot;local&quot;</em><em>, </em><em>&quot;shared&quot;}</em><em>, </em><em>default=&quot;local&quot;</em>) – Memory location for the MR/SD temporary buffer.</p></li>
-<li><p><strong>r0_hat_location</strong> (<em>{&quot;local&quot;</em><em>, </em><em>&quot;shared&quot;}</em><em>, </em><em>default=&quot;local&quot;</em>) – Memory location for the BiCGSTAB shadow residual buffer.</p></li>
-<li><p><strong>p_location</strong> (<em>{&quot;local&quot;</em><em>, </em><em>&quot;shared&quot;}</em><em>, </em><em>default=&quot;local&quot;</em>) – Memory location for the BiCGSTAB search direction buffer.</p></li>
-<li><p><strong>v_location</strong> (<em>{&quot;local&quot;</em><em>, </em><em>&quot;shared&quot;}</em><em>, </em><em>default=&quot;local&quot;</em>) – Memory location for the BiCGSTAB operator-product buffer.</p></li>
-<li><p><strong>tmp_location</strong> (<em>{&quot;local&quot;</em><em>, </em><em>&quot;shared&quot;}</em><em>, </em><em>default=&quot;local&quot;</em>) – Memory location for the BiCGSTAB temporary buffer.</p></li>
-<li><p><strong>s_hat_location</strong> (<em>{&quot;local&quot;</em><em>, </em><em>&quot;shared&quot;}</em><em>, </em><em>default=&quot;local&quot;</em>) – Memory location for the BiCGSTAB preconditioned residual
-buffer.</p></li>
+<li><p><strong>lu_factor_location</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Memory location for the direct LU factor buffer (<code class="docutils literal notranslate"><span class="pre">&quot;local&quot;</span></code> or
+<code class="docutils literal notranslate"><span class="pre">&quot;shared&quot;</span></code>, default <code class="docutils literal notranslate"><span class="pre">&quot;local&quot;</span></code>).</p></li>
+<li><p><strong>preconditioned_vec_location</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Memory location for the MR/SD preconditioned vector buffer
+(<code class="docutils literal notranslate"><span class="pre">&quot;local&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;shared&quot;</span></code>, default <code class="docutils literal notranslate"><span class="pre">&quot;local&quot;</span></code>).</p></li>
+<li><p><strong>temp_location</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Memory location for the MR/SD temporary buffer (<code class="docutils literal notranslate"><span class="pre">&quot;local&quot;</span></code> or
+<code class="docutils literal notranslate"><span class="pre">&quot;shared&quot;</span></code>, default <code class="docutils literal notranslate"><span class="pre">&quot;local&quot;</span></code>).</p></li>
+<li><p><strong>r0_hat_location</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Memory location for the BiCGSTAB shadow residual buffer
+(<code class="docutils literal notranslate"><span class="pre">&quot;local&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;shared&quot;</span></code>, default <code class="docutils literal notranslate"><span class="pre">&quot;local&quot;</span></code>).</p></li>
+<li><p><strong>p_location</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Memory location for the BiCGSTAB search direction buffer
+(<code class="docutils literal notranslate"><span class="pre">&quot;local&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;shared&quot;</span></code>, default <code class="docutils literal notranslate"><span class="pre">&quot;local&quot;</span></code>).</p></li>
+<li><p><strong>v_location</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Memory location for the BiCGSTAB operator-product buffer
+(<code class="docutils literal notranslate"><span class="pre">&quot;local&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;shared&quot;</span></code>, default <code class="docutils literal notranslate"><span class="pre">&quot;local&quot;</span></code>).</p></li>
+<li><p><strong>tmp_location</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Memory location for the BiCGSTAB temporary buffer (<code class="docutils literal notranslate"><span class="pre">&quot;local&quot;</span></code>
+or <code class="docutils literal notranslate"><span class="pre">&quot;shared&quot;</span></code>, default <code class="docutils literal notranslate"><span class="pre">&quot;local&quot;</span></code>).</p></li>
+<li><p><strong>s_hat_location</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Memory location for the BiCGSTAB preconditioned residual
+buffer (<code class="docutils literal notranslate"><span class="pre">&quot;local&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;shared&quot;</span></code>, default <code class="docutils literal notranslate"><span class="pre">&quot;local&quot;</span></code>).</p></li>
 </ul>
 </dd>
 </dl>
@@ -546,16 +557,16 @@ stopping settings.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>max_iters</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>optional</em>) – Maximum linear iterations per solve. Defaults to
+<li><p><strong>max_iters</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> or </em><em>None</em>) – Maximum linear iterations per solve. Defaults to
 <code class="docutils literal notranslate"><span class="pre">ceil(1.5</span> <span class="pre">*</span> <span class="pre">solver_width)</span></code> when <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
-<li><p><strong>operator_apply_fn</strong> (<em>Callable</em><em>, </em><em>optional</em>) – Device function applying the linear operator <code class="docutils literal notranslate"><span class="pre">F</span> <span class="pre">&#64;</span> <span class="pre">v</span></code>.</p></li>
-<li><p><strong>preconditioner_fn</strong> (<em>Callable</em><em>, </em><em>optional</em>) – Device function applying an approximate inverse preconditioner.</p></li>
-<li><p><strong>residual_reduction</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Factor by which the weighted residual must be reduced relative
+<li><p><strong>operator_apply_fn</strong> (<a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" title="(in Python v3.15)"><em>collections.abc.Callable</em></a><em> or </em><em>None</em>) – Device function applying the linear operator <code class="docutils literal notranslate"><span class="pre">F</span> <span class="pre">&#64;</span> <span class="pre">v</span></code>.</p></li>
+<li><p><strong>preconditioner_fn</strong> (<a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" title="(in Python v3.15)"><em>collections.abc.Callable</em></a><em> or </em><em>None</em>) – Device function applying an approximate inverse preconditioner.</p></li>
+<li><p><strong>residual_reduction</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>None</em>) – Factor by which the weighted residual must be reduced relative
 to the initial weighted right-hand side. Defaults to machine
 epsilon for the configured precision when <code class="docutils literal notranslate"><span class="pre">None</span></code>. Adaptive
 runs supply the controller’s minimum <code class="docutils literal notranslate"><span class="pre">rtol</span></code>, divided by 100
 for linearly implicit steps.</p></li>
-<li><p><strong>residual_floor</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Absolute term in the stopping test, in weighted-norm units
+<li><p><strong>residual_floor</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>None</em>) – Absolute term in the stopping test, in weighted-norm units
 where <code class="docutils literal notranslate"><span class="pre">1.0</span></code> matches the <code class="docutils literal notranslate"><span class="pre">krylov_atol</span></code> and <code class="docutils literal notranslate"><span class="pre">krylov_rtol</span></code>
 envelope. Defaults to the square root of machine epsilon for
 the configured precision when <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>

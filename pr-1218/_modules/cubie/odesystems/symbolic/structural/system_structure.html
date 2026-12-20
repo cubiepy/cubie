@@ -500,7 +500,7 @@
 <span class="sd">        Per-variable state-selection priority (higher values are</span>
 <span class="sd">        preferred to stay differential states).</span>
 <span class="sd">    canonical_ranks</span>
-<span class="sd">        Per-variable rank from :func:`variable_ranks` used to break</span>
+<span class="sd">        Per-variable rank from ``variable_ranks`` used to break</span>
 <span class="sd">        ties between equal state priorities.</span>
 <span class="sd">    """</span>
 
@@ -758,7 +758,7 @@
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        ir.Sym or None</span>
+<span class="sd">        ``ir.Sym`` or ``None``</span>
 <span class="sd">            Next derivative added to ``known_symbols``, or ``None``</span>
 <span class="sd">            when ``sym`` is not derived from a driver.</span>
 <span class="sd">        """</span>
@@ -867,7 +867,7 @@
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        tuple[bool, ir.Expr]</span>
+<span class="sd">        ``tuple[bool, ir.Expr]``</span>
 <span class="sd">            ``(all_int_vars, remainder)``, where ``all_int_vars`` is</span>
 <span class="sd">            ``True`` when every unknown enters linearly with an</span>
 <span class="sd">            integer coefficient of magnitude at most ``127``, and</span>
@@ -947,10 +947,9 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">linear_subsys_adjmat</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SparseMatrixCLIL</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Build the integer-linear homogeneous equation matrix.</span>
 
-<span class="sd">        Populate ``solvable_graph`` and return a</span>
-<span class="sd">        :class:`SparseMatrixCLIL` for equations of the form</span>
-<span class="sd">        ``sum(c_i * v_i) == 0`` with small integer coefficients</span>
-<span class="sd">        ``c_i``.</span>
+<span class="sd">        Populate ``solvable_graph`` and return a ``SparseMatrixCLIL``</span>
+<span class="sd">        for equations of the form ``sum(c_i * v_i) == 0`` with small</span>
+<span class="sd">        integer coefficients ``c_i``.</span>
 <span class="sd">        """</span>
 
         <span class="n">graph</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">graph</span>

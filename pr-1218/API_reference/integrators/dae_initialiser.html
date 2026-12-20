@@ -342,7 +342,8 @@ values, and unrecognised keys are ignored.</p></li>
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>updates</strong> – Mapping of setting names to new values.</p></li>
-<li><p><strong>silent</strong> – Whether <code class="xref py py-meth docutils literal notranslate"><span class="pre">update()</span></code> ignores unrecognised names.</p></li>
+<li><p><strong>silent</strong> – Whether <a class="reference internal" href="../cuda_factory.html#cubie.CUDAFactory.CUDAFactory.update" title="cubie.CUDAFactory.CUDAFactory.update"><code class="xref py py-meth docutils literal notranslate"><span class="pre">update()</span></code></a>
+ignores unrecognised names.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -440,7 +441,7 @@ whenever it recognises any setting.</p>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>n_states</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Number of state variables.</p></li>
 <li><p><strong>mass_flags</strong> (<em>Tuple</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>...</em><em>]</em>) – Per-state mass-diagonal flags as delivered by
-<code class="xref py py-attr docutils literal notranslate"><span class="pre">mass_diagonal_flags</span></code>:
+<a class="reference internal" href="../odesystems/base_ode.html#cubie.odesystems.BaseODE.mass_diagonal_flags" title="cubie.odesystems.BaseODE.mass_diagonal_flags"><code class="xref py py-attr docutils literal notranslate"><span class="pre">mass_diagonal_flags</span></code></a>:
 <code class="docutils literal notranslate"><span class="pre">True</span></code> for a differential row, <code class="docutils literal notranslate"><span class="pre">False</span></code> for a torn
 algebraic row.</p></li>
 <li><p><strong>dae_initialisation</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Initialisation mode: <code class="docutils literal notranslate"><span class="pre">&quot;brown&quot;</span></code> corrects only the

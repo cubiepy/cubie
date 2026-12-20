@@ -392,9 +392,9 @@ Mutually exclusive with <code class="docutils literal notranslate"><span class="
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>precision</strong> (<em>PrecisionDType</em>) – Numerical precision for coefficients and evaluation.</p></li>
-<li><p><strong>drivers</strong> (<a class="reference internal" href="#cubie.array_interpolator.DriverSamples" title="cubie.array_interpolator.DriverSamples"><em>DriverSamples</em></a><em>, </em><em>optional</em>) – Sampled drivers, or <code class="docutils literal notranslate"><span class="pre">None</span></code> to interpolate nothing.</p></li>
-<li><p><strong>memory_manager</strong> (<a class="reference internal" href="memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager" title="cubie.memory.mem_manager.MemoryManager"><em>MemoryManager</em></a>) – Memory manager used to allocate the pinned coefficients buffer.</p></li>
+<li><p><strong>precision</strong> (<code class="docutils literal notranslate"><span class="pre">PrecisionDType</span></code>) – Numerical precision for coefficients and evaluation.</p></li>
+<li><p><strong>drivers</strong> (<a class="reference internal" href="#cubie.array_interpolator.DriverSamples" title="cubie.array_interpolator.DriverSamples"><em>DriverSamples</em></a><em> or </em><em>None</em>) – Sampled drivers, or <code class="docutils literal notranslate"><span class="pre">None</span></code> to interpolate nothing.</p></li>
+<li><p><strong>memory_manager</strong> (<a class="reference internal" href="memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager" title="cubie.memory.mem_manager.MemoryManager"><code class="xref py py-class docutils literal notranslate"><span class="pre">MemoryManager</span></code></a>) – Memory manager used to allocate the pinned coefficients buffer.</p></li>
 <li><p><strong>**settings</strong> – <code class="docutils literal notranslate"><span class="pre">order</span></code>, <code class="docutils literal notranslate"><span class="pre">wrap</span></code>, <code class="docutils literal notranslate"><span class="pre">boundary_condition</span></code>, the unroll and
 JIT flags, and the system inputs from <a class="reference internal" href="#cubie.array_interpolator.ArrayInterpolator.system_inputs" title="cubie.array_interpolator.ArrayInterpolator.system_inputs"><code class="xref py py-meth docutils literal notranslate"><span class="pre">system_inputs()</span></code></a>.</p></li>
 </ul>
@@ -476,7 +476,7 @@ the leading one.</p></li>
 <code class="docutils literal notranslate"><span class="pre">None</span></code> when there are no inputs.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p>InterpolatorCache</p>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">InterpolatorCache</span></code></p>
 </dd>
 </dl>
 </dd></dl>

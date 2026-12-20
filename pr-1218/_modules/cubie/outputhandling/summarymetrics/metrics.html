@@ -420,7 +420,8 @@
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    Callable</span>
-<span class="sd">        Decorator that instantiates the wrapped :class:`SummaryMetric`</span>
+<span class="sd">        Decorator that instantiates the wrapped</span>
+<span class="sd">        :class:`~cubie.outputhandling.summarymetrics.metrics.SummaryMetric`</span>
 <span class="sd">        subclass with ``registry.precision`` and registers it.</span>
 
 <span class="sd">    Notes</span>
@@ -445,8 +446,8 @@
 
 <span class="sd">    Define a custom GPU summary metric by subclassing this class,</span>
 <span class="sd">    implementing :meth:`build`, and decorating the subclass with</span>
-<span class="sd">    :func:`register_metric` so its ``name`` is recognised in</span>
-<span class="sd">    ``output_types``.</span>
+<span class="sd">    :func:`~cubie.outputhandling.summarymetrics.register_metric` so its</span>
+<span class="sd">    ``name`` is recognised in ``output_types``.</span>
 
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
@@ -602,7 +603,8 @@
 <span class="sd">    ----------</span>
 <span class="sd">    precision</span>
 <span class="sd">        Floating-point dtype used when registering new metrics and</span>
-<span class="sd">        propagated via :meth:`update`.</span>
+<span class="sd">        propagated via</span>
+<span class="sd">        :meth:`~cubie.outputhandling.summarymetrics.metrics.SummaryMetrics.update`.</span>
 <span class="sd">    """</span>
 
     <span class="n">precision</span><span class="p">:</span> <span class="n">PrecisionDType</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>

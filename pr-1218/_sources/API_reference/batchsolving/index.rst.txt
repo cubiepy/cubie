@@ -4,7 +4,7 @@ Batch solving
 ``cubie.batchsolving``
 ----------------------
 
-.. currentmodule:: cubie.batchsolving
+.. module:: cubie.batchsolving
 
 .. toctree::
    :hidden:
@@ -24,7 +24,7 @@ Batch solving
    batch_solver_kernel
    system_interface
 
-In ``cubie.batchsolving``, cubie provides
+In :mod:`cubie.batchsolving`, cubie provides
 :class:`~cubie.batchsolving.solver.Solver` for running batches of ODE
 and DAE solves on the GPU, and
 :func:`~cubie.batchsolving.solver.solve_ivp` for running a single batch
@@ -61,10 +61,10 @@ Core API
      - Snapshot of the settings used for a solve.
    * - :doc:`Calibration <calibration>`
      - Algorithm and solver-setting timing across a representative batch
-       (:meth:`~cubie.batchsolving.solver.Solver.calibrate`).
+       (:meth:`Solver.calibrate <cubie.batchsolving.solver.Solver.calibrate>`).
    * - :doc:`Optimisation <optimize>`
      - Buffer-placement, loop-unrolling and launch-size tuning for one
-       algorithm (:meth:`~cubie.batchsolving.solver.Solver.optimize`).
+       algorithm (:meth:`Solver.optimize <cubie.batchsolving.solver.Solver.optimize>`).
    * - :doc:`Candidate comparison <comparison>`
      - Shared timing runner used by calibration and optimisation.
 

@@ -381,31 +381,35 @@
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    precision : PrecisionDType</span>
+<span class="sd">    precision : ``PrecisionDType``</span>
 <span class="sd">        Floating-point precision for device calculations.</span>
 <span class="sd">    solver_width : int</span>
 <span class="sd">        Length of the nonlinear solver vector (must be at least ``1``).</span>
-<span class="sd">    max_iters : int, default=8</span>
-<span class="sd">        Maximum Newton iterations per nonlinear solve.</span>
-<span class="sd">    use_cached_auxiliaries : bool, default=False</span>
+<span class="sd">    max_iters : int</span>
+<span class="sd">        Maximum Newton iterations per nonlinear solve (default ``8``).</span>
+<span class="sd">    use_cached_auxiliaries : bool</span>
 <span class="sd">        Whether the linear solver evaluates at ``step_start`` using</span>
-<span class="sd">        cached Jacobian auxiliaries (inexact Newton).</span>
-<span class="sd">    norm_fn : Callable, optional</span>
+<span class="sd">        cached Jacobian auxiliaries (inexact Newton, default</span>
+<span class="sd">        ``False``).</span>
+<span class="sd">    norm_fn : collections.abc.Callable or None</span>
 <span class="sd">        Compiled correction norm device function for convergence</span>
 <span class="sd">        checks.</span>
-<span class="sd">    residual_fn : Callable, optional</span>
+<span class="sd">    residual_fn : collections.abc.Callable or None</span>
 <span class="sd">        Device function evaluating the nonlinear stage residual.</span>
-<span class="sd">    krylov_linear_solver_fn : Callable, optional</span>
+<span class="sd">    krylov_linear_solver_fn : collections.abc.Callable or None</span>
 <span class="sd">        Compiled inner linear solver device function.</span>
-<span class="sd">    delta_location : {"local", "shared"}, default="local"</span>
-<span class="sd">        Memory location for the Newton update buffer.</span>
-<span class="sd">    residual_location : {"local", "shared"}, default="local"</span>
-<span class="sd">        Memory location for the nonlinear residual buffer.</span>
-<span class="sd">    krylov_iters_local_location : {"local", "shared"}, default="local"</span>
+<span class="sd">    delta_location : str</span>
+<span class="sd">        Memory location for the Newton update buffer (``"local"`` or</span>
+<span class="sd">        ``"shared"``, default ``"local"``).</span>
+<span class="sd">    residual_location : str</span>
+<span class="sd">        Memory location for the nonlinear residual buffer (``"local"``</span>
+<span class="sd">        or ``"shared"``, default ``"local"``).</span>
+<span class="sd">    krylov_iters_local_location : str</span>
 <span class="sd">        Memory location for the single-element linear iteration counter</span>
-<span class="sd">        buffer.</span>
-<span class="sd">    prev_theta_location : {"local", "shared"}, default="local"</span>
-<span class="sd">        Memory location for the persistent contraction-estimate buffer.</span>
+<span class="sd">        buffer (``"local"`` or ``"shared"``, default ``"local"``).</span>
+<span class="sd">    prev_theta_location : str</span>
+<span class="sd">        Memory location for the persistent contraction-estimate buffer</span>
+<span class="sd">        (``"local"`` or ``"shared"``, default ``"local"``).</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
@@ -465,13 +469,13 @@
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    precision : PrecisionDType</span>
+<span class="sd">    precision : ``PrecisionDType``</span>
 <span class="sd">        Floating-point precision for device calculations.</span>
 <span class="sd">    solver_width : int</span>
 <span class="sd">        Length of the nonlinear solver vector.</span>
 <span class="sd">    linear_solver : LinearSolverBase</span>
 <span class="sd">        Inner linear solver built with ``zero_initial_guess=True``.</span>
-<span class="sd">    norm : CorrectionNorm, optional</span>
+<span class="sd">    norm : :class:`~cubie.integrators.norms.CorrectionNorm` or None</span>
 <span class="sd">        Correction norm factory. Defaults to a new</span>
 <span class="sd">        :class:`~cubie.integrators.norms.DIRKCorrectionNorm` when</span>
 <span class="sd">        omitted.</span>
@@ -495,13 +499,13 @@
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
-<span class="sd">        precision : PrecisionDType</span>
+<span class="sd">        precision : ``PrecisionDType``</span>
 <span class="sd">            Floating-point precision for device calculations.</span>
 <span class="sd">        solver_width : int</span>
 <span class="sd">            Length of the nonlinear solver vector.</span>
 <span class="sd">        linear_solver : LinearSolverBase</span>
 <span class="sd">            Inner linear solver built with ``zero_initial_guess=True``.</span>
-<span class="sd">        norm : CorrectionNorm, optional</span>
+<span class="sd">        norm : :class:`~cubie.integrators.norms.CorrectionNorm` or None</span>
 <span class="sd">            Correction norm factory. Defaults to DIRK scaling.</span>
 <span class="sd">        **kwargs</span>
 <span class="sd">            Settings forwarded to :class:`NewtonKrylovConfig` and the</span>
@@ -895,10 +899,11 @@
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
-<span class="sd">        updates : dict of str to Any</span>
+<span class="sd">        updates : dict</span>
 <span class="sd">            Mapping of setting names to new values.</span>
 <span class="sd">        silent : bool</span>
-<span class="sd">            Whether :meth:`update` ignores unrecognised setting names.</span>
+<span class="sd">            Whether :meth:`~cubie.CUDAFactory.CUDAFactory.update`</span>
+<span class="sd">            ignores unrecognised setting names.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>

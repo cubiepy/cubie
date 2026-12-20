@@ -4,7 +4,7 @@ Memory
 ``cubie.memory``
 ----------------
 
-.. currentmodule:: cubie.memory
+.. module:: cubie.memory
 
 .. toctree::
    :hidden:
@@ -47,11 +47,11 @@ Core manager
    * - Page
      - Description
    * - :doc:`default_memmgr <memory/default_memmgr>`
-     - Default :class:`MemoryManager` instance shared across the
+     - Default :class:`~cubie.memory.mem_manager.MemoryManager` instance shared across the
        package.
    * - :doc:`MemoryManager <memory/memory_manager>`
      - Manager cubie uses for allocation requests, chunking, and stream
-       registration, along with :exc:`NoCudaDeviceError`.
+       registration, along with :exc:`~cubie.memory.mem_manager.NoCudaDeviceError`.
 
 Array specifications
 --------------------
@@ -97,6 +97,6 @@ Driver memory
 Dependencies
 ------------
 
-Cubie uses :mod:`numba_cuda_mlir.cuda` for stream management, context
+Cubie uses ``numba_cuda_mlir.cuda`` for stream management, context
 access, and page-locked host allocations, and ``cuda.bindings`` for the
 stream-ordered device pool.

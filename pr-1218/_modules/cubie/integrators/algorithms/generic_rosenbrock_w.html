@@ -502,9 +502,9 @@
 <span class="w">        </span><span class="sd">"""Initialise the Rosenbrock-W step configuration.</span>
 
 <span class="sd">        Select Gustafsson controller defaults</span>
-<span class="sd">        (:data:`ROSENBROCK_ADAPTIVE_DEFAULTS`) when ``tableau`` has an</span>
+<span class="sd">        (``ROSENBROCK_ADAPTIVE_DEFAULTS``) when ``tableau`` has an</span>
 <span class="sd">        embedded error estimate. Otherwise select fixed-step defaults</span>
-<span class="sd">        (:data:`ROSENBROCK_FIXED_DEFAULTS`).</span>
+<span class="sd">        (``ROSENBROCK_FIXED_DEFAULTS``).</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -525,12 +525,12 @@
 <span class="sd">            Callable returning device helpers for Jacobian operations.</span>
 <span class="sd">        tableau</span>
 <span class="sd">            Rosenbrock-W tableau describing the coefficients and gamma</span>
-<span class="sd">            values. Defaults to :data:`DEFAULT_ROSENBROCK_TABLEAU`.</span>
+<span class="sd">            values. Defaults to ``DEFAULT_ROSENBROCK_TABLEAU``.</span>
 <span class="sd">        **kwargs</span>
 <span class="sd">            Optional parameters passed to</span>
-<span class="sd">            :class:`RosenbrockWStepConfig`, :class:`ImplicitStepConfig`</span>
-<span class="sd">            and the owned linear solver config. ``None`` values are</span>
-<span class="sd">            ignored.</span>
+<span class="sd">            :class:`~cubie.integrators.algorithms.generic_rosenbrock_w.RosenbrockWStepConfig`,</span>
+<span class="sd">            :class:`ImplicitStepConfig` and the owned linear solver</span>
+<span class="sd">            config. ``None`` values are ignored.</span>
 <span class="sd">        """</span>
         <span class="n">tableau_value</span> <span class="o">=</span> <span class="n">tableau</span>
 

@@ -432,7 +432,7 @@ at least <code class="docutils literal notranslate"><span class="pre">1</span> <
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>hardware</strong> (<a class="reference internal" href="#cubie.backend.utils.DeviceHardware" title="cubie.backend.utils.DeviceHardware"><em>DeviceHardware</em></a>) – Device hardware record.</p></li>
 <li><p><strong>bytes_per_run</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Dynamic shared memory used per thread (run) in bytes.</p></li>
-<li><p><strong>fraction</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>optional</em>) – Reciprocal occupancy target (default <code class="docutils literal notranslate"><span class="pre">1</span></code> requires full
+<li><p><strong>fraction</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Reciprocal occupancy target (default <code class="docutils literal notranslate"><span class="pre">1</span></code> requires full
 register-limited occupancy).</p></li>
 </ul>
 </dd>
@@ -515,7 +515,7 @@ device, in bytes.</p>
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>dispatcher</strong> (<em>Any</em>) – Compiled kernel dispatcher.</p></li>
-<li><p><strong>signature</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>, </em><em>optional</em>) – Argument-type signature of the specialization. Defaults to the
+<li><p><strong>signature</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em> or </em><em>None</em>) – Argument-type signature of the specialization. Defaults to the
 single compiled overload on <code class="docutils literal notranslate"><span class="pre">dispatcher</span></code> when <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
 </ul>
 </dd>
@@ -539,7 +539,7 @@ and total SASS machine-code size in bytes.</p>
 <li><p><strong>dispatcher</strong> (<em>Any</em>) – Compiled kernel dispatcher.</p></li>
 <li><p><strong>blocksize</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Number of threads per block.</p></li>
 <li><p><strong>dynamic_shared</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Dynamic shared memory requested per block in bytes.</p></li>
-<li><p><strong>signature</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>, </em><em>optional</em>) – Argument-type signature of the specialization. Defaults to the
+<li><p><strong>signature</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em> or </em><em>None</em>) – Argument-type signature of the specialization. Defaults to the
 single compiled overload on <code class="docutils literal notranslate"><span class="pre">dispatcher</span></code> when <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
 </ul>
 </dd>

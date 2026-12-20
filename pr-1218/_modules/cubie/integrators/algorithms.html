@@ -521,14 +521,15 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    algorithm</span>
-<span class="sd">        Algorithm name, tableau alias or :class:`ButcherTableau`</span>
+<span class="sd">        Algorithm name, tableau alias or</span>
+<span class="sd">        :class:`~cubie.integrators.algorithms.base_algorithm_step.ButcherTableau`</span>
 <span class="sd">        instance.</span>
 <span class="sd">    tableau</span>
 <span class="sd">        Optional tableau to use with a bare group name.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
-<span class="sd">    tuple[type[BaseAlgorithmStep], ButcherTableau or None]</span>
+<span class="sd">    tuple</span>
 <span class="sd">        Matching step class and tableau, or ``None`` for a tableau-free</span>
 <span class="sd">        algorithm.</span>
 
@@ -539,7 +540,7 @@
 <span class="sd">        requested group.</span>
 <span class="sd">    TypeError</span>
 <span class="sd">        If ``algorithm`` is neither a string nor a</span>
-<span class="sd">        :class:`ButcherTableau`.</span>
+<span class="sd">        :class:`~cubie.integrators.algorithms.base_algorithm_step.ButcherTableau`.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">algorithm</span><span class="p">,</span> <span class="n">ButcherTableau</span><span class="p">):</span>
         <span class="k">return</span> <span class="n">resolve_supplied_tableau</span><span class="p">(</span><span class="n">algorithm</span><span class="p">)</span>
@@ -577,7 +578,8 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    algorithm</span>
-<span class="sd">        Algorithm name, tableau alias or :class:`ButcherTableau`</span>
+<span class="sd">        Algorithm name, tableau alias or</span>
+<span class="sd">        :class:`~cubie.integrators.algorithms.base_algorithm_step.ButcherTableau`</span>
 <span class="sd">        instance.</span>
 <span class="sd">    tableau</span>
 <span class="sd">        Optional tableau to use with a bare group name.</span>
@@ -595,7 +597,7 @@
 <span class="sd">        requested group.</span>
 <span class="sd">    TypeError</span>
 <span class="sd">        If ``algorithm`` is neither a string nor a</span>
-<span class="sd">        :class:`ButcherTableau`.</span>
+<span class="sd">        :class:`~cubie.integrators.algorithms.base_algorithm_step.ButcherTableau`.</span>
 <span class="sd">    """</span>
     <span class="n">step_class</span><span class="p">,</span> <span class="n">tableau</span> <span class="o">=</span> <span class="n">resolve_algorithm</span><span class="p">(</span><span class="n">algorithm</span><span class="p">,</span> <span class="n">tableau</span><span class="p">)</span>
     <span class="n">defaults</span> <span class="o">=</span> <span class="n">step_class</span><span class="o">.</span><span class="n">family_defaults</span><span class="p">(</span><span class="n">tableau</span><span class="p">)</span>
@@ -684,7 +686,7 @@
 <span class="sd">        incompatible ``tableau``.</span>
 <span class="sd">    TypeError</span>
 <span class="sd">        If ``"algorithm"`` is neither a string nor a</span>
-<span class="sd">        :class:`ButcherTableau`.</span>
+<span class="sd">        :class:`~cubie.integrators.algorithms.base_algorithm_step.ButcherTableau`.</span>
 <span class="sd">    """</span>
 
     <span class="n">algorithm_settings</span> <span class="o">=</span> <span class="p">{}</span>

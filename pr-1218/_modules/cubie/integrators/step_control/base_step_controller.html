@@ -647,24 +647,26 @@
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    step_controller_fn : Callable or int, default=-1</span>
-<span class="sd">        Compiled CUDA device function, or ``-1`` before compilation.</span>
-<span class="sd">    is_adaptive : bool, default=False</span>
-<span class="sd">        ``True`` when the controller adapts its step size.</span>
-<span class="sd">    dt : float, default=0.0</span>
+<span class="sd">    step_controller_fn : collections.abc.Callable or int</span>
+<span class="sd">        Compiled CUDA device function, or ``-1`` before compilation</span>
+<span class="sd">        (default ``-1``).</span>
+<span class="sd">    is_adaptive : bool</span>
+<span class="sd">        ``True`` when the controller adapts its step size (default</span>
+<span class="sd">        ``False``).</span>
+<span class="sd">    dt : float</span>
 <span class="sd">        Fixed step size, or initial step size (``None`` when</span>
-<span class="sd">        estimated).</span>
-<span class="sd">    dt_min : float, default=0.0</span>
-<span class="sd">        Minimum allowed step size.</span>
-<span class="sd">    dt_max : float, default=0.0</span>
-<span class="sd">        Maximum allowed step size.</span>
-<span class="sd">    atol : ndarray or None, default=None</span>
-<span class="sd">        Per-state absolute error tolerances.</span>
-<span class="sd">    rtol : ndarray or None, default=None</span>
-<span class="sd">        Per-state relative error tolerances.</span>
-<span class="sd">    norm_fn : Callable or None, default=None</span>
+<span class="sd">        estimated, default ``0.0``).</span>
+<span class="sd">    dt_min : float</span>
+<span class="sd">        Minimum allowed step size (default ``0.0``).</span>
+<span class="sd">    dt_max : float</span>
+<span class="sd">        Maximum allowed step size (default ``0.0``).</span>
+<span class="sd">    atol : numpy.ndarray or None</span>
+<span class="sd">        Per-state absolute error tolerances (default ``None``).</span>
+<span class="sd">    rtol : numpy.ndarray or None</span>
+<span class="sd">        Per-state relative error tolerances (default ``None``).</span>
+<span class="sd">    norm_fn : collections.abc.Callable or None</span>
 <span class="sd">        Compiled error-norm device function, or ``None`` for fixed</span>
-<span class="sd">        steps.</span>
+<span class="sd">        steps (default ``None``).</span>
 <span class="sd">    """</span>
 
     <span class="n">step_controller_fn</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="n">Callable</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>

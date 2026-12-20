@@ -623,9 +623,10 @@
 <span class="sd">            ``krylov_max_iters``, ``newton_rtol``, ``error_atol``).</span>
 <span class="sd">            ``None`` values are ignored in favour of solver config</span>
 <span class="sd">            defaults. Pass ``newton_norm`` to supply a</span>
-<span class="sd">            :class:`CorrectionNorm` and ``krylov_norm`` to supply a</span>
-<span class="sd">            :class:`ScaledNorm`. Otherwise default norms are built for</span>
-<span class="sd">            each solver.</span>
+<span class="sd">            :class:`~cubie.integrators.norms.CorrectionNorm` and</span>
+<span class="sd">            ``krylov_norm`` to supply a</span>
+<span class="sd">            :class:`~cubie.integrators.norms.ScaledNorm`. Otherwise</span>
+<span class="sd">            default norms are built for each solver.</span>
 <span class="sd">        """</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">_defaults</span><span class="p">)</span>
 

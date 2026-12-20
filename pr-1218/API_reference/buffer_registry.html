@@ -336,7 +336,7 @@ settings change, so a precision change always re-registers before
 any layout or allocator is consumed.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Variables<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>_groups</strong> (<em>WeakKeyDictionary</em>) – Mapping of parent instances to their buffer groups. Parents are
+<dd class="field-odd"><p><strong>_groups</strong> (<a class="reference external" href="https://docs.python.org/3/library/weakref.html#weakref.WeakKeyDictionary" title="(in Python v3.15)"><em>weakref.WeakKeyDictionary</em></a>) – Mapping of parent instances to their buffer groups. Parents are
 held weakly: a group disappears with its parent, so dead
 components do not accumulate in the registry across a
 session.</p>

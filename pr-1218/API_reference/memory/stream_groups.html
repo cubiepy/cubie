@@ -326,7 +326,7 @@ identifiers. Defaults to an empty dictionary, and named groups
 <code class="docutils literal notranslate"><span class="pre">None</span></code> populates <code class="docutils literal notranslate"><span class="pre">{&quot;default&quot;:</span> <span class="pre">[]}</span></code> immediately.</p></li>
 <li><p><strong>streams</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>cubie.vendored.cudasim.api.stream</em><em> | </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>]</em>) – Dictionary mapping group names to CUDA streams. When omitted,
 each group receives a dedicated stream from
-<code class="xref py py-func docutils literal notranslate"><span class="pre">numba_cuda_mlir.cuda.stream()</span></code> on first use. No group uses
+<code class="docutils literal notranslate"><span class="pre">numba_cuda_mlir.cuda.stream</span></code> on first use. No group uses
 the device-wide default stream, so work in one process never
 orders against the CUDA null stream.</p></li>
 </ul>
@@ -414,11 +414,11 @@ stream.</p>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>Dedicated CUDA stream for the group. A missing group (or a
 group created without a stream) receives a fresh stream
-from <code class="xref py py-func docutils literal notranslate"><span class="pre">numba_cuda_mlir.cuda.stream()</span></code>, never the
+from <code class="docutils literal notranslate"><span class="pre">numba_cuda_mlir.cuda.stream</span></code>, never the
 device-wide default stream.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Stream or <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Stream</span></code> or int</p>
 </dd>
 </dl>
 </dd></dl>
@@ -453,7 +453,7 @@ the group has not been created.</p>
 <dd class="field-even"><p>CUDA stream associated with the instance’s group.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Stream or <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Stream</span></code> or int</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If the instance is not in any stream group.</p>

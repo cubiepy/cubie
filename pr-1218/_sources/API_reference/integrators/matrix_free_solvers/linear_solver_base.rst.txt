@@ -1,7 +1,7 @@
 LinearSolverBase
 ================
 
-.. currentmodule:: cubie.integrators.matrix_free_solvers.linear_solver_base
+.. module:: cubie.integrators.matrix_free_solvers.linear_solver_base
 
 .. autoclass:: LinearSolverBase
     :members:

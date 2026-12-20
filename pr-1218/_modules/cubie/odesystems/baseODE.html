@@ -514,7 +514,8 @@
 <span class="sd">        ODECache</span>
 <span class="sd">            Cache holding the compiled ``dxdt_fn`` and</span>
 <span class="sd">            ``observables_fn`` device functions, operation counts and</span>
-<span class="sd">            an empty :class:`SolverHelperCache`.</span>
+<span class="sd">            an empty</span>
+<span class="sd">            :class:`~cubie.odesystems.solver_helpers.SolverHelperCache`.</span>
 <span class="sd">        """</span></div>
 
 
@@ -528,7 +529,8 @@
 <span class="sd">        updates</span>
 <span class="sd">            Setting names to new values.</span>
 <span class="sd">        silent</span>
-<span class="sd">            Whether :meth:`update` ignores unrecognised names.</span>
+<span class="sd">            Whether :meth:`~cubie.CUDAFactory.CUDAFactory.update`</span>
+<span class="sd">            ignores unrecognised names.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -652,7 +654,13 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">compiled_parameters</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ParameterSet</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the :class:`ParameterSet` of the current build."""</span>
+<span class="w">        </span><span class="sd">"""Swept and fixed parameter set of the current build.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        :class:`~cubie.odesystems.variables.ParameterSet`</span>
+<span class="sd">            Swept and fixed parameter set for the current build.</span>
+<span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_specialiser</span><span class="o">.</span><span class="n">compiled_parameters</span>
 
     <span class="nd">@property</span>
@@ -699,12 +707,24 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">layout</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SystemLayout</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the :class:`SystemLayout` for each solver buffer."""</span>
+<span class="w">        </span><span class="sd">"""Variable ordering for each solver buffer.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        :class:`~cubie.odesystems.layout.SystemLayout`</span>
+<span class="sd">            Variable ordering for each solver buffer.</span>
+<span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_specialiser</span><span class="o">.</span><span class="n">layout</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">observables</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">VariableSet</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the :class:`VariableSet` of declared observables."""</span>
+<span class="w">        </span><span class="sd">"""Container of declared observables.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        :class:`~cubie.odesystems.variables.VariableSet`</span>
+<span class="sd">            Container of declared observables.</span>
+<span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">layout</span><span class="o">.</span><span class="n">observables</span>
 
     <span class="nd">@property</span>
@@ -797,7 +817,9 @@
 <span class="sd">        role</span>
 <span class="sd">            Registered role name or preconditioner type name.</span>
 <span class="sd">        **request_kwargs</span>
-<span class="sd">            Additional :class:`SolverHelperRequest` keyword arguments.</span>
+<span class="sd">            Additional</span>
+<span class="sd">            :class:`~cubie.odesystems.solver_helpers.SolverHelperRequest`</span>
+<span class="sd">            keyword arguments.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>

@@ -321,16 +321,18 @@
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>step_controller_fn</strong> (<em>Callable</em><em> or </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=-1</em>) – Compiled CUDA device function, or <code class="docutils literal notranslate"><span class="pre">-1</span></code> before compilation.</p></li>
-<li><p><strong>is_adaptive</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=False</em>) – <code class="docutils literal notranslate"><span class="pre">True</span></code> when the controller adapts its step size.</p></li>
-<li><p><strong>dt</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Fixed step size, or initial step size (<code class="docutils literal notranslate"><span class="pre">None</span></code> when
-estimated).</p></li>
-<li><p><strong>dt_min</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Minimum allowed step size.</p></li>
-<li><p><strong>dt_max</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Maximum allowed step size.</p></li>
-<li><p><strong>atol</strong> (<em>ndarray</em><em> or </em><em>None</em><em>, </em><em>default=None</em>) – Per-state absolute error tolerances.</p></li>
-<li><p><strong>rtol</strong> (<em>ndarray</em><em> or </em><em>None</em><em>, </em><em>default=None</em>) – Per-state relative error tolerances.</p></li>
-<li><p><strong>norm_fn</strong> (<em>Callable</em><em> or </em><em>None</em><em>, </em><em>default=None</em>) – Compiled error-norm device function, or <code class="docutils literal notranslate"><span class="pre">None</span></code> for fixed
-steps.</p></li>
+<li><p><strong>step_controller_fn</strong> (<a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" title="(in Python v3.15)"><em>collections.abc.Callable</em></a><em> or </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Compiled CUDA device function, or <code class="docutils literal notranslate"><span class="pre">-1</span></code> before compilation
+(default <code class="docutils literal notranslate"><span class="pre">-1</span></code>).</p></li>
+<li><p><strong>is_adaptive</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – <code class="docutils literal notranslate"><span class="pre">True</span></code> when the controller adapts its step size (default
+<code class="docutils literal notranslate"><span class="pre">False</span></code>).</p></li>
+<li><p><strong>dt</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Fixed step size, or initial step size (<code class="docutils literal notranslate"><span class="pre">None</span></code> when
+estimated, default <code class="docutils literal notranslate"><span class="pre">0.0</span></code>).</p></li>
+<li><p><strong>dt_min</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Minimum allowed step size (default <code class="docutils literal notranslate"><span class="pre">0.0</span></code>).</p></li>
+<li><p><strong>dt_max</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Maximum allowed step size (default <code class="docutils literal notranslate"><span class="pre">0.0</span></code>).</p></li>
+<li><p><strong>atol</strong> (<a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><em>numpy.ndarray</em></a><em> or </em><em>None</em>) – Per-state absolute error tolerances (default <code class="docutils literal notranslate"><span class="pre">None</span></code>).</p></li>
+<li><p><strong>rtol</strong> (<a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><em>numpy.ndarray</em></a><em> or </em><em>None</em>) – Per-state relative error tolerances (default <code class="docutils literal notranslate"><span class="pre">None</span></code>).</p></li>
+<li><p><strong>norm_fn</strong> (<a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" title="(in Python v3.15)"><em>collections.abc.Callable</em></a><em> or </em><em>None</em>) – Compiled error-norm device function, or <code class="docutils literal notranslate"><span class="pre">None</span></code> for fixed
+steps (default <code class="docutils literal notranslate"><span class="pre">None</span></code>).</p></li>
 </ul>
 </dd>
 </dl>

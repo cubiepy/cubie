@@ -550,10 +550,10 @@
     <span class="p">):</span>
 <span class="w">        </span><span class="sd">"""Specialise a parsed system for a set of swept parameters.</span>
 
-<span class="sd">        Keep the unspecialised :class:`ParsedSystem` alongside a</span>
-<span class="sd">        :class:`SystemSpecialiser` child factory so changing swept or</span>
-<span class="sd">        fixed parameters re-specialises the system without re-parsing</span>
-<span class="sd">        it.</span>
+<span class="sd">        Keep the unspecialised ``ParsedSystem`` alongside a</span>
+<span class="sd">        :class:`~cubie.odesystems.symbolic.specialiser.SystemSpecialiser`</span>
+<span class="sd">        child factory so changing swept or fixed parameters</span>
+<span class="sd">        re-specialises the system without re-parsing it.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -1010,8 +1010,9 @@
 <span class="sd">            ``"residual"`` or ``"lu_solve"``) or preconditioner type</span>
 <span class="sd">            name (``"neumann"``, ``"jacobi"`` or ``"none"``).</span>
 <span class="sd">        **request_kwargs</span>
-<span class="sd">            Additional :class:`SolverHelperRequest` fields:</span>
-<span class="sd">            ``jacobian_at``, ``prefactored``, ``stacked``,</span>
+<span class="sd">            Additional</span>
+<span class="sd">            :class:`~cubie.odesystems.solver_helpers.SolverHelperRequest`</span>
+<span class="sd">            fields: ``jacobian_at``, ``prefactored``, ``stacked``,</span>
 <span class="sd">            ``operator_beta``, ``operator_gamma``, ``a_ij``,</span>
 <span class="sd">            ``preconditioner_order``, ``stage_coefficients``,</span>
 <span class="sd">            ``stage_nodes``, ``unroll_solver_element`` and</span>
@@ -1019,18 +1020,20 @@
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        HelperResult</span>
+<span class="sd">        :class:`~cubie.odesystems.solver_helpers.HelperResult`</span>
 <span class="sd">            Compiled device function and its metadata. For cached</span>
 <span class="sd">            Jacobian-based helpers, ``prepare_jac`` and</span>
 <span class="sd">            ``cached_auxiliary_count`` are also populated.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        For mass-consuming helpers, reads :attr:`mass` to choose</span>
-<span class="sd">        between plain and mass-matrix forms. Caches each helper per</span>
-<span class="sd">        build so repeated requests return the same</span>
-<span class="sd">        :class:`HelperResult`, and requests that share generated source</span>
-<span class="sd">        reuse one factory function on disk.</span>
+<span class="sd">        For mass-consuming helpers, reads</span>
+<span class="sd">        :attr:`~cubie.odesystems.BaseODE.mass` to choose between plain</span>
+<span class="sd">        and mass-matrix forms. Caches each helper per build so repeated</span>
+<span class="sd">        requests return the same</span>
+<span class="sd">        :class:`~cubie.odesystems.solver_helpers.HelperResult`, and</span>
+<span class="sd">        requests that share generated source reuse one factory function</span>
+<span class="sd">        on disk.</span>
 <span class="sd">        """</span>
         <span class="n">request</span> <span class="o">=</span> <span class="n">SolverHelperRequest</span><span class="p">(</span><span class="n">role</span><span class="o">=</span><span class="n">role</span><span class="p">,</span> <span class="o">**</span><span class="n">request_kwargs</span><span class="p">)</span>
         <span class="n">role</span> <span class="o">=</span> <span class="n">request</span><span class="o">.</span><span class="n">role</span>

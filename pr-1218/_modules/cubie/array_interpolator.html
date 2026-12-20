@@ -662,12 +662,12 @@
 <span class="sd">    wrap : bool</span>
 <span class="sd">        Whether the vector should repeat or provide zero values</span>
 <span class="sd">        outside of the sampled range.</span>
-<span class="sd">    boundary_condition : str, optional</span>
+<span class="sd">    boundary_condition : str or None</span>
 <span class="sd">        Boundary condition for the spline fit: ``"natural"``,</span>
 <span class="sd">        ``"periodic"``, ``"clamped"``, or ``"not-a-knot"``. When</span>
 <span class="sd">        ``None``, selects ``"periodic"`` if ``wrap`` is ``True`` and</span>
 <span class="sd">        ``"clamped"`` otherwise.</span>
-<span class="sd">    drivers : DriverSamples, optional</span>
+<span class="sd">    drivers : DriverSamples or None</span>
 <span class="sd">        Sampled drivers, or ``None`` to interpolate nothing.</span>
 <span class="sd">    n_drivers : int</span>
 <span class="sd">        Length of the system's drivers buffer, which holds the drivers</span>
@@ -826,11 +826,11 @@
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    precision : PrecisionDType</span>
+<span class="sd">    precision : ``PrecisionDType``</span>
 <span class="sd">        Numerical precision for coefficients and evaluation.</span>
-<span class="sd">    drivers : DriverSamples, optional</span>
+<span class="sd">    drivers : DriverSamples or None</span>
 <span class="sd">        Sampled drivers, or ``None`` to interpolate nothing.</span>
-<span class="sd">    memory_manager : MemoryManager</span>
+<span class="sd">    memory_manager : :class:`~cubie.memory.mem_manager.MemoryManager`</span>
 <span class="sd">        Memory manager used to allocate the pinned coefficients buffer.</span>
 <span class="sd">    **settings</span>
 <span class="sd">        ``order``, ``wrap``, ``boundary_condition``, the unroll and</span>
@@ -895,7 +895,7 @@
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        InterpolatorCache</span>
+<span class="sd">        ``InterpolatorCache``</span>
 <span class="sd">            Coefficients and evaluators, with evaluators set to</span>
 <span class="sd">            ``None`` when there are no inputs.</span>
 <span class="sd">        """</span>

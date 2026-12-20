@@ -323,7 +323,7 @@ contract shared with the iterative linear solvers.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>precision</strong> (<em>PrecisionDType</em>) – Floating-point precision for device calculations.</p></li>
+<li><p><strong>precision</strong> (<code class="docutils literal notranslate"><span class="pre">PrecisionDType</span></code>) – Floating-point precision for device calculations.</p></li>
 <li><p><strong>solver_width</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Length of the right-hand side and solution vectors.</p></li>
 <li><p><strong>**kwargs</strong> – Settings forwarded to <a class="reference internal" href="#cubie.integrators.matrix_free_solvers.lu_solver.LUSolverConfig" title="cubie.integrators.matrix_free_solvers.lu_solver.LUSolverConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">LUSolverConfig</span></code></a> and the norm
 factory.</p></li>
@@ -337,7 +337,7 @@ factory.</p></li>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>precision</strong> (<em>PrecisionDType</em>) – Floating-point precision for device calculations.</p></li>
+<li><p><strong>precision</strong> (<code class="docutils literal notranslate"><span class="pre">PrecisionDType</span></code>) – Floating-point precision for device calculations.</p></li>
 <li><p><strong>solver_width</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Length of the right-hand side and solution vectors.</p></li>
 <li><p><strong>**kwargs</strong> – Settings forwarded to <a class="reference internal" href="#cubie.integrators.matrix_free_solvers.lu_solver.LUSolverConfig" title="cubie.integrators.matrix_free_solvers.lu_solver.LUSolverConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">LUSolverConfig</span></code></a> and the norm
 factory.</p></li>
@@ -389,9 +389,9 @@ function.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>lu_solve_fn</strong> (<em>Callable</em><em>, </em><em>optional</em>) – Generated direct-solve device function injected by the step.</p></li>
-<li><p><strong>lu_nnz</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=0</em>) – Length of the per-call factor buffer. Set to <code class="docutils literal notranslate"><span class="pre">0</span></code> for
-substitution-only prefactored variants.</p></li>
+<li><p><strong>lu_solve_fn</strong> (<a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" title="(in Python v3.15)"><em>collections.abc.Callable</em></a><em> or </em><em>None</em>) – Generated direct-solve device function injected by the step.</p></li>
+<li><p><strong>lu_nnz</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Length of the per-call factor buffer (default <code class="docutils literal notranslate"><span class="pre">0</span></code>). Set to
+<code class="docutils literal notranslate"><span class="pre">0</span></code> for substitution-only prefactored variants.</p></li>
 </ul>
 </dd>
 </dl>
