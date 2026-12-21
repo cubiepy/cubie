@@ -129,7 +129,7 @@ class OutputArrayContainer(ArrayContainer):
         ----------
         memory_type
             Backing memory label applied to each slot (``"pinned"``,
-            ``"host"``, or ``"memmap"``); the default is ``"pinned"``.
+            ``"host"``, or ``"memmap"``). Defaults to ``"pinned"``.
 
         Returns
         -------
@@ -225,7 +225,7 @@ class OutputArrays(BaseArrayManager):
     _transfer: bool = field(default=True, init=False)
 
     def __attrs_post_init__(self) -> None:
-        """Register this manager and initialize memory type labels."""
+        """Register this manager and initialise memory type labels."""
         super().__attrs_post_init__()
         self.host.set_memory_type("pinned")
         self.device.set_memory_type("device")
@@ -266,62 +266,62 @@ class OutputArrays(BaseArrayManager):
 
     @property
     def state(self) -> ArrayTypes:
-        """Return the host state trajectory array, or ``None``."""
+        """Host state trajectory array, or ``None``."""
         return self.host.state.array
 
     @property
     def observables(self) -> ArrayTypes:
-        """Return the host observables array, or ``None``."""
+        """Host observables array, or ``None``."""
         return self.host.observables.array
 
     @property
     def state_summaries(self) -> ArrayTypes:
-        """Return the host state summary array, or ``None``."""
+        """Host state summary array, or ``None``."""
         return self.host.state_summaries.array
 
     @property
     def observable_summaries(self) -> ArrayTypes:
-        """Return the host observable summary array, or ``None``."""
+        """Host observable summary array, or ``None``."""
         return self.host.observable_summaries.array
 
     @property
     def device_state(self) -> ArrayTypes:
-        """Return the device state trajectory array, or ``None``."""
+        """Device state trajectory array, or ``None``."""
         return self.device.state.array
 
     @property
     def device_observables(self) -> ArrayTypes:
-        """Return the device observables array, or ``None``."""
+        """Device observables array, or ``None``."""
         return self.device.observables.array
 
     @property
     def device_state_summaries(self) -> ArrayTypes:
-        """Return the device state summary array, or ``None``."""
+        """Device state summary array, or ``None``."""
         return self.device.state_summaries.array
 
     @property
     def device_observable_summaries(self) -> ArrayTypes:
-        """Return the device observable summary array, or ``None``."""
+        """Device observable summary array, or ``None``."""
         return self.device.observable_summaries.array
 
     @property
     def status_codes(self) -> ArrayTypes:
-        """Return the host status code array, or ``None``."""
+        """Host status code array, or ``None``."""
         return self.host.status_codes.array
 
     @property
     def device_status_codes(self) -> ArrayTypes:
-        """Return the device status code array, or ``None``."""
+        """Device status code array, or ``None``."""
         return self.device.status_codes.array
 
     @property
     def iteration_counters(self) -> ArrayTypes:
-        """Return the host iteration counter array, or ``None``."""
+        """Host iteration counter array, or ``None``."""
         return self.host.iteration_counters.array
 
     @property
     def device_iteration_counters(self) -> ArrayTypes:
-        """Return the device iteration counter array, or ``None``."""
+        """Device iteration counter array, or ``None``."""
         return self.device.iteration_counters.array
 
     @classmethod

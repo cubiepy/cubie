@@ -4,7 +4,7 @@ Arrays
 ``cubie.batchsolving.arrays``
 -----------------------------
 
-.. currentmodule:: cubie.batchsolving.arrays
+.. module:: cubie.batchsolving.arrays
 
 .. toctree::
    :hidden:
@@ -20,7 +20,7 @@ Arrays
    active_outputs
    output_arrays
 
-You do not construct the classes in ``cubie.batchsolving.arrays``
+You do not construct the classes in :mod:`cubie.batchsolving.arrays`
 directly. Cubie creates an :class:`~BatchInputArrays.InputArrays`
 manager and an :class:`~BatchOutputArrays.OutputArrays` manager for each
 solver to hold the arrays you pass in and the arrays cubie returns.
@@ -28,23 +28,25 @@ solver to hold the arrays you pass in and the arrays cubie returns.
 How cubie handles your arrays
 -----------------------------
 
-* **Host input arrays:** When you pass a C-contiguous NumPy array in the
-  solver's expected shape and precision for initial values, parameters,
-  or driver coefficients, cubie reads from it directly without making a
-  copy. If the dtype, memory layout, or shape does not match, cubie
-  copies or casts the array before solving. Because cubie reads your
-  attached input arrays when you run a solve, if you modify an array you
-  already passed, cubie uses the updated values on the next solve.
-* **Device input arrays:** When you pass a CUDA device array for initial
-  values or parameters that already matches the solver's expected shape
-  and precision, cubie runs on it directly on the GPU without copying
-  from the host. You can use device inputs only when your batch fits on
-  the GPU in a single chunk.
+* **Host input arrays:** When you pass a C-contiguous NumPy array with
+  the solver's expected shape and precision for initial values,
+  parameters, or driver coefficients, cubie reads from it directly
+  without making a copy. If the data type or memory layout does not
+  match, cubie casts or copies the array before solving. Because cubie
+  reads from a matching input array directly instead of copying it, any
+  in-place edits you make to that array take effect if you pass it again
+  on the next solve.
+* **Device input arrays:** When you pass a CUDA device array with the
+  solver's expected shape and precision for initial values or
+  parameters, cubie runs on it directly on the GPU without copying from
+  the host. You can use device inputs only when your batch fits on the
+  GPU in a single chunk.
 * **Output arrays and lifetime:** After a host solve completes, cubie
   hands the host output arrays to the returned
-  :class:`~cubie.batchsolving.solveresult.SolveResult`. Those arrays
-  remain intact for as long as you keep that result, so cubie will not
-  overwrite data you are still using on a later solve.
+  :class:`~cubie.batchsolving.solveresult.SolveResult`. You can keep
+  using those arrays for as long as you hold that result. Cubie
+  allocates fresh host buffers instead of overwriting them when you run
+  a later solve on the same solver.
 * **Large batches and device-only runs:** If your batch is too large to
   fit on the GPU at once, cubie splits it along the run axis
   automatically. When you run a solve with ``on_device=True``, cubie
