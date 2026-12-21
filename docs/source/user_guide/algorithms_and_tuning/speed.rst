@@ -56,9 +56,9 @@ phase of a solve. You can enable it with ``time_logging_level`` on
 .. code-block:: python
 
    import numpy as np
-   import cubie as qb
+   from cubie import create_ODE_system, solve_ivp
 
-   LV = qb.create_ODE_system(
+   LV = create_ODE_system(
        """
        dx = a*x - b*x*y
        dy = -c*y + d*x*y
@@ -67,7 +67,7 @@ phase of a solve. You can enable it with ``time_logging_level`` on
        states={"x": 0.5, "y": 0.3},
    )
 
-   result = qb.solve_ivp(
+   result = solve_ivp(
        LV,
        parameters={"b": np.linspace(0.01, 0.05, 10000)},
        method="ode45",
@@ -121,5 +121,6 @@ with the same settings skip compilation (see
 plan to run multiple batches with the same system, create one
 :class:`~cubie.batchsolving.solver.Solver` and call
 :meth:`~cubie.batchsolving.solver.Solver.solve` repeatedly
-instead of calling :func:`~cubie.batchsolving.solver.solve_ivp`. Reusing the solver keeps
-the compiled kernel and GPU buffers ready between batches.
+instead of calling :func:`~cubie.batchsolving.solver.solve_ivp`.
+Reusing the solver keeps the compiled kernel and GPU buffers ready
+between batches.

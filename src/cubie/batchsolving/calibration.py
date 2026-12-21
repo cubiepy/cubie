@@ -1,11 +1,12 @@
 """Per-system selection of algorithm and linear-solver settings.
 
-:func:`run_calibration` (exposed as :meth:`cubie.Solver.calibrate`)
-races candidate solver configurations on one representative batch
-and reports the fastest one in the top success tier. Each family runs
-in stages: preconditioners, linear solvers, error options, tableau
-order. Every candidate is timed on the solver itself; measurements
-are recorded per configuration and reused. The winner is applied to
+Race candidate solver configurations on one representative batch via
+:func:`run_calibration` (exposed as
+:meth:`~cubie.batchsolving.solver.Solver.calibrate`) and report the
+fastest configuration in the top success tier. Test each algorithm
+group in stages: preconditioners, linear solvers, error options, and
+tableau order. Time every candidate on the solver itself, recording
+and reusing measurements per configuration, and apply the winner to
 the calling solver by default.
 
 Published Objects
@@ -149,7 +150,7 @@ class CandidateResult:
 
     @property
     def timed(self) -> bool:
-        """Whether the candidate has a time."""
+        """Whether the candidate produced at least one timing."""
         return bool(self.times_ms) and not self.dropped
 
     @property
@@ -720,8 +721,8 @@ def run_calibration(
     Raises
     ------
     ValueError
-        No driver samples for a driven system; ``waves`` under 1;
-        ``target_ms`` under 10 or not finite.
+        If a driven system has no driver samples, ``waves`` is less
+        than 1, or ``target_ms`` is less than 10 or not finite.
     """
     validate_sizing(waves, target_ms)
     if (

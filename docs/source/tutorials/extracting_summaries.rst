@@ -17,9 +17,9 @@ Both populations oscillate, which makes per-run statistics useful:
 .. code-block:: python
 
    import numpy as np
-   import cubie as qb
+   from cubie import create_ODE_system, solve_ivp
 
-   LV = qb.create_ODE_system(
+   LV = create_ODE_system(
        """
        dx = a*x - b*x*y
        dy = -c*y + d*x*y
@@ -37,7 +37,7 @@ out, cubie skips saving the trajectories:
 
 .. code-block:: python
 
-   result = qb.solve_ivp(
+   result = solve_ivp(
        LV,
        y0={"x": 0.5, "y": 0.3},
        parameters={
@@ -92,7 +92,7 @@ variables you care about and skipping the initial transient:
 
 .. code-block:: python
 
-   result = qb.solve_ivp(
+   result = solve_ivp(
        LV,
        y0={"x": 0.5, "y": 0.3},
        parameters={

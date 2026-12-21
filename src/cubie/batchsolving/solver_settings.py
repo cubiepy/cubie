@@ -3,11 +3,13 @@
 Published Classes
 -----------------
 :class:`SolverSettings`
-    Frozen record of the settings a user passed to a :class:`Solver`;
-    ``None`` marks an unset field.
+    Frozen record of the settings a user passed to a
+    :class:`~cubie.batchsolving.solver.Solver`. ``None`` marks an
+    unset field.
 :class:`EffectiveSettings`
-    Frozen record of every setting in effect for a :class:`Solver`,
-    combining user-given values with resolved defaults.
+    Frozen record of every setting in effect for a
+    :class:`~cubie.batchsolving.solver.Solver`, combining user-given
+    values with resolved defaults.
 """
 
 from typing import Any, Dict, List, Optional

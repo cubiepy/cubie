@@ -1,20 +1,21 @@
 """Coordinate GPU batch ODE solves and expose supporting infrastructure.
 
-The package surfaces the :class:`Solver` class alongside :func:`solve_ivp`, a
-convenience wrapper for configuring batch integrations. Supporting modules
-provide grid construction, kernel compilation, system interfaces, and result
-containers. The :mod:`cubie.batchsolving.arrays` subpackage hosts array
-managers for host and device buffers used throughout the workflow.
+Provide :class:`~cubie.batchsolving.solver.Solver` and
+:func:`~cubie.batchsolving.solver.solve_ivp` for configuring and
+running batch integrations, together with supporting modules for grid
+construction, kernel compilation, system interfaces, and result
+containers. Host and device buffer managers live in the
+``cubie.batchsolving.arrays`` subpackage.
 
 See Also
 --------
-:class:`Solver`
+~cubie.batchsolving.solver.Solver
     User-facing entry point for batch integrations.
-:func:`solve_ivp`
+~cubie.batchsolving.solver.solve_ivp
     Convenience wrapper combining solver creation and execution.
-:class:`SolveResult`
+~cubie.batchsolving.solveresult.SolveResult
     Result container returned by solver runs.
-:class:`BatchSolverKernel`
+~cubie.batchsolving.BatchSolverKernel.BatchSolverKernel
     Kernel factory compiling and launching the integration kernel.
 """
 

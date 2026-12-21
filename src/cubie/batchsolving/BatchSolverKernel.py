@@ -8,8 +8,8 @@ Published Classes
     metadata.
 
 :class:`BatchSolverKernel`
-    :class:`CUDAFactory` subclass that compiles and launches the integration
-    kernel for batched GPU solves.
+    :class:`~cubie.CUDAFactory.CUDAFactory` subclass that compiles and
+    launches the integration kernel for batched GPU solves.
 
 Notes
 -----
@@ -336,12 +336,12 @@ class BatchSolverKernel(CUDAFactory):
 
     Notes
     -----
-    This factory delegates per-run integration logic to
+    Cubie delegates per-run integration to
     :class:`~cubie.integrators.SingleIntegratorRun.SingleIntegratorRun`
-    and expects upstream APIs to perform batch construction. The
-    compiled kernel executes the loop function against kernel-managed
-    memory slices and distributes work across GPU threads for each
-    input batch.
+    and builds batch input grids upstream in
+    :class:`~cubie.batchsolving.solver.Solver`. The compiled kernel
+    executes the loop function against kernel-managed memory slices and
+    distributes work across GPU threads for each input batch.
     """
 
     settings_keys = frozenset(ALL_KERNEL_PARAMETERS)
@@ -525,14 +525,15 @@ class BatchSolverKernel(CUDAFactory):
     ) -> None:
         """Execute the solver kernel for batch integration.
 
-        Chunking is performed along the run axis when memory constraints
-        require splitting the batch.
+        Prepare array views, queue allocations, and execute the device
+        loop on each chunked workload. Chunking is performed along the
+        run axis when memory constraints require splitting the batch.
 
         Parameters
         ----------
         inits
             Initial conditions with shape ``(n_states, n_runs)``. Host
-            or device arrays are accepted; device arrays are used in
+            or device arrays are accepted. Device arrays are used in
             place with no host-to-device transfer.
         params
             Parameter table with shape ``(n_params, n_runs)``. Host or
@@ -540,7 +541,7 @@ class BatchSolverKernel(CUDAFactory):
         duration
             Duration of the simulation window.
         blocksize
-            CUDA block size for this launch; ``None`` uses the
+            CUDA block size for this launch. ``None`` uses the
             ``blocksize`` setting, or the automatic launch when that
             is unset.
         warmup
@@ -551,23 +552,23 @@ class BatchSolverKernel(CUDAFactory):
             When ``True`` (default), output arrays are copied
             device-to-host after each chunk. ``False`` leaves results
             in the device output buffers and touches no host output
-            buffer; the run must fit in a single chunk.
+            buffer. The run must fit in a single chunk.
 
         Notes
         -----
-        Prepares array views, queues allocations, and executes the
-        device loop on each chunked workload. When a kernel needs more
-        shared memory, the block size may be reduced automatically,
-        with a warning when the limit drops below a warp. Every launch
-        and transfer runs on this kernel's memory-manager stream
-        (:attr:`stream`). There is no per-run stream selection.
+        When a kernel needs more shared memory, the block size may be
+        reduced automatically, with a warning when the limit drops
+        below a warp. Every launch and transfer runs on this kernel's
+        memory-manager stream (:attr:`stream`). There is no per-run
+        stream selection.
 
         Raises
         ------
         RuntimeError
             If the kernel has been closed.
         ValueError
-            Drivers declared but no evaluator wired; chunked batch with
+            If the system declares drivers with no driver samples
+            supplied, or if a chunked batch is launched with
             ``transfer_outputs=False`` or device inputs.
         """
         if self._closed:
@@ -1022,7 +1023,7 @@ class BatchSolverKernel(CUDAFactory):
         blocksizes: Sequence[int] = LAUNCH_BLOCKSIZES,
         runs: Optional[int] = None,
     ) -> Dict[int, Tuple[int, int]]:
-        """Dynamic shared bytes and blocks per SM per launchable block size.
+        """Return dynamic shared bytes and blocks per SM per block size.
 
         Parameters
         ----------
@@ -1056,8 +1057,8 @@ class BatchSolverKernel(CUDAFactory):
         Returns
         -------
         tuple[int, int or None]
-            The automatic choice, or the ``blocksize`` setting (unset:
-            ``DEFAULT_BLOCKSIZE``) with ``None`` when none is made.
+            The chosen block size and resident blocks per SM (``None``
+            when residency is not overridden).
         """
         configured = self.compile_settings.blocksize
         # A set block size, or the default without auto_performance.
@@ -1308,8 +1309,8 @@ class BatchSolverKernel(CUDAFactory):
         Parameters
         ----------
         updates
-            Setting names to new values; gains the derived driver
-            settings after an interpolator change.
+            Mapping of setting names to new values, updated with
+            derived driver settings when the interpolator changes.
         silent
             Whether :meth:`~cubie.CUDAFactory.CUDAFactory.update`
             ignores unrecognised names.
@@ -1467,7 +1468,7 @@ class BatchSolverKernel(CUDAFactory):
 
     @property
     def shared_memory_needs_padding(self) -> bool:
-        """Indicate whether shared-memory padding is required.
+        """Whether shared-memory padding is required.
 
         Returns
         -------
@@ -1502,7 +1503,7 @@ class BatchSolverKernel(CUDAFactory):
 
     @property
     def device_function(self):
-        """Return the compiled integration kernel."""
+        """Compiled integration kernel callable."""
         return self.get_cached_output("solver_kernel")
 
     def build(self) -> BatchSolverCache:
@@ -1602,7 +1603,7 @@ class BatchSolverKernel(CUDAFactory):
 
     @property
     def settings_dict(self) -> Dict[str, Any]:
-        """Return the settings of this kernel and its run."""
+        """Settings dictionary of this kernel and its integrator run."""
         settings = super().settings_dict
         settings.update(self.single_integrator.settings_dict)
         settings.update(
@@ -1658,7 +1659,7 @@ class BatchSolverKernel(CUDAFactory):
 
     @property
     def dt(self) -> Optional[float]:
-        """Return the first step, or ``None`` when each run estimates it."""
+        """Initial step size, or ``None`` when each run estimates it."""
         return self.single_integrator.dt
 
     @property
@@ -1775,7 +1776,7 @@ class BatchSolverKernel(CUDAFactory):
 
     @property
     def summarise_every(self) -> Optional[float]:
-        """Interval between summary reductions from the loop"""
+        """Interval between summary reductions from the loop."""
 
         return self.single_integrator.summarise_every
 
@@ -1817,14 +1818,7 @@ class BatchSolverKernel(CUDAFactory):
 
     @property
     def summarised_variable_legend(self) -> Dict[int, str]:
-        """Return labels of the summarised variables from the build.
-
-        Returns
-        -------
-        dict[int, str]
-            Mapping from summarised variable indices to labels with
-            units.
-        """
+        """Labels with units for summarised variables, by index."""
         return self.get_cached_output("summarised_variable_legend")
 
     @property
@@ -1988,14 +1982,14 @@ class BatchSolverKernel(CUDAFactory):
     def coefficients_shape(self) -> tuple[int, int, int]:
         """Expected driver-coefficient layout for input validation.
 
-        Compile setting on
+        A
         :class:`~cubie.batchsolving.BatchSolverConfig.BatchSolverConfig`
-        that the owning :class:`~cubie.batchsolving.solver.Solver` keeps
-        aligned with ``ArrayInterpolator.coefficients_shape`` — the
-        exact ``(num_segments, num_drivers, order + 1)`` layout baked
-        into the compiled driver evaluators — so supplied coefficient
-        arrays are checked against the shape the kernel was compiled
-        for. Update via ``update(coefficients_shape=...)``.
+        compile setting kept aligned with
+        ``ArrayInterpolator.coefficients_shape`` — the exact
+        ``(num_segments, num_drivers, order + 1)`` layout compiled into
+        the driver evaluators — so supplied coefficient arrays are
+        checked against the shape the kernel was compiled for. Update
+        via ``update(coefficients_shape=...)``.
         """
         return self.compile_settings.coefficients_shape
 

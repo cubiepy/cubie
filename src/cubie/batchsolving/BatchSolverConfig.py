@@ -35,12 +35,12 @@ from cubie.outputhandling.output_config import OutputCompileFlags
 
 @attrs.frozen
 class ActiveOutputs(_CubieConfigBase):
-    """
-    Track which output arrays are configured to be produced.
+    """Track which output arrays are configured to be produced.
 
-    This class provides boolean flags indicating which output types are
-    enabled according to compile-time configuration flags, for example
-    values derived from ``OutputCompileFlags``.
+    Hold boolean flags indicating which output types are enabled
+    according to compile-time configuration flags, such as values
+    derived from
+    :class:`~cubie.outputhandling.output_config.OutputCompileFlags`.
 
     Parameters
     ----------
@@ -80,8 +80,7 @@ class ActiveOutputs(_CubieConfigBase):
 
     @classmethod
     def from_compile_flags(cls, flags: OutputCompileFlags) -> "ActiveOutputs":
-        """
-        Create ActiveOutputs from compile flags.
+        """Create ActiveOutputs from compile flags.
 
         Parameters
         ----------
@@ -262,5 +261,5 @@ class BatchSolverConfig(CUDAFactoryConfig):
 
     @property
     def active_outputs(self) -> ActiveOutputs:
-        """Derive ActiveOutputs from compile_flags."""
+        """Active output array flags derived from ``compile_flags``."""
         return ActiveOutputs.from_compile_flags(self.compile_flags)

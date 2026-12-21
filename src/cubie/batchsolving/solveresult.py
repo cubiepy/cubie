@@ -19,10 +19,11 @@ Published Classes
 
 See Also
 --------
-:class:`~cubie.batchsolving.solver.Solver`
-    User-facing solver whose :meth:`~Solver.solve` returns a
+~cubie.batchsolving.solver.Solver
+    User-facing solver whose
+    :meth:`~cubie.batchsolving.solver.Solver.solve` returns a
     :class:`SolveResult`.
-:func:`~cubie.batchsolving.solver.solve_ivp`
+~cubie.batchsolving.solver.solve_ivp
     Convenience wrapper returning a :class:`SolveResult`.
 """
 
@@ -142,7 +143,7 @@ def _release_spill_arrays(memory_manager, arrays) -> None:
 
 @define
 class SolveSpec:
-    """Describe the configuration of a solver run.
+    """Snapshot of the solver configuration used for a run.
 
     Attributes
     ----------
@@ -182,7 +183,7 @@ class SolveSpec:
     output_types
         Types of output arrays generated during the run or ``None``.
     precision
-        Floating-point precision factory used for host conversions.
+        Floating-point data type used for the solve.
     """
 
     dt: Optional[float] = field(validator=opt_gttype_validator(float, 0.0))
@@ -615,7 +616,7 @@ class SolveResult:
 
     @property
     def as_pandas(self) -> dict[str, Any]:
-        """Convert the results to pandas DataFrames.
+        """Results as pandas DataFrames and a fixed-parameters Series.
 
         Returns
         -------
@@ -628,7 +629,7 @@ class SolveResult:
         Raises
         ------
         ImportError
-            Raised when pandas is not available.
+            If pandas is not installed.
 
         Notes
         -----
@@ -695,8 +696,7 @@ class SolveResult:
 
     @property
     def as_numpy(self) -> dict[str, Any]:
-        """
-        Return the results as in-RAM copies of NumPy arrays.
+        """In-RAM dictionary of NumPy array copies and legends.
 
         Returns
         -------
@@ -733,8 +733,7 @@ class SolveResult:
 
     @property
     def as_numpy_per_summary(self) -> dict[str, Any]:
-        """
-        Return the results as separate NumPy arrays per summary type.
+        """In-RAM dict of time-domain and per-metric summary arrays.
 
         Returns
         -------
@@ -768,7 +767,7 @@ class SolveResult:
 
     @property
     def per_summary_arrays(self) -> dict[str, Any]:
-        """Split summaries_array into separate arrays by summary metric.
+        """Dictionary of summary arrays separated by metric name.
 
         Returns
         -------
@@ -805,21 +804,21 @@ class SolveResult:
 
     @property
     def active_outputs(self) -> ActiveOutputs:
-        """Return the active output flags."""
+        """Active output flags for this result."""
         return self._active_outputs
 
     @property
     def status_messages(self) -> dict[int, List[str]]:
-        """Decode nonzero run status codes into named result flags.
+        """Mapping from failed run indices to decoded status flag names.
 
         Returns
         -------
         dict[int, list[str]]
             Mapping from run index to the list of
-            :class:`~cubie.result_codes.CUBIE_RESULT_CODES` member names set
-            in that run's status word. Runs that completed successfully
-            (status ``0``) are omitted, so an empty mapping means every run
-            succeeded.
+            :class:`~cubie.result_codes.CUBIE_RESULT_CODES` member names
+            set in that run's status word. Runs that completed
+            successfully (status ``0``) are omitted, so an empty mapping
+            means every run succeeded.
         """
         return decode_status_codes(self.status_codes)
 
@@ -883,14 +882,13 @@ class DeviceSolveResult:
 
     Returned by :meth:`~cubie.batchsolving.solver.Solver.solve` when
     ``on_device=True``. Nothing is copied to the host: the fields are
-    the solver's device output buffers plus the kernel's
-    memory-manager stream — the stream every launch and transfer for
-    that solver runs on. The solve does not synchronize before
-    returning — buffer contents are valid once ``stream`` has been
-    synchronized, and work queued on that stream executes in order
-    after the solve.
+    the solver's device output buffers plus the kernel's memory-manager
+    stream — the stream every launch and transfer for that solver runs
+    on. The solve does not synchronize before returning — buffer
+    contents are valid once ``stream`` has been synchronized, and work
+    queued on that stream executes in order after the solve.
 
-    This class holds handles only; it performs no stream or memory
+    This class holds handles only and performs no stream or memory
     operations. Callers queue follow-up device work on ``stream``, and
     read on the host by synchronizing that stream first (or run a
     normal host solve instead).
@@ -1039,7 +1037,7 @@ class DeviceSolveResult:
 
     @property
     def active_outputs(self) -> ActiveOutputs:
-        """Return the active output flags."""
+        """Active output flags for this result."""
         return self._active_outputs
 
     @property

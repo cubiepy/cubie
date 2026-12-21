@@ -110,7 +110,7 @@ class VariableSelection:
 
     @property
     def is_given(self) -> bool:
-        """Return whether any label or index was given."""
+        """Whether any label or index was given."""
         return (
             self.variables is not None
             or self.state_indices is not None
@@ -126,7 +126,7 @@ class VariableSelection:
         Raises
         ------
         ValueError
-            A label or index the system does not have.
+            If a label or index does not exist in the system.
         """
         states, observables = interface.merge_variable_inputs(
             self.variables, self.state_indices, self.observable_indices
@@ -144,7 +144,8 @@ def resolve_controller(
     given
         The given settings.
     facts
-        The algorithm's :class:`AlgorithmFacts`.
+        The algorithm's
+        :class:`~cubie.integrators.algorithms.AlgorithmFacts`.
 
     Returns
     -------
@@ -155,7 +156,7 @@ def resolve_controller(
     Raises
     ------
     ValueError
-        Gains given together with ``filter_coefficients``.
+        If gains are given together with ``filter_coefficients``.
     """
     gains = [name for name in CONTROLLER_GAIN_NAMES if given.is_given(name)]
     if gains and given.filter_coefficients is not None:
@@ -272,7 +273,8 @@ def resolve_step_defaults(
     given
         The given settings.
     facts
-        The algorithm's :class:`AlgorithmFacts`.
+        The algorithm's
+        :class:`~cubie.integrators.algorithms.AlgorithmFacts`.
     has_mass
         Whether the system has a mass matrix.
 
@@ -284,7 +286,8 @@ def resolve_step_defaults(
     Raises
     ------
     ValueError
-        A Neumann preconditioner on a mass-matrix system.
+        If a Neumann preconditioner is requested on a mass-matrix
+        system.
     """
     family_defaults = facts.defaults.settings
     defaults = dict(family_defaults)
@@ -395,7 +398,9 @@ def resolve_output_selection(
     given
         The given settings.
     interface
-        The :class:`SystemInterface` resolving labels to indices.
+        The
+        :class:`~cubie.batchsolving.SystemInterface.SystemInterface`
+        resolving labels to indices.
 
     Returns
     -------
@@ -488,7 +493,8 @@ def resolve_loop_timing(
     Raises
     ------
     ValueError
-        Summary outputs requested without ``sample_summaries_every``.
+        If summary outputs are requested without
+        ``sample_summaries_every``.
     """
     # Outputs with no interval fire once at the end of the run.
     save_last = has_time_domain_outputs and save_every is None
@@ -587,11 +593,14 @@ def resolve(given: Any, system: Any, interface: Any) -> EffectiveSettings:
     Parameters
     ----------
     given
-        The given settings, a :class:`SolverSettings`.
+        The given settings, a
+        :class:`~cubie.batchsolving.solver_settings.SolverSettings`.
     system
-        The system to solve; its precision is the one in effect.
+        The system to solve. Its precision is the one in effect.
     interface
-        The :class:`SystemInterface` resolving labels to indices.
+        The
+        :class:`~cubie.batchsolving.SystemInterface.SystemInterface`
+        resolving labels to indices.
 
     Returns
     -------
@@ -601,11 +610,12 @@ def resolve(given: Any, system: Any, interface: Any) -> EffectiveSettings:
     Raises
     ------
     ValueError
-        A Neumann preconditioner on a mass-matrix system, gains given
-        with a filter, an output index the system does not have, summary
-        metrics without ``sample_summaries_every``, save/summary timing
-        that cannot produce output in the integration, or driver
-        samples that do not name the system's drivers.
+        If a Neumann preconditioner is requested on a mass-matrix
+        system, gains are given together with ``filter_coefficients``,
+        an output index does not exist in the system, summary metrics
+        are requested without ``sample_summaries_every``, save or
+        summary timing cannot produce output in the integration, or
+        driver samples do not match the system's drivers.
     """
     precision = system.precision
     if given.precision is not None:
