@@ -8,14 +8,14 @@ Published Classes
 
 :class:`WritebackWatcher`
     Background daemon thread that polls CUDA events and copies completed
-    pinned-buffer data to host arrays; :meth:`wait_all` drains
+    pinned-buffer data to host arrays. :meth:`wait_all` drains
     outstanding tasks in the calling thread.
 
 See Also
 --------
-:class:`~cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays`
+~cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays
     Consumer that submits writeback tasks during chunked transfers.
-:class:`~cubie.memory.chunk_buffer_pool.ChunkBufferPool`
+~cubie.memory.chunk_buffer_pool.ChunkBufferPool
     Pool managing pinned buffer allocation and reuse.
 """
 
@@ -77,17 +77,17 @@ class WritebackWatcher:
     """Complete staged transfers when their CUDA events fire.
 
     Pending :class:`WritebackTask` objects live in a shared deque. A
-    background daemon polls their events and completes ready tasks;
-    :meth:`wait_all` drains the deque in the calling thread, blocking
-    on each task's event. A task is owned by whichever thread popped
-    it; an incomplete task returns to the deque.
+    background daemon polls their events and completes ready tasks,
+    while :meth:`wait_all` drains the deque in the calling thread and
+    blocks on each task's event. A task is owned by whichever thread
+    popped it, and an incomplete task returns to the deque.
 
     Attributes
     ----------
     _tasks : deque
         Shared deque of pending WritebackTask objects.
     _cond : Condition
-        Guards ``_tasks`` and ``_pending_count``; signalled on every
+        Guards ``_tasks`` and ``_pending_count``, signalled on every
         completion and re-queue.
     _thread : Thread or None
         Background polling thread.
@@ -287,7 +287,7 @@ class WritebackWatcher:
         bool
             ``True`` when a task completed. ``False`` when the deque
             was empty or the popped task was still pending and went
-            back on the deque; the caller should sleep before
+            back on the deque, so the caller should sleep before
             retrying.
         """
         with self._cond:

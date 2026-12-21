@@ -18,13 +18,13 @@ splitting the batch. This chunking is automatic and transparent to users.
 
 See Also
 --------
-:class:`~cubie.batchsolving.solver.Solver`
+~cubie.batchsolving.solver.Solver
     User-facing API that delegates to this kernel.
-:class:`~cubie.integrators.SingleIntegratorRun.SingleIntegratorRun`
+~cubie.integrators.SingleIntegratorRun.SingleIntegratorRun
     Generates the compiled loop function consumed by the kernel.
-:class:`~cubie.batchsolving.arrays.BatchInputArrays.InputArrays`
+~cubie.batchsolving.arrays.BatchInputArrays.InputArrays
     Input array manager owned by the kernel.
-:class:`~cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays`
+~cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays
     Output array manager owned by the kernel.
 """
 
@@ -181,7 +181,7 @@ class RunParams:
 
     @property
     def time_scalars(self) -> Tuple[floating, floating, floating]:
-        """Return duration, warmup, and t0 cast to the run precision."""
+        """Duration, warmup, and t0 cast to the run precision."""
         return (
             self.precision(self.duration),
             self.precision(self.warmup),
@@ -962,10 +962,10 @@ class BatchSolverKernel(CUDAFactory):
         Parameters
         ----------
         blocksize
-            Requested CUDA block size; ``None`` uses the ``blocksize``
+            Requested CUDA block size. ``None`` uses the ``blocksize``
             setting, or the automatic launch when that is unset.
         runs
-            Runs in the launch; ``None`` sizes a full block.
+            Runs in the launch. ``None`` sizes a full block.
 
         Returns
         -------
@@ -1030,7 +1030,7 @@ class BatchSolverKernel(CUDAFactory):
         blocksizes
             Block sizes to consider.
         runs
-            Runs in the launch; ``None`` sizes a full block.
+            Runs in the launch. ``None`` sizes a full block.
         """
         shapes = {}
         for blocksize in blocksizes:
@@ -1930,7 +1930,10 @@ class BatchSolverKernel(CUDAFactory):
         return self.output_arrays.device_iteration_counters
 
     def _resident_input(self, name: str) -> Any:
-        """Device input ``name``; raises ValueError after a chunked run."""
+        """Return device input ``name`` from the last single-chunk run.
+
+        Raises ``ValueError`` after a chunked run.
+        """
         array = getattr(self.input_arrays, "device_" + name)
         if array is not None and self.run_params.num_chunks > 1:
             raise ValueError(

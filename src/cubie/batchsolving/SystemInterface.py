@@ -17,11 +17,11 @@ Published Classes
 
 See Also
 --------
-:class:`~cubie.odesystems.variables.VariableSet`
+~cubie.odesystems.variables.VariableSet
     Underlying keyed parameter container.
-:class:`~cubie.odesystems.baseODE.BaseODE`
+~cubie.odesystems.baseODE.BaseODE
     ODE system base class from which interfaces are created.
-:class:`~cubie.batchsolving.solver.Solver`
+~cubie.batchsolving.solver.Solver
     Primary consumer of this interface.
 """
 

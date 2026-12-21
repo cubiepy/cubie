@@ -52,7 +52,7 @@ You can configure the compiled-kernel cache with keyword arguments on
 
 ``cache_enabled=True`` (default)
    By default, cubie loads compiled kernels from the disk cache and
-   saves new ones there. When you set ``cache_enabled=False``, cubie
+   saves new kernels there. When you set ``cache_enabled=False``, cubie
    compiles the solver without reading or writing the disk cache.
 
 ``cache_dir="path/to/dir"``

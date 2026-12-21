@@ -959,7 +959,7 @@ class CUDAFactory(DerivedValues, ABC):
 
     @property
     def cache_valid(self):
-        """bool: ``True`` if cached outputs are up to date."""
+        """Whether cached outputs are up to date."""
 
         return self._cache_valid
 
@@ -975,7 +975,7 @@ class CUDAFactory(DerivedValues, ABC):
 
     @property
     def jit_kwargs(self) -> dict:
-        """``cuda.jit`` keyword arguments rendered from :class:`JITFlags`."""
+        """Keyword arguments for ``cuda.jit`` from ``JITFlags``."""
         return get_jit_kwargs(self.compile_settings.jit_flags)
 
     def update_compile_settings(

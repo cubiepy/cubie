@@ -240,7 +240,7 @@ class EffectiveSettings(SolverSettings):
     summarise_regularly: Optional[bool] = None
 
     def as_kwargs(self) -> Dict[str, Any]:
-        """Return every setting; ``None`` where nothing is in effect."""
+        """Return every setting, with ``None`` where unset."""
         return {
             fld.name: getattr(self, fld.name)
             for fld in fields(type(self))

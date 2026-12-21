@@ -29,9 +29,9 @@ Published Classes
 
 See Also
 --------
-:class:`~cubie.CUDAFactory.CUDAFactory`
+~cubie.CUDAFactory.CUDAFactory
     Parent factory class.
-:class:`~cubie.batchsolving.BatchSolverKernel.BatchSolverKernel`
+~cubie.batchsolving.BatchSolverKernel.BatchSolverKernel
     Primary consumer that owns an :class:`ArrayInterpolator` as
     ``driver_interpolator`` (exposed on
     :class:`~cubie.batchsolving.solver.Solver`).

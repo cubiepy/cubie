@@ -10,11 +10,11 @@ Published Classes
 
 See Also
 --------
-:class:`~cubie.CUDAFactory.CUDAFactoryConfig`
+~cubie.CUDAFactory.CUDAFactoryConfig
     Parent class for compile-critical configuration.
-:class:`~cubie.outputhandling.output_config.OutputCompileFlags`
+~cubie.outputhandling.output_config.OutputCompileFlags
     Source flags from which ``ActiveOutputs`` is derived.
-:class:`~cubie.batchsolving.BatchSolverKernel.BatchSolverKernel`
+~cubie.batchsolving.BatchSolverKernel.BatchSolverKernel
     Consumer of this configuration.
 """
 
@@ -121,10 +121,10 @@ class CacheSettings(_CubieConfigBase):
     cache_enabled
         Whether the compiled kernel persists to a disk cache.
     max_cache_entries
-        Entries kept per cache directory before LRU eviction; ``0``
+        Entries kept per cache directory before LRU eviction. ``0``
         disables eviction.
     cache_dir
-        Cache directory; ``None`` uses the shared cache root.
+        Cache directory. ``None`` uses the shared cache root.
     """
 
     cache_enabled: bool = attrs.field(
@@ -192,7 +192,7 @@ class BatchSolverConfig(CUDAFactoryConfig):
         Boolean compile-time controls for output features.
     max_registers
         Per-thread register cap passed to ``cuda.jit``. When ``None``,
-        the CUDA compiler chooses register allocation; setting a cap
+        the CUDA compiler chooses register allocation. Setting a cap
         trades register spills for higher occupancy.
     coefficients_shape
         Driver-coefficient layout ``(num_segments, num_drivers,

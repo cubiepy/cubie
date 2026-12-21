@@ -20,7 +20,7 @@ What is CUDA?
 
 CUDA is NVIDIA's framework for running general-purpose code on their GPUs.
 A program (called a *kernel*) is launched across a grid of *threads*.
-Threads are grouped into *blocks*; threads within a block share the SM's
+Threads are grouped into *blocks*. Threads within a block share the SM's
 shared memory and can synchronize with each other.
 
 CuBIE uses `Numba <https://numba.pydata.org/>`__ to JIT-compile Python
