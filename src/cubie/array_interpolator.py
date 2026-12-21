@@ -170,9 +170,9 @@ class DriverSamples(FrozenSettings):
         Dict mapping each driver's name to its 1-D sample array.
     time
         Uniformly spaced sample times. Mutually exclusive with
-        ``driver_sample_period``.
+        ``driver_sample_period`` and ``t0``.
     driver_sample_period
-        Spacing between samples.
+        Spacing between samples. Mutually exclusive with ``time``.
     t0
         Time of the first sample, set to ``0.0`` when not given.
         Mutually exclusive with ``time``.
@@ -216,7 +216,7 @@ class DriverSamples(FrozenSettings):
         object.__setattr__(self, "t0", t0)
 
     def _resolve_time_base(self, num_samples: int) -> Tuple[float, float]:
-        """Return ``(driver_sample_period, t0)`` from the given time base."""
+        """Return ``(driver_sample_period, t0)`` from the time base."""
         if self.time is None:
             if self.driver_sample_period is None:
                 raise ValueError(
@@ -291,6 +291,16 @@ class DriverSamples(FrozenSettings):
     def ordered(self, names: Iterable[str]) -> "DriverSamples":
         """Return these samples with columns in the order of ``names``.
 
+        Parameters
+        ----------
+        names
+            Driver names defining the target column order.
+
+        Returns
+        -------
+        DriverSamples
+            Samples ordered by ``names`` (``self`` if already ordered).
+
         Raises
         ------
         ValueError
@@ -332,9 +342,10 @@ class ArrayInterpolatorConfig(CUDAFactoryConfig):
     wrap : bool
         Whether the vector should repeat or provide zero values
         outside of the sampled range.
-    boundary_condition : {"natural", "periodic", "clamped", "not-a-knot"}
-        Boundary condition for the spline interpolation. When ``None``,
-        selects ``"periodic"`` if ``wrap`` is ``True`` and
+    boundary_condition : str or None
+        Boundary condition for the spline fit: ``"natural"``,
+        ``"periodic"``, ``"clamped"``, or ``"not-a-knot"``. When
+        ``None``, selects ``"periodic"`` if ``wrap`` is ``True`` and
         ``"clamped"`` otherwise.
     drivers : DriverSamples or None
         Sampled drivers, or ``None`` to interpolate nothing.
@@ -457,7 +468,10 @@ class ArrayInterpolatorConfig(CUDAFactoryConfig):
 
     @property
     def input_array(self) -> FloatArray:
-        """Sample columns ``(num_samples, num_inputs)``, empty if none."""
+        """Sample array of shape ``(num_samples, num_inputs)``.
+
+        Empty ``(0, 0)`` array when no driver samples are set.
+        """
         if self.drivers is None:
             return empty((0, 0))
         return self.drivers.input_array
@@ -469,7 +483,7 @@ class ArrayInterpolatorConfig(CUDAFactoryConfig):
 
     @property
     def num_inputs(self) -> int:
-        """Number of sampled drivers, or 0 when no samples are set."""
+        """Number of sampled drivers, or 0 when no samples exist."""
         return int(self.input_array.shape[1])
 
     @property
@@ -498,7 +512,7 @@ class ArrayInterpolator(CUDAFactory):
         Memory manager used to allocate the pinned coefficients buffer.
     **settings
         ``order``, ``wrap``, ``boundary_condition``, the unroll and
-        jit flags, and the system inputs from :meth:`system_inputs`.
+        JIT flags, and the system inputs from :meth:`system_inputs`.
     """
 
     def __init__(
@@ -543,11 +557,11 @@ class ArrayInterpolator(CUDAFactory):
             driver_derivatives=system.driver_derivatives,
         )
 
-    # ---------------------------------------------------------------------- #
+    # --------------------------------------------------------------- #
     # Evaluation function machinery
-    # ---------------------------------------------------------------------- #
+    # --------------------------------------------------------------- #
     def build(self) -> InterpolatorCache:
-        """Compute the coefficient table and compile its device evaluators.
+        """Compute spline coefficients and compile device evaluators.
 
         Returns
         -------
@@ -651,7 +665,7 @@ class ArrayInterpolator(CUDAFactory):
         # no cover: start
         @cuda.jit(device=True, inline=True, **jit_kwargs)
         def locate(time):
-            """Return the segment, position, and in-range flag for ``time``."""
+            """Return segment, position, and in-range flag."""
             time = precision(time)
             scaled = (time - evaluation_start) * inv_resolution
             scaled_floor = precision(math.floor(scaled))
@@ -680,7 +694,7 @@ class ArrayInterpolator(CUDAFactory):
             time : float
                 Query time.
             coefficients : device array
-                Segment-major coefficients with trailing polynomial degrees.
+                Segment-major coefficients by trailing polynomial power.
             out : device array
                 Drivers buffer to fill with the drivers followed by
                 their derivatives.
@@ -709,7 +723,7 @@ class ArrayInterpolator(CUDAFactory):
             time : float
                 Query time.
             coefficients : device array
-                Segment-major coefficients with trailing polynomial degrees.
+                Segment-major coefficients by trailing polynomial power.
             out : device array
                 Buffer to fill with the time derivatives of the drivers,
                 followed by those of the driver derivatives, which are
@@ -745,12 +759,12 @@ class ArrayInterpolator(CUDAFactory):
 
     @property
     def drivers_fn(self) -> Optional[Callable]:
-        """Device function evaluating all inputs, or ``None`` if empty."""
+        """Device evaluator for all inputs, or ``None`` if empty."""
         return self.get_cached_output("drivers_fn")
 
     @property
     def driver_derivative_fn(self) -> Optional[Callable]:
-        """Driver time-derivative device function, or ``None`` if empty."""
+        """Device time-derivative evaluator, or ``None`` if empty."""
         return self.get_cached_output("driver_derivative_fn")
 
     @property
@@ -760,12 +774,12 @@ class ArrayInterpolator(CUDAFactory):
 
     @property
     def coefficients_shape(self) -> Tuple[int, int, int]:
-        """Exact coefficient layout captured by the device evaluators."""
+        """Coefficient layout captured by the device evaluators."""
         return (self.num_segments, self.num_inputs, self.order + 1)
 
-    # ---------------------------------------------------------------------- #
+    # --------------------------------------------------------------- #
     # Inspection interface
-    # ---------------------------------------------------------------------- #
+    # --------------------------------------------------------------- #
     def get_interpolated(
         self,
         eval_times: NDArray[floating],
@@ -925,9 +939,9 @@ class ArrayInterpolator(CUDAFactory):
         plt.show()
         return fig, ax
 
-    # ---------------------------------------------------------------------- #
+    # --------------------------------------------------------------- #
     # Spline coefficient generation
-    # ---------------------------------------------------------------------- #
+    # --------------------------------------------------------------- #
 
     def _compute_coefficients(self) -> FloatArray:
         """Return spline coefficients respecting the requested boundary.
@@ -967,7 +981,7 @@ class ArrayInterpolator(CUDAFactory):
         row_index = 0
 
         def coeff_index(segment: int, power: int) -> int:
-            """Return the flattened coefficient index for ``segment``."""
+            """Return flattened coefficient index for ``segment``."""
             return segment * (order + 1) + power
 
         falling = zeros((order + 1, order + 1), dtype=precision)
@@ -1069,8 +1083,7 @@ class ArrayInterpolator(CUDAFactory):
                 if constraints_added >= constraints_needed:
                     break
 
-                # Enforce vanishing forward difference at the start of the
-                # grid.
+                # Enforce vanishing forward difference at grid start.
                 start_row = row_index
                 for offset in range(difference_order + 1):
                     coefficient = (-1) ** (difference_order - offset)
@@ -1084,7 +1097,7 @@ class ArrayInterpolator(CUDAFactory):
                 if constraints_added >= constraints_needed:
                     break
 
-                # Mirror the same finite-difference constraint at the end.
+                # Mirror the finite-difference constraint at the end.
                 end_row = row_index
                 for offset in range(difference_order + 1):
                     coefficient = (-1) ** (difference_order - offset)
@@ -1169,9 +1182,9 @@ class ArrayInterpolator(CUDAFactory):
                 is_lower_power[row, q] = q < order - k
         return coefficient_index, factor, is_leading_power, is_lower_power
 
-    # ---------------------------------------------------------------------- #
+    # --------------------------------------------------------------- #
     # Getters and pass-through
-    # ---------------------------------------------------------------------- #
+    # --------------------------------------------------------------- #
 
     @property
     def num_inputs(self) -> int:

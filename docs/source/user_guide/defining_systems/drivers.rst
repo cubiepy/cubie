@@ -129,6 +129,9 @@ solver settings:
    ``"periodic"``, ``"clamped"``, or ``"not-a-knot"`` (matching SciPy's
    ``CubicSpline`` conventions). If you don't set it, cubie picks
    ``"periodic"`` when ``wrap=True`` and ``"clamped"`` when ``wrap=False``.
+   Cubie requires ``wrap=True`` and matching first and last samples for
+   a ``"periodic"`` spline. When your first and last samples differ, set
+   ``wrap=False`` or pass a different ``boundary_condition``.
 
 Pass these settings to ``solve_ivp`` alongside ``drivers=``. Here you reuse
 ``driven`` and ``drive`` from the example above and run past the end of the
