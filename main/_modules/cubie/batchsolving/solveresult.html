@@ -327,10 +327,11 @@
 
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
-<span class="sd">:class:`~cubie.batchsolving.solver.Solver`</span>
-<span class="sd">    User-facing solver whose :meth:`~Solver.solve` returns a</span>
+<span class="sd">~cubie.batchsolving.solver.Solver</span>
+<span class="sd">    User-facing solver whose</span>
+<span class="sd">    :meth:`~cubie.batchsolving.solver.Solver.solve` returns a</span>
 <span class="sd">    :class:`SolveResult`.</span>
-<span class="sd">:func:`~cubie.batchsolving.solver.solve_ivp`</span>
+<span class="sd">~cubie.batchsolving.solver.solve_ivp</span>
 <span class="sd">    Convenience wrapper returning a :class:`SolveResult`.</span>
 <span class="sd">"""</span>
 
@@ -452,7 +453,7 @@
 <a class="viewcode-back" href="../../../API_reference/batchsolving/solve_spec.html#cubie.batchsolving.solveresult.SolveSpec">[docs]</a>
 <span class="nd">@define</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">SolveSpec</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Describe the configuration of a solver run.</span>
+<span class="w">    </span><span class="sd">"""Snapshot of the solver configuration used for a run.</span>
 
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
@@ -492,7 +493,7 @@
 <span class="sd">    output_types</span>
 <span class="sd">        Types of output arrays generated during the run or ``None``.</span>
 <span class="sd">    precision</span>
-<span class="sd">        Floating-point precision factory used for host conversions.</span>
+<span class="sd">        Floating-point data type used for the solve.</span>
 <span class="sd">    """</span>
 
     <span class="n">dt</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">validator</span><span class="o">=</span><span class="n">opt_gttype_validator</span><span class="p">(</span><span class="nb">float</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">))</span>
@@ -946,7 +947,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">as_pandas</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Convert the results to pandas DataFrames.</span>
+<span class="w">        </span><span class="sd">"""Results as pandas DataFrames and a fixed-parameters Series.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -959,7 +960,7 @@
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
 <span class="sd">        ImportError</span>
-<span class="sd">            Raised when pandas is not available.</span>
+<span class="sd">            If pandas is not installed.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
@@ -1026,8 +1027,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">as_numpy</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Return the results as in-RAM copies of NumPy arrays.</span>
+<span class="w">        </span><span class="sd">"""In-RAM dictionary of NumPy array copies and legends.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -1064,8 +1064,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">as_numpy_per_summary</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Return the results as separate NumPy arrays per summary type.</span>
+<span class="w">        </span><span class="sd">"""In-RAM dict of time-domain and per-metric summary arrays.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -1099,7 +1098,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">per_summary_arrays</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Split summaries_array into separate arrays by summary metric.</span>
+<span class="w">        </span><span class="sd">"""Dictionary of summary arrays separated by metric name.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -1136,21 +1135,21 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">active_outputs</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ActiveOutputs</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the active output flags."""</span>
+<span class="w">        </span><span class="sd">"""Active output flags for this result."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_active_outputs</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">status_messages</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]]:</span>
-<span class="w">        </span><span class="sd">"""Decode nonzero run status codes into named result flags.</span>
+<span class="w">        </span><span class="sd">"""Mapping from failed run indices to decoded status flag names.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        dict[int, list[str]]</span>
 <span class="sd">            Mapping from run index to the list of</span>
-<span class="sd">            :class:`~cubie.result_codes.CUBIE_RESULT_CODES` member names set</span>
-<span class="sd">            in that run's status word. Runs that completed successfully</span>
-<span class="sd">            (status ``0``) are omitted, so an empty mapping means every run</span>
-<span class="sd">            succeeded.</span>
+<span class="sd">            :class:`~cubie.result_codes.CUBIE_RESULT_CODES` member names</span>
+<span class="sd">            set in that run's status word. Runs that completed</span>
+<span class="sd">            successfully (status ``0``) are omitted, so an empty mapping</span>
+<span class="sd">            means every run succeeded.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="n">decode_status_codes</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">status_codes</span><span class="p">)</span>
 
@@ -1226,14 +1225,13 @@
 
 <span class="sd">    Returned by :meth:`~cubie.batchsolving.solver.Solver.solve` when</span>
 <span class="sd">    ``on_device=True``. Nothing is copied to the host: the fields are</span>
-<span class="sd">    the solver's device output buffers plus the kernel's</span>
-<span class="sd">    memory-manager stream — the stream every launch and transfer for</span>
-<span class="sd">    that solver runs on. The solve does not synchronize before</span>
-<span class="sd">    returning — buffer contents are valid once ``stream`` has been</span>
-<span class="sd">    synchronized, and work queued on that stream executes in order</span>
-<span class="sd">    after the solve.</span>
+<span class="sd">    the solver's device output buffers plus the kernel's memory-manager</span>
+<span class="sd">    stream — the stream every launch and transfer for that solver runs</span>
+<span class="sd">    on. The solve does not synchronize before returning — buffer</span>
+<span class="sd">    contents are valid once ``stream`` has been synchronized, and work</span>
+<span class="sd">    queued on that stream executes in order after the solve.</span>
 
-<span class="sd">    This class holds handles only; it performs no stream or memory</span>
+<span class="sd">    This class holds handles only and performs no stream or memory</span>
 <span class="sd">    operations. Callers queue follow-up device work on ``stream``, and</span>
 <span class="sd">    read on the host by synchronizing that stream first (or run a</span>
 <span class="sd">    normal host solve instead).</span>
@@ -1385,7 +1383,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">active_outputs</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ActiveOutputs</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the active output flags."""</span>
+<span class="w">        </span><span class="sd">"""Active output flags for this result."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_active_outputs</span>
 
     <span class="nd">@property</span>

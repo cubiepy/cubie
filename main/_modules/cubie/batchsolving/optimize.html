@@ -306,7 +306,8 @@
            <div itemprop="articleBody">
              
   <h1>Source code for cubie.batchsolving.optimize</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""Backend of :meth:`cubie.Solver.optimize`: time launches, apply the best.</span>
+<span></span><span class="sd">"""Backend of :meth:`~cubie.batchsolving.solver.Solver.optimize`: time</span>
+<span class="sd">launches and apply the best.</span>
 
 <span class="sd">Published Objects</span>
 <span class="sd">-----------------</span>
@@ -448,7 +449,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">timed</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Whether the launch has a time."""</span>
+<span class="w">        </span><span class="sd">"""Whether the launch produced at least one timing."""</span>
         <span class="k">return</span> <span class="nb">bool</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">times_ms</span><span class="p">)</span>
 
     <span class="nd">@property</span>
@@ -572,7 +573,9 @@
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    int</span>
-<span class="sd">        The cut count; ``natural`` for a small frame or when none fits.</span>
+<span class="sd">        Maximum blocks per SM whose local memory fits in L2, or</span>
+<span class="sd">        ``natural`` when the frame is small or no smaller block count</span>
+<span class="sd">        fits.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">frame</span> <span class="o">&lt;</span> <span class="n">RESIDENCY_CUT_MIN_FRAME_BYTES</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">natural</span>
@@ -711,10 +714,11 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    kernel</span>
-<span class="sd">        A compiled</span>
-<span class="sd">        :class:`~cubie.batchsolving.BatchSolverKernel.BatchSolverKernel`.</span>
+<span class="sd">        Compiled</span>
+<span class="sd">        :class:`~cubie.batchsolving.BatchSolverKernel.BatchSolverKernel`</span>
+<span class="sd">        instance.</span>
 <span class="sd">    blocksizes</span>
-<span class="sd">        Block sizes to consider; ``None`` picks the measured set for</span>
+<span class="sd">        Block sizes to consider. ``None`` picks the measured set for</span>
 <span class="sd">        shared-memory or local-only kernels.</span>
 <span class="sd">    runs</span>
 <span class="sd">        Runs in the timed launches; ``None`` sizes a full block.</span>
@@ -958,7 +962,8 @@
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
 <span class="sd">    ValueError</span>
-<span class="sd">        ``waves`` under 1, or ``target_ms`` under 10 or not finite.</span>
+<span class="sd">        If ``waves`` is less than 1, or ``target_ms`` is less than 10</span>
+<span class="sd">        or not finite.</span>
 <span class="sd">    """</span>
     <span class="n">validate_sizing</span><span class="p">(</span><span class="n">waves</span><span class="p">,</span> <span class="n">target_ms</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">drivers</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>

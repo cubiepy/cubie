@@ -322,9 +322,9 @@ failed solve, and add a forcing signal.</p>
 at large damping <code class="docutils literal notranslate"><span class="pre">mu</span></code>, where the trajectory moves slowly along one
 branch and then switches almost instantaneously:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">cubie</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">qb</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">cubie</span><span class="w"> </span><span class="kn">import</span> <span class="n">DriverSamples</span><span class="p">,</span> <span class="n">create_ODE_system</span><span class="p">,</span> <span class="n">solve_ivp</span>
 
-<span class="n">vdp</span> <span class="o">=</span> <span class="n">qb</span><span class="o">.</span><span class="n">create_ODE_system</span><span class="p">(</span>
+<span class="n">vdp</span> <span class="o">=</span> <span class="n">create_ODE_system</span><span class="p">(</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    dx = v</span>
 <span class="sd">    dv = mu * (1 - x*x) * v - x</span>
@@ -342,7 +342,7 @@ branch and then switches almost instantaneously:</p>
 other algorithm. When you pass <code class="docutils literal notranslate"><span class="pre">method=&quot;radau&quot;</span></code>, cubie uses fifth-order
 Radau IIA, a fully implicit method that handles the stiffest problems
 you are likely to meet:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">result</span> <span class="o">=</span> <span class="n">qb</span><span class="o">.</span><span class="n">solve_ivp</span><span class="p">(</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">result</span> <span class="o">=</span> <span class="n">solve_ivp</span><span class="p">(</span>
     <span class="n">vdp</span><span class="p">,</span>
     <span class="n">y0</span><span class="o">=</span><span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="mf">2.0</span><span class="p">,</span> <span class="s2">"v"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">},</span>
     <span class="n">parameters</span><span class="o">=</span><span class="p">{</span><span class="s2">"mu"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">20.0</span><span class="p">,</span> <span class="mf">80.0</span><span class="p">,</span> <span class="mi">16</span><span class="p">)},</span>
@@ -370,19 +370,20 @@ Newton iteration), <code class="docutils literal notranslate"><span class="pre">
 error estimate meets your tolerances. If cubie cannot meet your
 tolerances at any allowed step size, it hits the <code class="docutils literal notranslate"><span class="pre">dt_min</span></code> floor and
 stops the run early with the <code class="docutils literal notranslate"><span class="pre">STEP_TOO_SMALL</span></code> status. You can provoke
-this in single precision by asking for tighter accuracy than
-single-precision arithmetic can represent:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">result</span> <span class="o">=</span> <span class="n">qb</span><span class="o">.</span><span class="n">solve_ivp</span><span class="p">(</span>
+this by setting a <code class="docutils literal notranslate"><span class="pre">dt_min</span></code> floor too large to resolve the sharp
+switching spikes:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">result</span> <span class="o">=</span> <span class="n">solve_ivp</span><span class="p">(</span>
     <span class="n">vdp</span><span class="p">,</span>
     <span class="n">y0</span><span class="o">=</span><span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="mf">2.0</span><span class="p">,</span> <span class="s2">"v"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">},</span>
     <span class="n">parameters</span><span class="o">=</span><span class="p">{</span><span class="s2">"mu"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">20.0</span><span class="p">,</span> <span class="mf">80.0</span><span class="p">,</span> <span class="mi">16</span><span class="p">)},</span>
     <span class="n">method</span><span class="o">=</span><span class="s2">"radau"</span><span class="p">,</span>
     <span class="n">duration</span><span class="o">=</span><span class="mf">20.0</span><span class="p">,</span>
     <span class="n">save_every</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span>
-    <span class="n">rtol</span><span class="o">=</span><span class="mf">1e-10</span><span class="p">,</span>
-    <span class="n">atol</span><span class="o">=</span><span class="mf">1e-12</span><span class="p">,</span>
+    <span class="n">rtol</span><span class="o">=</span><span class="mf">1e-5</span><span class="p">,</span>
+    <span class="n">atol</span><span class="o">=</span><span class="mf">1e-8</span><span class="p">,</span>
+    <span class="n">dt_min</span><span class="o">=</span><span class="mf">5e-2</span><span class="p">,</span>
 <span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">status_codes</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>  <span class="c1"># nonzero: some runs bailed out</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">status_codes</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>  <span class="c1"># nonzero: runs bailed out</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">status_messages</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>  <span class="c1"># decoded flags for run 0</span>
 </pre></div>
 </div>
@@ -412,7 +413,7 @@ calls a <em>driver</em>. Here you drive the oscillator with a sampled signal,
 as if replaying a measurement. You pass the sampled values in a
 <a class="reference internal" href="../API_reference/array_interpolator.html#cubie.array_interpolator.DriverSamples" title="cubie.array_interpolator.DriverSamples"><code class="xref py py-class docutils literal notranslate"><span class="pre">DriverSamples</span></code></a> dict keyed by driver
 name, together with the matching sample timestamps in <code class="docutils literal notranslate"><span class="pre">time</span></code>:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">forced</span> <span class="o">=</span> <span class="n">qb</span><span class="o">.</span><span class="n">create_ODE_system</span><span class="p">(</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">forced</span> <span class="o">=</span> <span class="n">create_ODE_system</span><span class="p">(</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    dx = v</span>
 <span class="sd">    dv = mu * (1 - x*x) * v - x + forcing</span>
@@ -425,9 +426,9 @@ name, together with the matching sample timestamps in <code class="docutils lite
 
 <span class="n">t_samples</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">20.0</span><span class="p">,</span> <span class="mi">400</span><span class="p">)</span>
 <span class="n">signal</span> <span class="o">=</span> <span class="mf">5.0</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="mf">2.0</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="mf">0.25</span> <span class="o">*</span> <span class="n">t_samples</span><span class="p">)</span>
-<span class="n">forcing</span> <span class="o">=</span> <span class="n">qb</span><span class="o">.</span><span class="n">DriverSamples</span><span class="p">({</span><span class="s2">"forcing"</span><span class="p">:</span> <span class="n">signal</span><span class="p">},</span> <span class="n">time</span><span class="o">=</span><span class="n">t_samples</span><span class="p">)</span>
+<span class="n">forcing</span> <span class="o">=</span> <span class="n">DriverSamples</span><span class="p">({</span><span class="s2">"forcing"</span><span class="p">:</span> <span class="n">signal</span><span class="p">},</span> <span class="n">time</span><span class="o">=</span><span class="n">t_samples</span><span class="p">)</span>
 
-<span class="n">result</span> <span class="o">=</span> <span class="n">qb</span><span class="o">.</span><span class="n">solve_ivp</span><span class="p">(</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">solve_ivp</span><span class="p">(</span>
     <span class="n">forced</span><span class="p">,</span>
     <span class="n">y0</span><span class="o">=</span><span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="mf">2.0</span><span class="p">,</span> <span class="s2">"v"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">},</span>
     <span class="n">parameters</span><span class="o">=</span><span class="p">{</span><span class="s2">"mu"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">20.0</span><span class="p">,</span> <span class="mf">80.0</span><span class="p">,</span> <span class="mi">16</span><span class="p">)},</span>
@@ -454,7 +455,7 @@ into the equations using the time symbol <code class="docutils literal notransla
 the current simulation time as it integrates. When you write the forcing
 in the equations, you need no driver arrays and introduce no
 interpolation error:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">driven</span> <span class="o">=</span> <span class="n">qb</span><span class="o">.</span><span class="n">create_ODE_system</span><span class="p">(</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">driven</span> <span class="o">=</span> <span class="n">create_ODE_system</span><span class="p">(</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    dx = v</span>
 <span class="sd">    dv = mu * (1 - x*x) * v - x + amp * sin(omega * t)</span>

@@ -375,8 +375,9 @@ predictable when you tear a DAE or save a subset of variables.</p>
 into the GPU code so the solve runs faster. Under the default
 <code class="docutils literal notranslate"><span class="pre">fix_constant_parameters=True</span></code>, cubie does the same for a full-height
 parameter array by checking whether any row holds a single repeated
-value. Scanning rows takes a little time on the host, and changing a
-constant value recompiles the GPU code. You have two alternatives:</p>
+value. Scanning rows takes a little time on the host, and cubie
+recompiles the GPU code when a constant value changes. You have two
+alternatives:</p>
 <ul class="simple">
 <li><p>You can pass <code class="docutils literal notranslate"><span class="pre">fix_constant_parameters=False</span></code>. Cubie then treats every
 parameter as swept and skips the scan. Because cubie loads every

@@ -355,7 +355,8 @@ parameter array that holds one value, as
 <dd class="field-odd"><p><a class="reference internal" href="#cubie.batchsolving.optimize.OptimizeResult" title="cubie.batchsolving.optimize.OptimizeResult">OptimizeResult</a></p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – <code class="docutils literal notranslate"><span class="pre">waves</span></code> under 1, or <code class="docutils literal notranslate"><span class="pre">target_ms</span></code> under 10 or not finite.</p>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">waves</span></code> is less than 1, or <code class="docutils literal notranslate"><span class="pre">target_ms</span></code> is less than 10
+    or not finite.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -373,9 +374,10 @@ parameter array that holds one value, as
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>kernel</strong> – A compiled
-<a class="reference internal" href="batch_solver_kernel.html#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel" title="cubie.batchsolving.BatchSolverKernel.BatchSolverKernel"><code class="xref py py-class docutils literal notranslate"><span class="pre">BatchSolverKernel</span></code></a>.</p></li>
-<li><p><strong>blocksizes</strong> – Block sizes to consider; <code class="docutils literal notranslate"><span class="pre">None</span></code> picks the measured set for
+<li><p><strong>kernel</strong> – Compiled
+<a class="reference internal" href="batch_solver_kernel.html#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel" title="cubie.batchsolving.BatchSolverKernel.BatchSolverKernel"><code class="xref py py-class docutils literal notranslate"><span class="pre">BatchSolverKernel</span></code></a>
+instance.</p></li>
+<li><p><strong>blocksizes</strong> – Block sizes to consider. <code class="docutils literal notranslate"><span class="pre">None</span></code> picks the measured set for
 shared-memory or local-only kernels.</p></li>
 <li><p><strong>runs</strong> – Runs in the timed launches; <code class="docutils literal notranslate"><span class="pre">None</span></code> sizes a full block.</p></li>
 </ul>
@@ -432,7 +434,9 @@ on a tie.</p>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>The cut count; <code class="docutils literal notranslate"><span class="pre">natural</span></code> for a small frame or when none fits.</p>
+<dd class="field-even"><p>Maximum blocks per SM whose local memory fits in L2, or
+<code class="docutils literal notranslate"><span class="pre">natural</span></code> when the frame is small or no smaller block count
+fits.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
@@ -534,7 +538,7 @@ residency.</p></li>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.optimize.LaunchResult.timed">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">timed</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cubie.batchsolving.optimize.LaunchResult.timed" title="Link to this definition"></a></dt>
-<dd><p>Whether the launch has a time.</p>
+<dd><p>Whether the launch produced at least one timing.</p>
 </dd></dl>
 
 </dd></dl>

@@ -354,8 +354,8 @@ dropped with its error message.</p>
 <dd class="field-odd"><p><a class="reference internal" href="#cubie.batchsolving.calibration.CalibrationResult" title="cubie.batchsolving.calibration.CalibrationResult">CalibrationResult</a></p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – No driver samples for a driven system; <code class="docutils literal notranslate"><span class="pre">waves</span></code> under 1;
-    <code class="docutils literal notranslate"><span class="pre">target_ms</span></code> under 10 or not finite.</p>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If a driven system has no driver samples, <code class="docutils literal notranslate"><span class="pre">waves</span></code> is less
+    than 1, or <code class="docutils literal notranslate"><span class="pre">target_ms</span></code> is less than 10 or not finite.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -433,7 +433,7 @@ was applied.</p></li>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.calibration.CandidateResult.timed">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">timed</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cubie.batchsolving.calibration.CandidateResult.timed" title="Link to this definition"></a></dt>
-<dd><p>Whether the candidate has a time.</p>
+<dd><p>Whether the candidate produced at least one timing.</p>
 </dd></dl>
 
 </dd></dl>

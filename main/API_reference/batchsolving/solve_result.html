@@ -376,13 +376,13 @@ flags describing enabled arrays.</p></li>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solveresult.SolveResult.active_outputs">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">active_outputs</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="active_outputs.html#cubie.batchsolving.BatchSolverConfig.ActiveOutputs" title="cubie.batchsolving.BatchSolverConfig.ActiveOutputs"><span class="pre">ActiveOutputs</span></a></span><a class="headerlink" href="#cubie.batchsolving.solveresult.SolveResult.active_outputs" title="Link to this definition"></a></dt>
-<dd><p>Return the active output flags.</p>
+<dd><p>Active output flags for this result.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solveresult.SolveResult.as_numpy">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">as_numpy</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cubie.batchsolving.solveresult.SolveResult.as_numpy" title="Link to this definition"></a></dt>
-<dd><p>Return the results as in-RAM copies of NumPy arrays.</p>
+<dd><p>In-RAM dictionary of NumPy array copies and legends.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>Dictionary containing copies of <code class="docutils literal notranslate"><span class="pre">time</span></code>,
@@ -400,7 +400,7 @@ flags describing enabled arrays.</p></li>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solveresult.SolveResult.as_numpy_per_summary">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">as_numpy_per_summary</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cubie.batchsolving.solveresult.SolveResult.as_numpy_per_summary" title="Link to this definition"></a></dt>
-<dd><p>Return the results as separate NumPy arrays per summary type.</p>
+<dd><p>In-RAM dict of time-domain and per-metric summary arrays.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>Dictionary containing <code class="docutils literal notranslate"><span class="pre">time</span></code>, <code class="docutils literal notranslate"><span class="pre">time_domain_array</span></code>,
@@ -418,7 +418,7 @@ summaries are active).</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solveresult.SolveResult.as_pandas">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">as_pandas</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cubie.batchsolving.solveresult.SolveResult.as_pandas" title="Link to this definition"></a></dt>
-<dd><p>Convert the results to pandas DataFrames.</p>
+<dd><p>Results as pandas DataFrames and a fixed-parameters Series.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">time_domain</span></code> and <code class="docutils literal notranslate"><span class="pre">summaries</span></code> DataFrames (empty when
@@ -430,7 +430,7 @@ solve.</p>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a></p>
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ImportError" title="(in Python v3.15)"><strong>ImportError</strong></a> – Raised when pandas is not available.</p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ImportError" title="(in Python v3.15)"><strong>ImportError</strong></a> – If pandas is not installed.</p>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
@@ -523,7 +523,7 @@ reports its solver diagnostics in the warning.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solveresult.SolveResult.per_summary_arrays">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">per_summary_arrays</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cubie.batchsolving.solveresult.SolveResult.per_summary_arrays" title="Link to this definition"></a></dt>
-<dd><p>Split summaries_array into separate arrays by summary metric.</p>
+<dd><p>Dictionary of summary arrays separated by metric name.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>Mapping from each summary metric name to its NumPy array,
@@ -551,14 +551,14 @@ summarised variable label with units.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solveresult.SolveResult.status_messages">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">status_messages</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><span class="pre">List</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cubie.batchsolving.solveresult.SolveResult.status_messages" title="Link to this definition"></a></dt>
-<dd><p>Decode nonzero run status codes into named result flags.</p>
+<dd><p>Mapping from failed run indices to decoded status flag names.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>Mapping from run index to the list of
-<a class="reference internal" href="../integrators/cubie_result_codes.html#cubie.result_codes.CUBIE_RESULT_CODES" title="cubie.result_codes.CUBIE_RESULT_CODES"><code class="xref py py-class docutils literal notranslate"><span class="pre">CUBIE_RESULT_CODES</span></code></a> member names set
-in that run’s status word. Runs that completed successfully
-(status <code class="docutils literal notranslate"><span class="pre">0</span></code>) are omitted, so an empty mapping means every run
-succeeded.</p>
+<a class="reference internal" href="../integrators/cubie_result_codes.html#cubie.result_codes.CUBIE_RESULT_CODES" title="cubie.result_codes.CUBIE_RESULT_CODES"><code class="xref py py-class docutils literal notranslate"><span class="pre">CUBIE_RESULT_CODES</span></code></a> member names
+set in that run’s status word. Runs that completed
+successfully (status <code class="docutils literal notranslate"><span class="pre">0</span></code>) are omitted, so an empty mapping
+means every run succeeded.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a>, <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>]]</p>
@@ -608,13 +608,12 @@ Two active sources concatenate into RAM on first access.</p>
 <p>Device-array handles to one solve’s output buffers.</p>
 <p>Returned by <a class="reference internal" href="solver.html#cubie.batchsolving.solver.Solver.solve" title="cubie.batchsolving.solver.Solver.solve"><code class="xref py py-meth docutils literal notranslate"><span class="pre">solve()</span></code></a> when
 <code class="docutils literal notranslate"><span class="pre">on_device=True</span></code>. Nothing is copied to the host: the fields are
-the solver’s device output buffers plus the kernel’s
-memory-manager stream — the stream every launch and transfer for
-that solver runs on. The solve does not synchronize before
-returning — buffer contents are valid once <code class="docutils literal notranslate"><span class="pre">stream</span></code> has been
-synchronized, and work queued on that stream executes in order
-after the solve.</p>
-<p>This class holds handles only; it performs no stream or memory
+the solver’s device output buffers plus the kernel’s memory-manager
+stream — the stream every launch and transfer for that solver runs
+on. The solve does not synchronize before returning — buffer
+contents are valid once <code class="docutils literal notranslate"><span class="pre">stream</span></code> has been synchronized, and work
+queued on that stream executes in order after the solve.</p>
+<p>This class holds handles only and performs no stream or memory
 operations. Callers queue follow-up device work on <code class="docutils literal notranslate"><span class="pre">stream</span></code>, and
 read on the host by synchronizing that stream first (or run a
 normal host solve instead).</p>
@@ -637,7 +636,7 @@ dimensionless.</p></li>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solveresult.DeviceSolveResult.active_outputs">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">active_outputs</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="active_outputs.html#cubie.batchsolving.BatchSolverConfig.ActiveOutputs" title="cubie.batchsolving.BatchSolverConfig.ActiveOutputs"><span class="pre">ActiveOutputs</span></a></span><a class="headerlink" href="#cubie.batchsolving.solveresult.DeviceSolveResult.active_outputs" title="Link to this definition"></a></dt>
-<dd><p>Return the active output flags.</p>
+<dd><p>Active output flags for this result.</p>
 </dd></dl>
 
 <dl class="py method">

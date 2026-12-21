@@ -411,31 +411,31 @@ observables)</p></li>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.active_outputs">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">active_outputs</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="active_outputs.html#cubie.batchsolving.BatchSolverConfig.ActiveOutputs" title="cubie.batchsolving.BatchSolverConfig.ActiveOutputs"><span class="pre">ActiveOutputs</span></a></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.active_outputs" title="Link to this definition"></a></dt>
-<dd><p>Expose active outputs from the kernel.</p>
+<dd><p>Active output array flags for the current configuration.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.algorithm">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">algorithm</span></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.algorithm" title="Link to this definition"></a></dt>
-<dd><p>Return the configured algorithm name.</p>
+<dd><p>Configured integration algorithm name.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.atol">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">atol</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.atol" title="Link to this definition"></a></dt>
-<dd><p>Return the absolute tolerance for adaptive controllers.</p>
+<dd><p>Absolute error tolerance for adaptive controllers.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.cache_dir">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">cache_dir</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><span class="pre">Path</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.cache_dir" title="Link to this definition"></a></dt>
-<dd><p>Custom cache directory, or None for default location.</p>
+<dd><p>Custom kernel cache directory, or <code class="docutils literal notranslate"><span class="pre">None</span></code> for default.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.cache_enabled">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">cache_enabled</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.cache_enabled" title="Link to this definition"></a></dt>
-<dd><p>Whether file-based caching is enabled.</p>
+<dd><p>Whether disk caching of compiled kernels is enabled.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -500,7 +500,7 @@ as dropped with its error message.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.chunks">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">chunks</span></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.chunks" title="Link to this definition"></a></dt>
-<dd><p>Return the number of chunks used in the last run.</p>
+<dd><p>Number of chunks used in the last run.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -539,7 +539,7 @@ the GPU parameter array instead.</p></li>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.compile_flags">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">compile_flags</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="../outputhandling/output_compile_flags.html#cubie.outputhandling.OutputCompileFlags" title="cubie.outputhandling.output_config.OutputCompileFlags"><span class="pre">OutputCompileFlags</span></a></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.compile_flags" title="Link to this definition"></a></dt>
-<dd><p>Expose output compile flags from the kernel.</p>
+<dd><p>Compile-time flags controlling which outputs are built.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -576,19 +576,19 @@ the GPU parameter array instead.</p></li>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.device_iteration_counters">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">device_iteration_counters</span></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.device_iteration_counters" title="Link to this definition"></a></dt>
-<dd><p>Expose the device buffer of iteration counters.</p>
+<dd><p>Device buffer of iteration counters at each save point.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.device_observable_summaries">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">device_observable_summaries</span></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.device_observable_summaries" title="Link to this definition"></a></dt>
-<dd><p>Expose the device buffer of observable summaries.</p>
+<dd><p>Device buffer of observable summary reductions.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.device_observables">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">device_observables</span></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.device_observables" title="Link to this definition"></a></dt>
-<dd><p>Expose the device buffer of observable outputs.</p>
+<dd><p>Device buffer of saved observable trajectories.</p>
 </dd></dl>
 
 <dl class="py property">
@@ -601,25 +601,25 @@ the GPU parameter array instead.</p></li>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.device_state">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">device_state</span></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.device_state" title="Link to this definition"></a></dt>
-<dd><p>Expose the device buffer of state outputs.</p>
+<dd><p>Device buffer of saved state trajectories.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.device_state_summaries">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">device_state_summaries</span></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.device_state_summaries" title="Link to this definition"></a></dt>
-<dd><p>Expose the device buffer of state summaries.</p>
+<dd><p>Device buffer of state summary reductions.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.device_status_codes">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">device_status_codes</span></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.device_status_codes" title="Link to this definition"></a></dt>
-<dd><p>Expose the device buffer of status codes.</p>
+<dd><p>Device buffer of per-run integration status codes.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.driver_coefficients">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">driver_coefficients</span></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.driver_coefficients" title="Link to this definition"></a></dt>
-<dd><p>Expose driver interpolation coefficients.</p>
+<dd><p>Horner-ordered driver coefficients on the host.</p>
 </dd></dl>
 
 <dl class="py property">
@@ -631,26 +631,25 @@ the GPU parameter array instead.</p></li>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.dt">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">dt</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.dt" title="Link to this definition"></a></dt>
-<dd><p>Return the initial step size.</p>
-<p><code class="docutils literal notranslate"><span class="pre">None</span></code> when the initial step size is estimated per run.</p>
+<dd><p>Initial step size, or <code class="docutils literal notranslate"><span class="pre">None</span></code> when estimated per run.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.dt_max">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">dt_max</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.dt_max" title="Link to this definition"></a></dt>
-<dd><p>Return the maximum step size for adaptive controllers.</p>
+<dd><p>Maximum step size for adaptive controllers.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.dt_min">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">dt_min</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.dt_min" title="Link to this definition"></a></dt>
-<dd><p>Return the minimum step size for adaptive controllers.</p>
+<dd><p>Minimum step size for adaptive controllers.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.duration">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">duration</span></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.duration" title="Link to this definition"></a></dt>
-<dd><p>Return the requested integration duration.</p>
+<dd><p>Integration duration of the last solve.</p>
 </dd></dl>
 
 <dl class="py property">
@@ -698,13 +697,13 @@ states.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.initial_values">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">initial_values</span></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.initial_values" title="Link to this definition"></a></dt>
-<dd><p>Expose initial values array used in the last run.</p>
+<dd><p>Initial values array used in the last run.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.input_variables">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">input_variables</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><span class="pre">List</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.input_variables" title="Link to this definition"></a></dt>
-<dd><p>List all input variable labels.</p>
+<dd><p>All input variable labels (states followed by parameters).</p>
 </dd></dl>
 
 <dl class="py method">
@@ -716,37 +715,37 @@ states.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.iteration_counters">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">iteration_counters</span></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.iteration_counters" title="Link to this definition"></a></dt>
-<dd><p>Expose iteration counters at each save point.</p>
+<dd><p>Host view of iteration counters at each save point.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.mem_proportion">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">mem_proportion</span></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.mem_proportion" title="Link to this definition"></a></dt>
-<dd><p>Return the proportion of global memory allocated.</p>
+<dd><p>Share of managed VRAM reserved for this solver.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.memory_manager">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">memory_manager</span></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.memory_manager" title="Link to this definition"></a></dt>
-<dd><p>Return the associated memory manager instance.</p>
+<dd><p>Associated GPU memory manager instance.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.num_runs">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">num_runs</span></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.num_runs" title="Link to this definition"></a></dt>
-<dd><p>Expose the number of runs in the last solve.</p>
+<dd><p>Number of runs in the last solve.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.observable_summaries">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">observable_summaries</span></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.observable_summaries" title="Link to this definition"></a></dt>
-<dd><p>Expose observable summary outputs.</p>
+<dd><p>Host view of observable summary reductions.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.observables">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">observables</span></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.observables" title="Link to this definition"></a></dt>
-<dd><p>Expose latest observable outputs.</p>
+<dd><p>Host view of saved observable trajectories.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -801,7 +800,8 @@ used for solves.</p></li>
 <dd class="field-odd"><p><a class="reference internal" href="optimize.html#cubie.batchsolving.optimize.OptimizeResult" title="cubie.batchsolving.optimize.OptimizeResult">OptimizeResult</a></p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – <code class="docutils literal notranslate"><span class="pre">waves</span></code> under 1, or <code class="docutils literal notranslate"><span class="pre">target_ms</span></code> under 10 or not finite.</p>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">waves</span></code> is less than 1, or <code class="docutils literal notranslate"><span class="pre">target_ms</span></code> is less than
+    10 or not finite.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -809,25 +809,25 @@ used for solves.</p></li>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.output_array_heights">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">output_array_heights</span></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.output_array_heights" title="Link to this definition"></a></dt>
-<dd><p>Expose output array heights from the kernel.</p>
+<dd><p>Per-variable heights of the batched output arrays.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.output_length">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">output_length</span></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.output_length" title="Link to this definition"></a></dt>
-<dd><p>Expose the flattened output length.</p>
+<dd><p>Number of saved trajectory points in the last solve.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.output_types">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">output_types</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><span class="pre">List</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.output_types" title="Link to this definition"></a></dt>
-<dd><p>List active output types.</p>
+<dd><p>Active output type names.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.output_variables">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">output_variables</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><span class="pre">List</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.output_variables" title="Link to this definition"></a></dt>
-<dd><p>List all output variable labels.</p>
+<dd><p>All output labels (states followed by observables).</p>
 </dd></dl>
 
 <dl class="py property">
@@ -839,13 +839,13 @@ used for solves.</p></li>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.parameters">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">parameters</span></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.parameters" title="Link to this definition"></a></dt>
-<dd><p>Expose parameter array used in the last run.</p>
+<dd><p>Parameter array used in the last run.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.precision">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">precision</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><span class="pre">type</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float16</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><span class="pre">type</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float32</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><span class="pre">type</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.html#numpy.dtype" title="(in NumPy v2.5)"><span class="pre">dtype</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float16</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.html#numpy.dtype" title="(in NumPy v2.5)"><span class="pre">dtype</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float32</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.html#numpy.dtype" title="(in NumPy v2.5)"><span class="pre">dtype</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.precision" title="Link to this definition"></a></dt>
-<dd><p>Expose the kernel precision.</p>
+<dd><p>Floating-point data type of the solver.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -891,55 +891,55 @@ parameter name order.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.rtol">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">rtol</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.rtol" title="Link to this definition"></a></dt>
-<dd><p>Return the relative tolerance for adaptive controllers.</p>
+<dd><p>Relative error tolerance for adaptive controllers.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.sample_summaries_every">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">sample_summaries_every</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.sample_summaries_every" title="Link to this definition"></a></dt>
-<dd><p>Return the interval between summary metric samples.</p>
+<dd><p>Interval between summary metric samples.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.save_counters">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">save_counters</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.save_counters" title="Link to this definition"></a></dt>
-<dd><p>Return whether iteration counters are saved.</p>
+<dd><p>Whether iteration counters are saved at each save point.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.save_every">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">save_every</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.save_every" title="Link to this definition"></a></dt>
-<dd><p>Return the interval between saved time-domain outputs.</p>
+<dd><p>Interval between saved time-domain points, or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.save_time">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">save_time</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.save_time" title="Link to this definition"></a></dt>
-<dd><p>Return whether time points are saved.</p>
+<dd><p>Whether timestamps are saved alongside states.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.saved_observable_indices">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">saved_observable_indices</span></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.saved_observable_indices" title="Link to this definition"></a></dt>
-<dd><p>Expose saved observable indices.</p>
+<dd><p>Indices of saved observable variables.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.saved_observables">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">saved_observables</span></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.saved_observables" title="Link to this definition"></a></dt>
-<dd><p>List saved observable labels.</p>
+<dd><p>Labels of saved observable variables.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.saved_state_indices">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">saved_state_indices</span></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.saved_state_indices" title="Link to this definition"></a></dt>
-<dd><p>Expose saved state indices.</p>
+<dd><p>Indices of saved state variables.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.saved_states">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">saved_states</span></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.saved_states" title="Link to this definition"></a></dt>
-<dd><p>List saved state labels.</p>
+<dd><p>Labels of saved state variables.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -1097,28 +1097,29 @@ them. Raises <code class="docutils literal notranslate"><span class="pre">ValueE
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.state">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">state</span></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.state" title="Link to this definition"></a></dt>
-<dd><p>Expose latest state outputs.</p>
+<dd><p>Host view of saved state trajectories from the last solve.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.state_summaries">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">state_summaries</span></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.state_summaries" title="Link to this definition"></a></dt>
-<dd><p>Expose state summary outputs.</p>
+<dd><p>Host view of state summary reductions from the last solve.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.status_codes">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">status_codes</span></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.status_codes" title="Link to this definition"></a></dt>
-<dd><p>Expose integration status codes.</p>
+<dd><p>Host view of per-run integration status codes.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.status_messages">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">status_messages</span></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.status_messages" title="Link to this definition"></a></dt>
-<dd><p>Decode nonzero run status codes into named result flags.</p>
+<dd><p>Mapping from failed run indices to decoded status flag names.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Mapping from run index to the <code class="docutils literal notranslate"><span class="pre">CUBIE_RESULT_CODES</span></code> member
+<dd class="field-odd"><p>Mapping from run index to the
+<a class="reference internal" href="../integrators/cubie_result_codes.html#cubie.result_codes.CUBIE_RESULT_CODES" title="cubie.result_codes.CUBIE_RESULT_CODES"><code class="xref py py-class docutils literal notranslate"><span class="pre">CUBIE_RESULT_CODES</span></code></a> member
 names set in that run’s status word. Successful runs are
 omitted.</p>
 </dd>
@@ -1131,62 +1132,61 @@ omitted.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.stream">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">stream</span></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.stream" title="Link to this definition"></a></dt>
-<dd><p>Return the CUDA stream used by this solver.</p>
+<dd><p>CUDA stream used for this solver’s launches and transfers.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.stream_group">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">stream_group</span></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.stream_group" title="Link to this definition"></a></dt>
-<dd><p>Return the CUDA stream group assigned to this solver.</p>
+<dd><p>CUDA stream group name assigned to this solver.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.summaries_length">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">summaries_length</span></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.summaries_length" title="Link to this definition"></a></dt>
-<dd><p>Expose the flattened summary length.</p>
+<dd><p>Number of summary windows in the last solve.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.summarise_every">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">summarise_every</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.summarise_every" title="Link to this definition"></a></dt>
-<dd><p>Return the summary interval.</p>
-<p><code class="docutils literal notranslate"><span class="pre">None</span></code> when summaries are computed once across the full run.</p>
+<dd><p>Summary window length, or <code class="docutils literal notranslate"><span class="pre">None</span></code> for a single summary.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.summarised_observable_indices">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">summarised_observable_indices</span></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.summarised_observable_indices" title="Link to this definition"></a></dt>
-<dd><p>Expose summarised observable indices.</p>
+<dd><p>Indices of summarised observable variables.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.summarised_observables">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">summarised_observables</span></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.summarised_observables" title="Link to this definition"></a></dt>
-<dd><p>List summarised observable labels.</p>
+<dd><p>Labels of summarised observable variables.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.summarised_state_indices">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">summarised_state_indices</span></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.summarised_state_indices" title="Link to this definition"></a></dt>
-<dd><p>Expose summarised state indices.</p>
+<dd><p>Indices of summarised state variables.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.summarised_states">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">summarised_states</span></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.summarised_states" title="Link to this definition"></a></dt>
-<dd><p>List summarised state labels.</p>
+<dd><p>Labels of summarised state variables.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.summary_legend_per_variable">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">summary_legend_per_variable</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.summary_legend_per_variable" title="Link to this definition"></a></dt>
-<dd><p>Expose summary legends keyed by variable index.</p>
+<dd><p>Summary metric labels keyed by per-variable offset.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.summary_unit_modifications">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">summary_unit_modifications</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.summary_unit_modifications" title="Link to this definition"></a></dt>
-<dd><p>Expose summary unit modifications keyed by variable index.</p>
+<dd><p>Summary unit modifications keyed by per-variable offset.</p>
 </dd></dl>
 
 <dl class="py property">
@@ -1199,19 +1199,19 @@ omitted.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.system">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">system</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="../odesystems/base_ode.html#cubie.odesystems.BaseODE" title="cubie.odesystems.baseODE.BaseODE"><span class="pre">BaseODE</span></a></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.system" title="Link to this definition"></a></dt>
-<dd><p>Return the underlying ODE system instance.</p>
+<dd><p>Underlying ODE or DAE system instance.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.system_sizes">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">system_sizes</span></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.system_sizes" title="Link to this definition"></a></dt>
-<dd><p>Expose cached system size metadata.</p>
+<dd><p>Cached system size metadata.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.t0">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">t0</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.t0" title="Link to this definition"></a></dt>
-<dd><p>Return the starting integration time.</p>
+<dd><p>Starting integration time of the last solve.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -1237,7 +1237,8 @@ raising <code class="docutils literal notranslate"><span class="pre">KeyError</s
 <dd class="field-odd"><p>Set[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>]</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#KeyError" title="(in Python v3.15)"><strong>KeyError</strong></a> – Unknown names when not <code class="docutils literal notranslate"><span class="pre">silent</span></code>.</p>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#KeyError" title="(in Python v3.15)"><strong>KeyError</strong></a> – If an unknown setting name is passed and <code class="docutils literal notranslate"><span class="pre">silent</span></code> is
+    <code class="docutils literal notranslate"><span class="pre">False</span></code>.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1264,7 +1265,8 @@ raising <code class="docutils literal notranslate"><span class="pre">KeyError</s
 <dd class="field-odd"><p>Set[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>]</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#KeyError" title="(in Python v3.15)"><strong>KeyError</strong></a> – Unknown names when not <code class="docutils literal notranslate"><span class="pre">silent</span></code>.</p>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#KeyError" title="(in Python v3.15)"><strong>KeyError</strong></a> – If an unknown setting name is passed and <code class="docutils literal notranslate"><span class="pre">silent</span></code> is
+    <code class="docutils literal notranslate"><span class="pre">False</span></code>.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1272,7 +1274,7 @@ raising <code class="docutils literal notranslate"><span class="pre">KeyError</s
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.warmup">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">warmup</span></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.warmup" title="Link to this definition"></a></dt>
-<dd><p>Return the warm-up period length.</p>
+<dd><p>Warm-up period length of the last solve.</p>
 </dd></dl>
 
 </dd></dl>

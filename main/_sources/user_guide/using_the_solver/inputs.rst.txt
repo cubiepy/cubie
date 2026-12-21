@@ -74,8 +74,9 @@ When you pass a dict, cubie compiles every non-varying parameter directly
 into the GPU code so the solve runs faster. Under the default
 ``fix_constant_parameters=True``, cubie does the same for a full-height
 parameter array by checking whether any row holds a single repeated
-value. Scanning rows takes a little time on the host, and changing a
-constant value recompiles the GPU code. You have two alternatives:
+value. Scanning rows takes a little time on the host, and cubie
+recompiles the GPU code when a constant value changes. You have two
+alternatives:
 
 - You can pass ``fix_constant_parameters=False``. Cubie then treats every
   parameter as swept and skips the scan. Because cubie loads every

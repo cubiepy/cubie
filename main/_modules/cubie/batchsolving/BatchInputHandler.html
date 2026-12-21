@@ -516,8 +516,7 @@
 <span class="sd">        scalars or iterables describing sweep values. Value arrays may differ</span>
 <span class="sd">        in length.</span>
 <span class="sd">    values_instance</span>
-<span class="sd">        variable set used to resolve indices for the</span>
-<span class="sd">        provided keys.</span>
+<span class="sd">        Variable set used to resolve indices for the provided keys.</span>
 <span class="sd">    silent</span>
 <span class="sd">        When ``True`` suppresses warnings about unrecognised keys.</span>
 
@@ -570,8 +569,7 @@
 <span class="sd">        Dictionary keyed by parameter names or indices whose values are</span>
 <span class="sd">        scalars or iterables describing sweep values.</span>
 <span class="sd">    values_instance</span>
-<span class="sd">        variable set used to resolve indices for the</span>
-<span class="sd">        provided keys.</span>
+<span class="sd">        Variable set used to resolve indices for the provided keys.</span>
 <span class="sd">    silent</span>
 <span class="sd">        When ``True`` suppresses warnings about unrecognised keys.</span>
 
@@ -642,8 +640,7 @@
 <span class="sd">        Dictionary keyed by parameter names or indices whose values are</span>
 <span class="sd">        scalars or iterables describing sweep values.</span>
 <span class="sd">    values_instance</span>
-<span class="sd">        variable set used to resolve indices for the</span>
-<span class="sd">        provided keys.</span>
+<span class="sd">        Variable set used to resolve indices for the provided keys.</span>
 <span class="sd">    kind</span>
 <span class="sd">        Strategy used to assemble the grid. ``"combinatorial"`` expands all</span>
 <span class="sd">        combinations while ``"verbatim"`` preserves row groupings.</span>
@@ -934,8 +931,8 @@
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
 <span class="sd">        ValueError</span>
-<span class="sd">            If neither input is a dict and the two inputs have</span>
-<span class="sd">            different numbers of runs with more than one run each.</span>
+<span class="sd">            If both inputs are arrays with different run counts greater</span>
+<span class="sd">            than one.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
@@ -1424,12 +1421,12 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        input_data</span>
-<span class="sd">            Input as None (use defaults), dict (expand to grid),</span>
-<span class="sd">            or array-like (sanitize).</span>
+<span class="sd">            Input as ``None`` (use defaults), dict (expand to grid), or</span>
+<span class="sd">            array-like (sanitise).</span>
 <span class="sd">        values_object</span>
 <span class="sd">            Variable set for this input (states or swept parameters).</span>
 <span class="sd">        kind</span>
-<span class="sd">            Grid type: "combinatorial" or "verbatim".</span>
+<span class="sd">            Grid type: ``"combinatorial"`` or ``"verbatim"``.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>

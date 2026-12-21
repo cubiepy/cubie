@@ -393,7 +393,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">parameter_legend</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the label of each row of the parameters array.</span>
+<span class="w">        </span><span class="sd">"""Mapping from swept parameter row indices to formatted labels.</span>
 
 <span class="sd">        Each label is the swept parameter's name, with its unit in</span>
 <span class="sd">        brackets unless it is dimensionless.</span>
@@ -599,14 +599,14 @@
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        tuple[numpy.ndarray or None, numpy.ndarray or None]</span>
-<span class="sd">            Tuple of (state_indices, observable_indices). Returns</span>
-<span class="sd">            ``(None, None)`` when labels is None.</span>
+<span class="sd">            Tuple of ``(state_indices, observable_indices)``. Returns</span>
+<span class="sd">            ``(None, None)`` when ``labels`` is ``None``.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
 <span class="sd">        ValueError</span>
 <span class="sd">            If any label is not found in states or observables and</span>
-<span class="sd">            silent is False.</span>
+<span class="sd">            ``silent`` is ``False``.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="n">labels</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
@@ -655,23 +655,25 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        var_labels</span>
-<span class="sd">            Variable names to resolve. None means "not provided".</span>
+<span class="sd">            Variable names to resolve. ``None`` means not provided.</span>
 <span class="sd">        state_indices</span>
-<span class="sd">            Direct state index selection. None means "not provided".</span>
+<span class="sd">            Direct state index selection. ``None`` means not provided.</span>
 <span class="sd">        observable_indices</span>
-<span class="sd">            Direct observable index selection. None means "not provided".</span>
+<span class="sd">            Direct observable index selection. ``None`` means not</span>
+<span class="sd">            provided.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        tuple[numpy.ndarray, numpy.ndarray]</span>
-<span class="sd">            Final (state_indices, observable_indices) arrays.</span>
+<span class="sd">            Final ``(state_indices, observable_indices)`` arrays.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        When all three inputs are None, returns full range arrays</span>
+<span class="sd">        When all three inputs are ``None``, returns full range arrays</span>
 <span class="sd">        (all states, all observables). When any input is explicitly</span>
-<span class="sd">        empty ([] or empty array), that emptiness is preserved.</span>
-<span class="sd">        Union of resolved labels and provided indices is returned.</span>
+<span class="sd">        empty (``[]`` or an empty array), that emptiness is preserved.</span>
+<span class="sd">        Otherwise returns the union of resolved labels and provided</span>
+<span class="sd">        indices.</span>
 <span class="sd">        """</span>
         <span class="c1"># Resolve var_labels using resolve_variable_labels()</span>
         <span class="n">resolved_state</span><span class="p">,</span> <span class="n">resolved_obs</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">resolve_variable_labels</span><span class="p">(</span><span class="n">var_labels</span><span class="p">)</span>
@@ -782,12 +784,12 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">all_input_labels</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""List all input labels (states followed by parameters)."""</span>
+<span class="w">        </span><span class="sd">"""All input variable labels (states followed by parameters)."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">state_labels</span><span class="p">()</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">parameter_labels</span><span class="p">()</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">all_output_labels</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""List all output labels (states followed by observables)."""</span>
+<span class="w">        </span><span class="sd">"""All output labels (states followed by observables)."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">state_labels</span><span class="p">()</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">observable_labels</span><span class="p">()</span></div>
 
 </pre></div>

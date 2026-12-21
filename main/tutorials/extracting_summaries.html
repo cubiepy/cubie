@@ -319,9 +319,9 @@ integrates, so cubie never stores the full trajectories.</p>
 <p>You’ll use the same Lotka–Volterra system from <a class="reference internal" href="first_sweep.html"><span class="doc">Tutorial 1: Your First Parameter Sweep</span></a>.
 Both populations oscillate, which makes per-run statistics useful:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">cubie</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">qb</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">cubie</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_ODE_system</span><span class="p">,</span> <span class="n">solve_ivp</span>
 
-<span class="n">LV</span> <span class="o">=</span> <span class="n">qb</span><span class="o">.</span><span class="n">create_ODE_system</span><span class="p">(</span>
+<span class="n">LV</span> <span class="o">=</span> <span class="n">create_ODE_system</span><span class="p">(</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    dx = a*x - b*x*y</span>
 <span class="sd">    dy = -c*y + d*x*y</span>
@@ -337,7 +337,7 @@ Both populations oscillate, which makes per-run statistics useful:</p>
 <h2>Step 2: Ask for statistics, not trajectories<a class="headerlink" href="#step-2-ask-for-statistics-not-trajectories" title="Link to this heading"></a></h2>
 <p>When you list summary metrics in <code class="docutils literal notranslate"><span class="pre">output_types</span></code> and leave <code class="docutils literal notranslate"><span class="pre">&quot;state&quot;</span></code>
 out, cubie skips saving the trajectories:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">result</span> <span class="o">=</span> <span class="n">qb</span><span class="o">.</span><span class="n">solve_ivp</span><span class="p">(</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">result</span> <span class="o">=</span> <span class="n">solve_ivp</span><span class="p">(</span>
     <span class="n">LV</span><span class="p">,</span>
     <span class="n">y0</span><span class="o">=</span><span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">:</span> <span class="mf">0.3</span><span class="p">},</span>
     <span class="n">parameters</span><span class="o">=</span><span class="p">{</span>
@@ -385,7 +385,7 @@ dict with one <code class="docutils literal notranslate"><span class="pre">[wind
 <h2>Step 4: Trim what you don’t need<a class="headerlink" href="#step-4-trim-what-you-don-t-need" title="Link to this heading"></a></h2>
 <p>You can cut memory and run time further by summarising only the
 variables you care about and skipping the initial transient:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">result</span> <span class="o">=</span> <span class="n">qb</span><span class="o">.</span><span class="n">solve_ivp</span><span class="p">(</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">result</span> <span class="o">=</span> <span class="n">solve_ivp</span><span class="p">(</span>
     <span class="n">LV</span><span class="p">,</span>
     <span class="n">y0</span><span class="o">=</span><span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">:</span> <span class="mf">0.3</span><span class="p">},</span>
     <span class="n">parameters</span><span class="o">=</span><span class="p">{</span>

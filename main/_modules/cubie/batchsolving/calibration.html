@@ -308,12 +308,13 @@
   <h1>Source code for cubie.batchsolving.calibration</h1><div class="highlight"><pre>
 <span></span><span class="sd">"""Per-system selection of algorithm and linear-solver settings.</span>
 
-<span class="sd">:func:`run_calibration` (exposed as :meth:`cubie.Solver.calibrate`)</span>
-<span class="sd">races candidate solver configurations on one representative batch</span>
-<span class="sd">and reports the fastest one in the top success tier. Each family runs</span>
-<span class="sd">in stages: preconditioners, linear solvers, error options, tableau</span>
-<span class="sd">order. Every candidate is timed on the solver itself; measurements</span>
-<span class="sd">are recorded per configuration and reused. The winner is applied to</span>
+<span class="sd">Race candidate solver configurations on one representative batch via</span>
+<span class="sd">:func:`run_calibration` (exposed as</span>
+<span class="sd">:meth:`~cubie.batchsolving.solver.Solver.calibrate`) and report the</span>
+<span class="sd">fastest configuration in the top success tier. Test each algorithm</span>
+<span class="sd">group in stages: preconditioners, linear solvers, error options, and</span>
+<span class="sd">tableau order. Time every candidate on the solver itself, recording</span>
+<span class="sd">and reusing measurements per configuration, and apply the winner to</span>
 <span class="sd">the calling solver by default.</span>
 
 <span class="sd">Published Objects</span>
@@ -462,7 +463,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">timed</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Whether the candidate has a time."""</span>
+<span class="w">        </span><span class="sd">"""Whether the candidate produced at least one timing."""</span>
         <span class="k">return</span> <span class="nb">bool</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">times_ms</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">dropped</span>
 
     <span class="nd">@property</span>
@@ -1045,8 +1046,8 @@
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
 <span class="sd">    ValueError</span>
-<span class="sd">        No driver samples for a driven system; ``waves`` under 1;</span>
-<span class="sd">        ``target_ms`` under 10 or not finite.</span>
+<span class="sd">        If a driven system has no driver samples, ``waves`` is less</span>
+<span class="sd">        than 1, or ``target_ms`` is less than 10 or not finite.</span>
 <span class="sd">    """</span>
     <span class="n">validate_sizing</span><span class="p">(</span><span class="n">waves</span><span class="p">,</span> <span class="n">target_ms</span><span class="p">)</span>
     <span class="k">if</span> <span class="p">(</span>

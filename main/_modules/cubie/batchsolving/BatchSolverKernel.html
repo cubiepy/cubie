@@ -316,8 +316,8 @@
 <span class="sd">    metadata.</span>
 
 <span class="sd">:class:`BatchSolverKernel`</span>
-<span class="sd">    :class:`CUDAFactory` subclass that compiles and launches the integration</span>
-<span class="sd">    kernel for batched GPU solves.</span>
+<span class="sd">    :class:`~cubie.CUDAFactory.CUDAFactory` subclass that compiles and</span>
+<span class="sd">    launches the integration kernel for batched GPU solves.</span>
 
 <span class="sd">Notes</span>
 <span class="sd">-----</span>
@@ -652,12 +652,12 @@
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    This factory delegates per-run integration logic to</span>
+<span class="sd">    Cubie delegates per-run integration to</span>
 <span class="sd">    :class:`~cubie.integrators.SingleIntegratorRun.SingleIntegratorRun`</span>
-<span class="sd">    and expects upstream APIs to perform batch construction. The</span>
-<span class="sd">    compiled kernel executes the loop function against kernel-managed</span>
-<span class="sd">    memory slices and distributes work across GPU threads for each</span>
-<span class="sd">    input batch.</span>
+<span class="sd">    and builds batch input grids upstream in</span>
+<span class="sd">    :class:`~cubie.batchsolving.solver.Solver`. The compiled kernel</span>
+<span class="sd">    executes the loop function against kernel-managed memory slices and</span>
+<span class="sd">    distributes work across GPU threads for each input batch.</span>
 <span class="sd">    """</span>
 
     <span class="n">settings_keys</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">(</span><span class="n">ALL_KERNEL_PARAMETERS</span><span class="p">)</span>
@@ -852,14 +852,15 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Execute the solver kernel for batch integration.</span>
 
-<span class="sd">        Chunking is performed along the run axis when memory constraints</span>
-<span class="sd">        require splitting the batch.</span>
+<span class="sd">        Prepare array views, queue allocations, and execute the device</span>
+<span class="sd">        loop on each chunked workload. Chunking is performed along the</span>
+<span class="sd">        run axis when memory constraints require splitting the batch.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        inits</span>
 <span class="sd">            Initial conditions with shape ``(n_states, n_runs)``. Host</span>
-<span class="sd">            or device arrays are accepted; device arrays are used in</span>
+<span class="sd">            or device arrays are accepted. Device arrays are used in</span>
 <span class="sd">            place with no host-to-device transfer.</span>
 <span class="sd">        params</span>
 <span class="sd">            Parameter table with shape ``(n_params, n_runs)``. Host or</span>
@@ -867,7 +868,7 @@
 <span class="sd">        duration</span>
 <span class="sd">            Duration of the simulation window.</span>
 <span class="sd">        blocksize</span>
-<span class="sd">            CUDA block size for this launch; ``None`` uses the</span>
+<span class="sd">            CUDA block size for this launch. ``None`` uses the</span>
 <span class="sd">            ``blocksize`` setting, or the automatic launch when that</span>
 <span class="sd">            is unset.</span>
 <span class="sd">        warmup</span>
@@ -878,23 +879,23 @@
 <span class="sd">            When ``True`` (default), output arrays are copied</span>
 <span class="sd">            device-to-host after each chunk. ``False`` leaves results</span>
 <span class="sd">            in the device output buffers and touches no host output</span>
-<span class="sd">            buffer; the run must fit in a single chunk.</span>
+<span class="sd">            buffer. The run must fit in a single chunk.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        Prepares array views, queues allocations, and executes the</span>
-<span class="sd">        device loop on each chunked workload. When a kernel needs more</span>
-<span class="sd">        shared memory, the block size may be reduced automatically,</span>
-<span class="sd">        with a warning when the limit drops below a warp. Every launch</span>
-<span class="sd">        and transfer runs on this kernel's memory-manager stream</span>
-<span class="sd">        (:attr:`stream`). There is no per-run stream selection.</span>
+<span class="sd">        When a kernel needs more shared memory, the block size may be</span>
+<span class="sd">        reduced automatically, with a warning when the limit drops</span>
+<span class="sd">        below a warp. Every launch and transfer runs on this kernel's</span>
+<span class="sd">        memory-manager stream (:attr:`stream`). There is no per-run</span>
+<span class="sd">        stream selection.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
 <span class="sd">        RuntimeError</span>
 <span class="sd">            If the kernel has been closed.</span>
 <span class="sd">        ValueError</span>
-<span class="sd">            Drivers declared but no evaluator wired; chunked batch with</span>
+<span class="sd">            If the system declares drivers with no driver samples</span>
+<span class="sd">            supplied, or if a chunked batch is launched with</span>
 <span class="sd">            ``transfer_outputs=False`` or device inputs.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_closed</span><span class="p">:</span>
@@ -1391,7 +1392,7 @@
         <span class="n">blocksizes</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="n">LAUNCH_BLOCKSIZES</span><span class="p">,</span>
         <span class="n">runs</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]]:</span>
-<span class="w">        </span><span class="sd">"""Dynamic shared bytes and blocks per SM per launchable block size.</span>
+<span class="w">        </span><span class="sd">"""Return dynamic shared bytes and blocks per SM per block size.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -1428,8 +1429,8 @@
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        tuple[int, int or None]</span>
-<span class="sd">            The automatic choice, or the ``blocksize`` setting (unset:</span>
-<span class="sd">            ``DEFAULT_BLOCKSIZE``) with ``None`` when none is made.</span>
+<span class="sd">            The chosen block size and resident blocks per SM (``None``</span>
+<span class="sd">            when residency is not overridden).</span>
 <span class="sd">        """</span>
         <span class="n">configured</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">blocksize</span>
         <span class="c1"># A set block size, or the default without auto_performance.</span>
@@ -1692,8 +1693,8 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        updates</span>
-<span class="sd">            Setting names to new values; gains the derived driver</span>
-<span class="sd">            settings after an interpolator change.</span>
+<span class="sd">            Mapping of setting names to new values, updated with</span>
+<span class="sd">            derived driver settings when the interpolator changes.</span>
 <span class="sd">        silent</span>
 <span class="sd">            Whether :meth:`~cubie.CUDAFactory.CUDAFactory.update`</span>
 <span class="sd">            ignores unrecognised names.</span>
@@ -1873,7 +1874,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">shared_memory_needs_padding</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Indicate whether shared-memory padding is required.</span>
+<span class="w">        </span><span class="sd">"""Whether shared-memory padding is required.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -1911,7 +1912,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">device_function</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Return the compiled integration kernel."""</span>
+<span class="w">        </span><span class="sd">"""Compiled integration kernel callable."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_cached_output</span><span class="p">(</span><span class="s2">"solver_kernel"</span><span class="p">)</span>
 
 <div class="viewcode-block" id="BatchSolverKernel.build">
@@ -2023,7 +2024,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">settings_dict</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the settings of this kernel and its run."""</span>
+<span class="w">        </span><span class="sd">"""Settings dictionary of this kernel and its integrator run."""</span>
         <span class="n">settings</span> <span class="o">=</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">settings_dict</span>
         <span class="n">settings</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">single_integrator</span><span class="o">.</span><span class="n">settings_dict</span><span class="p">)</span>
         <span class="n">settings</span><span class="o">.</span><span class="n">update</span><span class="p">(</span>
@@ -2079,7 +2080,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">dt</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the first step, or ``None`` when each run estimates it."""</span>
+<span class="w">        </span><span class="sd">"""Initial step size, or ``None`` when each run estimates it."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">single_integrator</span><span class="o">.</span><span class="n">dt</span>
 
     <span class="nd">@property</span>
@@ -2196,7 +2197,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">summarise_every</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Interval between summary reductions from the loop"""</span>
+<span class="w">        </span><span class="sd">"""Interval between summary reductions from the loop."""</span>
 
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">single_integrator</span><span class="o">.</span><span class="n">summarise_every</span>
 
@@ -2238,14 +2239,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">summarised_variable_legend</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return labels of the summarised variables from the build.</span>
-
-<span class="sd">        Returns</span>
-<span class="sd">        -------</span>
-<span class="sd">        dict[int, str]</span>
-<span class="sd">            Mapping from summarised variable indices to labels with</span>
-<span class="sd">            units.</span>
-<span class="sd">        """</span>
+<span class="w">        </span><span class="sd">"""Labels with units for summarised variables, by index."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_cached_output</span><span class="p">(</span><span class="s2">"summarised_variable_legend"</span><span class="p">)</span>
 
     <span class="nd">@property</span>
@@ -2412,14 +2406,14 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">coefficients_shape</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Expected driver-coefficient layout for input validation.</span>
 
-<span class="sd">        Compile setting on</span>
+<span class="sd">        A</span>
 <span class="sd">        :class:`~cubie.batchsolving.BatchSolverConfig.BatchSolverConfig`</span>
-<span class="sd">        that the owning :class:`~cubie.batchsolving.solver.Solver` keeps</span>
-<span class="sd">        aligned with ``ArrayInterpolator.coefficients_shape`` — the</span>
-<span class="sd">        exact ``(num_segments, num_drivers, order + 1)`` layout baked</span>
-<span class="sd">        into the compiled driver evaluators — so supplied coefficient</span>
-<span class="sd">        arrays are checked against the shape the kernel was compiled</span>
-<span class="sd">        for. Update via ``update(coefficients_shape=...)``.</span>
+<span class="sd">        compile setting kept aligned with</span>
+<span class="sd">        ``ArrayInterpolator.coefficients_shape`` — the exact</span>
+<span class="sd">        ``(num_segments, num_drivers, order + 1)`` layout compiled into</span>
+<span class="sd">        the driver evaluators — so supplied coefficient arrays are</span>
+<span class="sd">        checked against the shape the kernel was compiled for. Update</span>
+<span class="sd">        via ``update(coefficients_shape=...)``.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">coefficients_shape</span>
 

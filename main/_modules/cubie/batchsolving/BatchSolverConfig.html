@@ -345,12 +345,12 @@
 <a class="viewcode-back" href="../../../API_reference/batchsolving/active_outputs.html#cubie.batchsolving.BatchSolverConfig.ActiveOutputs">[docs]</a>
 <span class="nd">@attrs</span><span class="o">.</span><span class="n">frozen</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">ActiveOutputs</span><span class="p">(</span><span class="n">_CubieConfigBase</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Track which output arrays are configured to be produced.</span>
+<span class="w">    </span><span class="sd">"""Track which output arrays are configured to be produced.</span>
 
-<span class="sd">    This class provides boolean flags indicating which output types are</span>
-<span class="sd">    enabled according to compile-time configuration flags, for example</span>
-<span class="sd">    values derived from ``OutputCompileFlags``.</span>
+<span class="sd">    Hold boolean flags indicating which output types are enabled</span>
+<span class="sd">    according to compile-time configuration flags, such as values</span>
+<span class="sd">    derived from</span>
+<span class="sd">    :class:`~cubie.outputhandling.output_config.OutputCompileFlags`.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -392,8 +392,7 @@
 <a class="viewcode-back" href="../../../API_reference/batchsolving/active_outputs.html#cubie.batchsolving.BatchSolverConfig.ActiveOutputs.from_compile_flags">[docs]</a>
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">from_compile_flags</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">flags</span><span class="p">:</span> <span class="n">OutputCompileFlags</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"ActiveOutputs"</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Create ActiveOutputs from compile flags.</span>
+<span class="w">        </span><span class="sd">"""Create ActiveOutputs from compile flags.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -581,7 +580,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">active_outputs</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ActiveOutputs</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Derive ActiveOutputs from compile_flags."""</span>
+<span class="w">        </span><span class="sd">"""Active output array flags derived from ``compile_flags``."""</span>
         <span class="k">return</span> <span class="n">ActiveOutputs</span><span class="o">.</span><span class="n">from_compile_flags</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">compile_flags</span><span class="p">)</span></div>
 
 </pre></div>

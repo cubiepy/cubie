@@ -316,13 +316,12 @@
 <div class="toctree-wrapper compound">
 </div>
 <p>In <a class="reference internal" href="#module-cubie.batchsolving" title="cubie.batchsolving"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cubie.batchsolving</span></code></a>, cubie provides
-<a class="reference internal" href="solver.html#cubie.batchsolving.solver.Solver" title="cubie.batchsolving.solver.Solver"><code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code></a> for running
-batches of ODE and DAE solves on the GPU, and
-<a class="reference internal" href="solve_ivp.html#cubie.batchsolving.solver.solve_ivp" title="cubie.batchsolving.solver.solve_ivp"><code class="xref py py-func docutils literal notranslate"><span class="pre">solve_ivp()</span></code></a> for
-running a single batch solve in one call without keeping a solver
-around. Cubie uses the supporting modules here to build input grids,
-compile and launch the GPU kernel, race solver configurations, and hold
-host or device results.</p>
+<a class="reference internal" href="solver.html#cubie.batchsolving.solver.Solver" title="cubie.batchsolving.solver.Solver"><code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code></a> for running batches of ODE
+and DAE solves on the GPU, and
+<a class="reference internal" href="solve_ivp.html#cubie.batchsolving.solver.solve_ivp" title="cubie.batchsolving.solver.solve_ivp"><code class="xref py py-func docutils literal notranslate"><span class="pre">solve_ivp()</span></code></a> for running a single batch
+solve in one call without keeping a solver around. Cubie uses the
+supporting modules here to build input grids, compile and launch the GPU
+kernel, race solver configurations, and hold host or device results.</p>
 <div class="toctree-wrapper compound">
 <p class="caption" role="heading"><span class="caption-text">Subpackages</span></p>
 <ul>
@@ -419,15 +418,16 @@ mapped arrays.</p>
 <section id="dependencies">
 <h2>Dependencies<a class="headerlink" href="#dependencies" title="Link to this heading"></a></h2>
 <ul class="simple">
-<li><p>Cubie builds the batch kernel on <a class="reference internal" href="../cuda_factory.html#module-cubie.CUDAFactory" title="cubie.CUDAFactory"><code class="xref py py-class docutils literal notranslate"><span class="pre">cubie.CUDAFactory</span></code></a>, using
-<a class="reference internal" href="../integrators/algorithms.html#module-cubie.integrators.algorithms" title="cubie.integrators.algorithms"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cubie.integrators.algorithms</span></code></a> and
-<a class="reference internal" href="../integrators/step_control.html#module-cubie.integrators.step_control" title="cubie.integrators.step_control"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cubie.integrators.step_control</span></code></a> for loop callables and
-<a class="reference internal" href="../array_interpolator.html#module-cubie.array_interpolator" title="cubie.array_interpolator"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cubie.array_interpolator</span></code></a> for driver interpolation.</p></li>
+<li><p>Cubie builds the batch kernel on
+<a class="reference internal" href="../cuda_factory.html#cubie.CUDAFactory.CUDAFactory" title="cubie.CUDAFactory.CUDAFactory"><code class="xref py py-class docutils literal notranslate"><span class="pre">CUDAFactory</span></code></a>, using
+<a class="reference internal" href="../integrators/algorithms.html"><span class="doc">Algorithms</span></a> and
+<a class="reference internal" href="../integrators/step_control.html"><span class="doc">Step control</span></a> for loop callables and
+<a class="reference internal" href="../array_interpolator.html"><span class="doc">Driver interpolation</span></a> for driver interpolation.</p></li>
 <li><p>Cubie sizes output buffers with
-<a class="reference internal" href="../outputhandling/array_sizing_class.html#module-cubie.outputhandling.output_sizes" title="cubie.outputhandling.output_sizes"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cubie.outputhandling.output_sizes</span></code></a> and allocates memory through
-<a class="reference internal" href="../memory.html#module-cubie.memory" title="cubie.memory"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cubie.memory</span></code></a> managers.</p></li>
+<a class="reference internal" href="../outputhandling/index.html"><span class="doc">Output handling</span></a> and allocates memory
+through <a class="reference internal" href="../memory.html"><span class="doc">Memory</span></a> managers.</p></li>
 <li><p>Cubie exposes summary metrics registered in
-<a class="reference internal" href="../outputhandling/summarymetrics.html#module-cubie.outputhandling.summarymetrics" title="cubie.outputhandling.summarymetrics"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cubie.outputhandling.summarymetrics</span></code></a> on solver results.</p></li>
+<a class="reference internal" href="../outputhandling/summarymetrics.html"><span class="doc">Summary metrics</span></a> on solver results.</p></li>
 </ul>
 </section>
 </section>

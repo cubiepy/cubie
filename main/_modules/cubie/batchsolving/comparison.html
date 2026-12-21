@@ -408,7 +408,7 @@
 <span class="w">    </span><span class="sd">"""Queue one full-occupancy busy launch on ``stream``.</span>
 
 <span class="sd">    Launch every SM at its block and thread limits with</span>
-<span class="sd">    :data:`BUSY_CHAIN` FMAs per thread.</span>
+<span class="sd">    ``BUSY_CHAIN`` FMAs per thread.</span>
 <span class="sd">    """</span>
     <span class="n">hardware</span> <span class="o">=</span> <span class="n">device_hardware</span><span class="p">()</span>
     <span class="n">blocks_per_sm</span> <span class="o">=</span> <span class="n">hardware</span><span class="o">.</span><span class="n">max_blocks_per_multiprocessor</span>
@@ -421,7 +421,7 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">warm_clocks</span><span class="p">(</span><span class="n">stream</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Warm GPU clocks on ``stream`` and return the busy time.</span>
 
-<span class="sd">    Queue busy launches until :data:`WARM_MS` of kernel time has</span>
+<span class="sd">    Queue busy launches until ``WARM_MS`` of kernel time has</span>
 <span class="sd">    passed.</span>
 <span class="sd">    """</span>
     <span class="n">total</span> <span class="o">=</span> <span class="mf">0.0</span>
@@ -608,7 +608,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">timed</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Whether the candidate has a time."""</span>
+<span class="w">        </span><span class="sd">"""Whether the candidate produced at least one timing."""</span>
         <span class="k">return</span> <span class="nb">bool</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">times_ms</span><span class="p">)</span>
 
     <span class="nd">@property</span>
@@ -666,7 +666,7 @@
 <span class="sd">        Maximum number of worker processes to run at once.</span>
 <span class="sd">    startup_seconds</span>
 <span class="sd">        Seconds a worker spends importing cubie, defaulting to</span>
-<span class="sd">        :data:`WORKER_STARTUP_SECONDS`.</span>
+<span class="sd">        ``WORKER_STARTUP_SECONDS``.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">compile_seconds</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">misses</span> <span class="o">&lt;</span> <span class="mi">2</span> <span class="ow">or</span> <span class="n">max_parallel</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
         <span class="k">return</span> <span class="kc">False</span>
@@ -1094,7 +1094,7 @@
 <div class="viewcode-block" id="ComparisonRunner.concurrent_runs">
 <a class="viewcode-back" href="../../../API_reference/batchsolving/comparison.html#cubie.batchsolving.comparison.ComparisonRunner.concurrent_runs">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">concurrent_runs</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">blocksize</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Runs the current candidate's launch executes at once."""</span>
+<span class="w">        </span><span class="sd">"""Return runs executed at once by the current launch."""</span>
         <span class="n">blocks</span><span class="p">,</span> <span class="n">runs_per_block</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_launch_blocks</span><span class="p">(</span><span class="n">blocksize</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
         <span class="n">multiprocessors</span> <span class="o">=</span> <span class="n">device_hardware</span><span class="p">()</span><span class="o">.</span><span class="n">multiprocessor_count</span>
         <span class="k">return</span> <span class="n">blocks</span> <span class="o">*</span> <span class="n">multiprocessors</span> <span class="o">*</span> <span class="n">runs_per_block</span></div>
@@ -1137,7 +1137,7 @@
 <div class="viewcode-block" id="ComparisonRunner.batch_cap">
 <a class="viewcode-back" href="../../../API_reference/batchsolving/comparison.html#cubie.batchsolving.comparison.ComparisonRunner.batch_cap">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">batch_cap</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Runs that fit in one chunk and in host memory."""</span>
+<span class="w">        </span><span class="sd">"""Return maximum runs that fit in one chunk and host memory."""</span>
         <span class="n">kernel</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_solver</span><span class="o">.</span><span class="n">kernel</span>
         <span class="n">manager</span> <span class="o">=</span> <span class="n">kernel</span><span class="o">.</span><span class="n">memory_manager</span>
         <span class="n">allocated</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span>

@@ -566,10 +566,10 @@ or True if values_object is empty and arr is None.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>input_data</strong> – Input as None (use defaults), dict (expand to grid),
-or array-like (sanitize).</p></li>
+<li><p><strong>input_data</strong> – Input as <code class="docutils literal notranslate"><span class="pre">None</span></code> (use defaults), dict (expand to grid), or
+array-like (sanitise).</p></li>
 <li><p><strong>values_object</strong> – Variable set for this input (states or swept parameters).</p></li>
-<li><p><strong>kind</strong> – Grid type: “combinatorial” or “verbatim”.</p></li>
+<li><p><strong>kind</strong> – Grid type: <code class="docutils literal notranslate"><span class="pre">&quot;combinatorial&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;verbatim&quot;</span></code>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -778,8 +778,7 @@ of the deduplicated inputs.</p>
 <li><p><strong>request</strong> – Dictionary keyed by parameter names or indices whose values are
 scalars or iterables describing sweep values. Value arrays may differ
 in length.</p></li>
-<li><p><strong>values_instance</strong> – variable set used to resolve indices for the
-provided keys.</p></li>
+<li><p><strong>values_instance</strong> – Variable set used to resolve indices for the provided keys.</p></li>
 <li><p><strong>silent</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code> suppresses warnings about unrecognised keys.</p></li>
 </ul>
 </dd>
@@ -815,8 +814,7 @@ counts.</p>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>request</strong> – Dictionary keyed by parameter names or indices whose values are
 scalars or iterables describing sweep values.</p></li>
-<li><p><strong>values_instance</strong> – variable set used to resolve indices for the
-provided keys.</p></li>
+<li><p><strong>values_instance</strong> – Variable set used to resolve indices for the provided keys.</p></li>
 <li><p><strong>silent</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code> suppresses warnings about unrecognised keys.</p></li>
 </ul>
 </dd>
@@ -853,8 +851,7 @@ run.</p>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>request</strong> – Dictionary keyed by parameter names or indices whose values are
 scalars or iterables describing sweep values.</p></li>
-<li><p><strong>values_instance</strong> – variable set used to resolve indices for the
-provided keys.</p></li>
+<li><p><strong>values_instance</strong> – Variable set used to resolve indices for the provided keys.</p></li>
 <li><p><strong>kind</strong> – Strategy used to assemble the grid. <code class="docutils literal notranslate"><span class="pre">&quot;combinatorial&quot;</span></code> expands all
 combinations while <code class="docutils literal notranslate"><span class="pre">&quot;verbatim&quot;</span></code> preserves row groupings.</p></li>
 <li><p><strong>silent</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code> suppresses warnings about unrecognised keys.</p></li>

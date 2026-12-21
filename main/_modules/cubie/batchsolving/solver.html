@@ -404,7 +404,7 @@
 <span class="sd">    GC can fire inside any allocation — including while the memory</span>
 <span class="sd">    registry is being iterated — so the kernel is closed at the memory</span>
 <span class="sd">    manager's next entry point rather than here. See</span>
-<span class="sd">    :meth:`MemoryManager.defer_teardown`.</span>
+<span class="sd">    :meth:`~cubie.memory.mem_manager.MemoryManager.defer_teardown`.</span>
 <span class="sd">    """</span>
     <span class="n">kernel</span><span class="o">.</span><span class="n">memory_manager</span><span class="o">.</span><span class="n">defer_teardown</span><span class="p">(</span>
         <span class="n">partial</span><span class="p">(</span><span class="n">_close_abandoned_kernel</span><span class="p">,</span> <span class="n">kernel</span><span class="p">)</span>
@@ -1405,7 +1405,8 @@
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
 <span class="sd">        ValueError</span>
-<span class="sd">            ``waves`` under 1, or ``target_ms`` under 10 or not finite.</span>
+<span class="sd">            If ``waves`` is less than 1, or ``target_ms`` is less than</span>
+<span class="sd">            10 or not finite.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="n">run_optimization</span><span class="p">(</span>
             <span class="bp">self</span><span class="p">,</span>
@@ -1459,7 +1460,8 @@
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
 <span class="sd">        KeyError</span>
-<span class="sd">            Unknown names when not ``silent``.</span>
+<span class="sd">            If an unknown setting name is passed and ``silent`` is</span>
+<span class="sd">            ``False``.</span>
 <span class="sd">        """</span>
         <span class="n">updates</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="p">(</span><span class="n">updates_dict</span> <span class="ow">or</span> <span class="p">{}),</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">}</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">updates</span> <span class="ow">and</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">system_config_stale</span><span class="p">:</span>
@@ -1539,7 +1541,8 @@
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
 <span class="sd">        KeyError</span>
-<span class="sd">            Unknown names when not ``silent``.</span>
+<span class="sd">            If an unknown setting name is passed and ``silent`` is</span>
+<span class="sd">            ``False``.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">updates_dict</span><span class="p">,</span> <span class="n">silent</span><span class="o">=</span><span class="n">silent</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span></div>
 
@@ -1588,168 +1591,169 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">precision</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">PrecisionDType</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Expose the kernel precision."""</span>
+<span class="w">        </span><span class="sd">"""Floating-point data type of the solver."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">precision</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">compile_flags</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">OutputCompileFlags</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Expose output compile flags from the kernel."""</span>
+<span class="w">        </span><span class="sd">"""Compile-time flags controlling which outputs are built."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">compile_flags</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">active_outputs</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ActiveOutputs</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Expose active outputs from the kernel."""</span>
+<span class="w">        </span><span class="sd">"""Active output array flags for the current configuration."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">active_outputs</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">system_sizes</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Expose cached system size metadata."""</span>
+<span class="w">        </span><span class="sd">"""Cached system size metadata."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">system_sizes</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">output_array_heights</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Expose output array heights from the kernel."""</span>
+<span class="w">        </span><span class="sd">"""Per-variable heights of the batched output arrays."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">output_array_heights</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">num_runs</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Expose the number of runs in the last solve."""</span>
+<span class="w">        </span><span class="sd">"""Number of runs in the last solve."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">num_runs</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">output_length</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Expose the flattened output length."""</span>
+<span class="w">        </span><span class="sd">"""Number of saved trajectory points in the last solve."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">output_length</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">summaries_length</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Expose the flattened summary length."""</span>
+<span class="w">        </span><span class="sd">"""Number of summary windows in the last solve."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">summaries_length</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">summary_legend_per_variable</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Expose summary legends keyed by variable index."""</span>
+<span class="w">        </span><span class="sd">"""Summary metric labels keyed by per-variable offset."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">summary_legend_per_variable</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">summary_unit_modifications</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Expose summary unit modifications keyed by variable index."""</span>
+<span class="w">        </span><span class="sd">"""Summary unit modifications keyed by per-variable offset."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">summary_unit_modifications</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">saved_state_indices</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Expose saved state indices."""</span>
+<span class="w">        </span><span class="sd">"""Indices of saved state variables."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">saved_state_indices</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">saved_states</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""List saved state labels."""</span>
+<span class="w">        </span><span class="sd">"""Labels of saved state variables."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">system_interface</span><span class="o">.</span><span class="n">state_labels</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">saved_state_indices</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">saved_observable_indices</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Expose saved observable indices."""</span>
+<span class="w">        </span><span class="sd">"""Indices of saved observable variables."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">saved_observable_indices</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">saved_observables</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""List saved observable labels."""</span>
+<span class="w">        </span><span class="sd">"""Labels of saved observable variables."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">system_interface</span><span class="o">.</span><span class="n">observable_labels</span><span class="p">(</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">saved_observable_indices</span>
         <span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">summarised_state_indices</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Expose summarised state indices."""</span>
+<span class="w">        </span><span class="sd">"""Indices of summarised state variables."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">summarised_state_indices</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">summarised_states</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""List summarised state labels."""</span>
+<span class="w">        </span><span class="sd">"""Labels of summarised state variables."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">system_interface</span><span class="o">.</span><span class="n">state_labels</span><span class="p">(</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">summarised_state_indices</span>
         <span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">summarised_observable_indices</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Expose summarised observable indices."""</span>
+<span class="w">        </span><span class="sd">"""Indices of summarised observable variables."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">summarised_observable_indices</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">summarised_observables</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""List summarised observable labels."""</span>
+<span class="w">        </span><span class="sd">"""Labels of summarised observable variables."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">system_interface</span><span class="o">.</span><span class="n">observable_labels</span><span class="p">(</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">summarised_observable_indices</span>
         <span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">state</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Expose latest state outputs."""</span>
+<span class="w">        </span><span class="sd">"""Host view of saved state trajectories from the last solve."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">state</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">observables</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Expose latest observable outputs."""</span>
+<span class="w">        </span><span class="sd">"""Host view of saved observable trajectories."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">observables</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">state_summaries</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Expose state summary outputs."""</span>
+<span class="w">        </span><span class="sd">"""Host view of state summary reductions from the last solve."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">state_summaries</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">observable_summaries</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Expose observable summary outputs."""</span>
+<span class="w">        </span><span class="sd">"""Host view of observable summary reductions."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">observable_summaries</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">iteration_counters</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Expose iteration counters at each save point."""</span>
+<span class="w">        </span><span class="sd">"""Host view of iteration counters at each save point."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">iteration_counters</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">status_codes</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Expose integration status codes."""</span>
+<span class="w">        </span><span class="sd">"""Host view of per-run integration status codes."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">status_codes</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">device_state</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Expose the device buffer of state outputs."""</span>
+<span class="w">        </span><span class="sd">"""Device buffer of saved state trajectories."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">device_state</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">device_observables</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Expose the device buffer of observable outputs."""</span>
+<span class="w">        </span><span class="sd">"""Device buffer of saved observable trajectories."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">device_observables</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">device_state_summaries</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Expose the device buffer of state summaries."""</span>
+<span class="w">        </span><span class="sd">"""Device buffer of state summary reductions."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">device_state_summaries</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">device_observable_summaries</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Expose the device buffer of observable summaries."""</span>
+<span class="w">        </span><span class="sd">"""Device buffer of observable summary reductions."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">device_observable_summaries</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">device_status_codes</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Expose the device buffer of status codes."""</span>
+<span class="w">        </span><span class="sd">"""Device buffer of per-run integration status codes."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">device_status_codes</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">device_iteration_counters</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Expose the device buffer of iteration counters."""</span>
+<span class="w">        </span><span class="sd">"""Device buffer of iteration counters at each save point."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">device_iteration_counters</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">status_messages</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Decode nonzero run status codes into named result flags.</span>
+<span class="w">        </span><span class="sd">"""Mapping from failed run indices to decoded status flag names.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        dict[int, list[str]]</span>
-<span class="sd">            Mapping from run index to the ``CUBIE_RESULT_CODES`` member</span>
+<span class="sd">            Mapping from run index to the</span>
+<span class="sd">            :class:`~cubie.result_codes.CUBIE_RESULT_CODES` member</span>
 <span class="sd">            names set in that run's status word. Successful runs are</span>
 <span class="sd">            omitted.</span>
 <span class="sd">        """</span>
@@ -1757,7 +1761,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">parameters</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Expose parameter array used in the last run."""</span>
+<span class="w">        </span><span class="sd">"""Parameter array used in the last run."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">parameters</span>
 
     <span class="nd">@property</span>
@@ -1780,7 +1784,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">initial_values</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Expose initial values array used in the last run."""</span>
+<span class="w">        </span><span class="sd">"""Initial values array used in the last run."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">initial_values</span>
 
     <span class="nd">@property</span>
@@ -1801,140 +1805,133 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">driver_coefficients</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Expose driver interpolation coefficients."""</span>
+<span class="w">        </span><span class="sd">"""Horner-ordered driver coefficients on the host."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">driver_coefficients</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">save_time</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return whether time points are saved."""</span>
+<span class="w">        </span><span class="sd">"""Whether timestamps are saved alongside states."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">save_time</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">save_counters</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return whether iteration counters are saved."""</span>
+<span class="w">        </span><span class="sd">"""Whether iteration counters are saved at each save point."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">save_counters</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">output_types</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""List active output types."""</span>
+<span class="w">        </span><span class="sd">"""Active output type names."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">output_types</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">input_variables</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""List all input variable labels."""</span>
+<span class="w">        </span><span class="sd">"""All input variable labels (states followed by parameters)."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">system_interface</span><span class="o">.</span><span class="n">all_input_labels</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">output_variables</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""List all output variable labels."""</span>
+<span class="w">        </span><span class="sd">"""All output labels (states followed by observables)."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">system_interface</span><span class="o">.</span><span class="n">all_output_labels</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">chunks</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Return the number of chunks used in the last run."""</span>
+<span class="w">        </span><span class="sd">"""Number of chunks used in the last run."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">chunks</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">memory_manager</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Return the associated memory manager instance."""</span>
+<span class="w">        </span><span class="sd">"""Associated GPU memory manager instance."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">memory_manager</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">stream_group</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Return the CUDA stream group assigned to this solver."""</span>
+<span class="w">        </span><span class="sd">"""CUDA stream group name assigned to this solver."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">stream_group</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">stream</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Return the CUDA stream used by this solver."""</span>
+<span class="w">        </span><span class="sd">"""CUDA stream used for this solver's launches and transfers."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">stream</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">mem_proportion</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Return the proportion of global memory allocated."""</span>
+<span class="w">        </span><span class="sd">"""Share of managed VRAM reserved for this solver."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">mem_proportion</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">system</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"BaseODE"</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the underlying ODE system instance."""</span>
+<span class="w">        </span><span class="sd">"""Underlying ODE or DAE system instance."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">system</span>
 
     <span class="c1"># Pass-through properties for solve_info components</span>
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">dt</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the initial step size.</span>
-
-<span class="sd">        ``None`` when the initial step size is estimated per run.</span>
-<span class="sd">        """</span>
+<span class="w">        </span><span class="sd">"""Initial step size, or ``None`` when estimated per run."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">dt</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">dt_min</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the minimum step size for adaptive controllers."""</span>
+<span class="w">        </span><span class="sd">"""Minimum step size for adaptive controllers."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">dt_min</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">dt_max</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the maximum step size for adaptive controllers."""</span>
+<span class="w">        </span><span class="sd">"""Maximum step size for adaptive controllers."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">dt_max</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">save_every</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the interval between saved time-domain outputs."""</span>
+<span class="w">        </span><span class="sd">"""Interval between saved time-domain points, or ``None``."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">effective</span><span class="o">.</span><span class="n">save_every</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">summarise_every</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the summary interval.</span>
-
-<span class="sd">        ``None`` when summaries are computed once across the full run.</span>
-<span class="sd">        """</span>
+<span class="w">        </span><span class="sd">"""Summary window length, or ``None`` for a single summary."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">effective</span><span class="o">.</span><span class="n">summarise_every</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">sample_summaries_every</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the interval between summary metric samples."""</span>
+<span class="w">        </span><span class="sd">"""Interval between summary metric samples."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">effective</span><span class="o">.</span><span class="n">sample_summaries_every</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">duration</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Return the requested integration duration."""</span>
+<span class="w">        </span><span class="sd">"""Integration duration of the last solve."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">duration</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">warmup</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Return the warm-up period length."""</span>
+<span class="w">        </span><span class="sd">"""Warm-up period length of the last solve."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">warmup</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">t0</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the starting integration time."""</span>
-
+<span class="w">        </span><span class="sd">"""Starting integration time of the last solve."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">t0</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">atol</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the absolute tolerance for adaptive controllers."""</span>
+<span class="w">        </span><span class="sd">"""Absolute error tolerance for adaptive controllers."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">atol</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">rtol</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the relative tolerance for adaptive controllers."""</span>
+<span class="w">        </span><span class="sd">"""Relative error tolerance for adaptive controllers."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">rtol</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">algorithm</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Return the configured algorithm name."""</span>
+<span class="w">        </span><span class="sd">"""Configured integration algorithm name."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">algorithm</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">cache_enabled</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Whether file-based caching is enabled."""</span>
+<span class="w">        </span><span class="sd">"""Whether disk caching of compiled kernels is enabled."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">cache</span><span class="o">.</span><span class="n">cache_enabled</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">cache_dir</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Path</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Custom cache directory, or None for default location."""</span>
+<span class="w">        </span><span class="sd">"""Custom kernel cache directory, or ``None`` for default."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">cache</span><span class="o">.</span><span class="n">cache_dir</span>
 
 <div class="viewcode-block" id="Solver.set_cache_dir">
