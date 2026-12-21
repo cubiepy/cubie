@@ -14,11 +14,11 @@ Published Classes
 
 See Also
 --------
-:class:`~cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager`
+~cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager
     Abstract base providing allocation and transfer infrastructure.
-:class:`~cubie.batchsolving.arrays.BatchInputArrays.InputArrays`
+~cubie.batchsolving.arrays.BatchInputArrays.InputArrays
     Counterpart managing input arrays.
-:class:`~cubie.batchsolving.BatchSolverKernel.BatchSolverKernel`
+~cubie.batchsolving.BatchSolverKernel.BatchSolverKernel
     Solver kernel that owns output array managers.
 """
 
@@ -472,6 +472,11 @@ class OutputArrays(BaseArrayManager):
     def finalise(self, chunk_index: int, stream=None) -> None:
         """Copy active device outputs for a chunk back to the host.
 
+        Ensure host output buffers exist on chunk 0 before copying, and
+        transfer only the outputs active for the current solve. Write
+        the slice for ``chunk_index`` along the run axis when the batch
+        is split into chunks.
+
         Parameters
         ----------
         chunk_index
@@ -479,13 +484,6 @@ class OutputArrays(BaseArrayManager):
         stream
             CUDA stream for the transfers, or ``None`` to use this
             manager's stream.
-
-        Notes
-        -----
-        Ensure host output buffers exist on chunk 0 before copying.
-        Transfer only the outputs active for the current solve. When
-        the batch is split into chunks, write the slice for
-        ``chunk_index`` along the run axis.
         """
         from_ = []
         to_ = []
@@ -569,6 +567,9 @@ class OutputArrays(BaseArrayManager):
     def wait_pending(self, timeout: Optional[float] = None) -> None:
         """Wait for pending background host output copies to finish.
 
+        Wait only for staged background writebacks tracked by the
+        writeback watcher.
+
         Parameters
         ----------
         timeout
@@ -576,8 +577,9 @@ class OutputArrays(BaseArrayManager):
 
         Notes
         -----
-        Wait only for background host copies here. Synchronise the CUDA
-        stream separately to wait for direct GPU stream copies.
+        Direct pinned device-to-host copies run on the CUDA stream
+        rather than through the background watcher, so callers
+        synchronise the CUDA stream separately when waiting for them.
         """
         self._watcher.wait_all(timeout=timeout)
 

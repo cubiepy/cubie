@@ -43,10 +43,10 @@ How cubie handles your arrays
   GPU in a single chunk.
 * **Output arrays and lifetime:** After a host solve completes, cubie
   hands the host output arrays to the returned
-  :class:`~cubie.batchsolving.solveresult.SolveResult`. You can keep
-  using those arrays for as long as you hold that result. Cubie
-  allocates fresh host buffers instead of overwriting them when you run
-  a later solve on the same solver.
+  :class:`~cubie.batchsolving.solveresult.SolveResult`. While you hold a
+  reference to that result, cubie keeps its arrays intact and allocates
+  fresh host buffers on the next solve. Once that result is released,
+  cubie reuses its host buffers on later solves.
 * **Large batches and device-only runs:** If your batch is too large to
   fit on the GPU at once, cubie splits it along the run axis
   automatically. When you run a solve with ``on_device=True``, cubie

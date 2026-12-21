@@ -12,11 +12,11 @@ Published Classes
 
 See Also
 --------
-:class:`~cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager`
+~cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager
     Abstract base providing allocation and transfer infrastructure.
-:class:`~cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays`
+~cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays
     Counterpart managing output arrays.
-:class:`~cubie.batchsolving.BatchSolverKernel.BatchSolverKernel`
+~cubie.batchsolving.BatchSolverKernel.BatchSolverKernel
     Solver kernel that owns input array managers.
 """
 
@@ -215,6 +215,13 @@ class InputArrays(BaseArrayManager):
     ) -> None:
         """Attach input arrays for a solve and queue GPU allocation.
 
+        Attach a host array whose dtype matches the solver's precision
+        directly without copying, and cast a host array with a different
+        dtype once into a new array. Attach a CUDA device array directly
+        as the kernel input without allocating a managed device buffer
+        or copying from the host, and leave a slot's own managed device
+        buffer in place without re-uploading it when passed back.
+
         Parameters
         ----------
         solver_instance
@@ -237,17 +244,6 @@ class InputArrays(BaseArrayManager):
         TypeError
             If a device input array does not match the solver's
             precision.
-
-        Notes
-        -----
-        Attach a host array whose dtype matches the solver's precision
-        directly without copying. Cast a host array with a different
-        dtype once into a new array.
-
-        Attach a CUDA device array directly as the kernel input without
-        allocating a managed device buffer or copying from the host.
-        When a slot's own managed device buffer is passed back, leave
-        it in place without re-uploading it.
         """
         self.update_from_solver(solver_instance)
         if self._fast_path_update(
@@ -484,6 +480,9 @@ class InputArrays(BaseArrayManager):
     def initialise(self, chunk_index: int, stream=None) -> None:
         """Copy queued host input arrays for a chunk to the GPU.
 
+        Skip empty host arrays. Copy only the slice for ``chunk_index``
+        along the run axis when the batch is split into chunks.
+
         Parameters
         ----------
         chunk_index
@@ -491,11 +490,6 @@ class InputArrays(BaseArrayManager):
         stream
             CUDA stream for the transfers, or ``None`` to use this
             manager's stream.
-
-        Notes
-        -----
-        Skip empty host arrays. When the batch is split into chunks,
-        copy only the slice for ``chunk_index`` along the run axis.
         """
         if stream is None:
             stream = self._memory_manager.get_stream(self)
@@ -587,6 +581,9 @@ class InputArrays(BaseArrayManager):
     def wait_pending(self, timeout: Optional[float] = None) -> None:
         """Wait for pending background input copies to finish.
 
+        Wait only for staged background transfers tracked by the
+        transfer watcher.
+
         Parameters
         ----------
         timeout
@@ -594,8 +591,9 @@ class InputArrays(BaseArrayManager):
 
         Notes
         -----
-        Wait only for background copies here. Synchronise the CUDA
-        stream separately to wait for direct GPU stream copies.
+        Direct pinned host-to-device copies run on the CUDA stream
+        rather than through the background watcher, so callers
+        synchronise the CUDA stream separately when waiting for them.
         """
         self._transfer_watcher.wait_all(timeout=timeout)
 

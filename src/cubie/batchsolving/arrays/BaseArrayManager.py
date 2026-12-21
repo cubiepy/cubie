@@ -19,11 +19,11 @@ along the run axis automatically.
 
 See Also
 --------
-:class:`~cubie.batchsolving.arrays.BatchInputArrays.InputArrays`
+~cubie.batchsolving.arrays.BatchInputArrays.InputArrays
     Concrete input array manager.
-:class:`~cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays`
+~cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays
     Concrete output array manager.
-:mod:`cubie.memory`
+cubie.memory
     Memory management infrastructure used for GPU allocation.
 """
 
@@ -230,6 +230,11 @@ class ManagedArray:
     ) -> Union[ndarray, DeviceNDArrayBase]:
         """Return the slice of this array for ``chunk_index``.
 
+        Return the full array when ``is_chunked`` is ``False``, no
+        ``"run"`` axis is present, or ``chunk_length`` is ``None``.
+        Otherwise slice along the ``"run"`` axis, extending the final
+        chunk to the end of that axis.
+
         Parameters
         ----------
         chunk_index
@@ -245,13 +250,6 @@ class ManagedArray:
         ------
         TypeError
             If ``chunk_index`` is not an integer.
-
-        Notes
-        -----
-        Return the full array when ``is_chunked`` is ``False``, no
-        ``"run"`` axis is present, or ``chunk_length`` is ``None``.
-        Otherwise slice along the ``"run"`` axis, extending the final
-        chunk to the end of that axis.
         """
         # Validate chunk_index type
         if not isinstance(chunk_index, int):
@@ -698,17 +696,15 @@ class BaseArrayManager(ABC):
     ) -> None:
         """Queue device allocation requests with the memory manager.
 
+        Queue each request under this manager's stream group so the
+        memory manager can size and chunk all arrays in that group
+        together.
+
         Parameters
         ----------
         request
             Mapping from slot labels to
             :class:`~cubie.memory.array_requests.ArrayRequest` objects.
-
-        Notes
-        -----
-        Queue each request under this manager's stream group so the
-        memory manager can size and chunk all arrays in that group
-        together.
         """
         self._memory_manager.queue_request(self, request)
 
@@ -884,6 +880,10 @@ class BaseArrayManager(ABC):
     ) -> None:
         """Attach one host array and record allocation or upload needs.
 
+        Attach ``new_array`` directly without copying and record its
+        backing type when its dtype matches the slot dtype. Cast it
+        once into a new C-contiguous array when its dtype differs.
+
         Parameters
         ----------
         new_array
@@ -900,12 +900,9 @@ class BaseArrayManager(ABC):
 
         Notes
         -----
-        When ``new_array`` matches the slot dtype, attach it directly
-        without copying and record its backing type. When its dtype
-        differs, cast it once into a new C-contiguous array. Because
-        attached host arrays are read at solve time, editing an
-        attached array in place and passing it again supplies the
-        updated values on the next solve.
+        Because cubie reads attached host arrays when a solve runs,
+        in-place edits to an attached array take effect when the caller
+        passes that array again on the next solve.
         """
         if new_array is None:
             raise ValueError("New array is None")
@@ -1055,8 +1052,6 @@ class BaseArrayManager(ABC):
     def allocate(self) -> None:
         """Queue GPU allocation requests for slots marked for update.
 
-        Notes
-        -----
         Build an :class:`~cubie.memory.array_requests.ArrayRequest` for
         every slot queued for reallocation, drop each slot's previous
         device reference, and submit the requests to the memory manager.
