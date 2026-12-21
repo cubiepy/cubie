@@ -352,6 +352,10 @@ during initialisation). Attach backing arrays through the
 <dt class="sig sig-object py" id="cubie.batchsolving.arrays.BaseArrayManager.ManagedArray.chunk_slice">
 <span class="sig-name descname"><span class="pre">chunk_slice</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">chunk_index</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">FakeCUDAArray</span></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/arrays/BaseArrayManager.html#ManagedArray.chunk_slice"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.batchsolving.arrays.BaseArrayManager.ManagedArray.chunk_slice" title="Link to this definition"></a></dt>
 <dd><p>Return the slice of this array for <code class="docutils literal notranslate"><span class="pre">chunk_index</span></code>.</p>
+<p>Return the full array when <code class="docutils literal notranslate"><span class="pre">is_chunked</span></code> is <code class="docutils literal notranslate"><span class="pre">False</span></code>, no
+<code class="docutils literal notranslate"><span class="pre">&quot;run&quot;</span></code> axis is present, or <code class="docutils literal notranslate"><span class="pre">chunk_length</span></code> is <code class="docutils literal notranslate"><span class="pre">None</span></code>.
+Otherwise slice along the <code class="docutils literal notranslate"><span class="pre">&quot;run&quot;</span></code> axis, extending the final
+chunk to the end of that axis.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>chunk_index</strong> – Zero-based index of the chunk to slice.</p>
@@ -367,11 +371,6 @@ when chunking is inactive.</p>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">chunk_index</span></code> is not an integer.</p>
 </dd>
 </dl>
-<p class="rubric">Notes</p>
-<p>Return the full array when <code class="docutils literal notranslate"><span class="pre">is_chunked</span></code> is <code class="docutils literal notranslate"><span class="pre">False</span></code>, no
-<code class="docutils literal notranslate"><span class="pre">&quot;run&quot;</span></code> axis is present, or <code class="docutils literal notranslate"><span class="pre">chunk_length</span></code> is <code class="docutils literal notranslate"><span class="pre">None</span></code>.
-Otherwise slice along the <code class="docutils literal notranslate"><span class="pre">&quot;run&quot;</span></code> axis, extending the final
-chunk to the end of that axis.</p>
 </dd></dl>
 
 <dl class="py property">

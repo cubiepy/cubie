@@ -320,11 +320,11 @@
 
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
-<span class="sd">:class:`~cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager`</span>
+<span class="sd">~cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager</span>
 <span class="sd">    Abstract base providing allocation and transfer infrastructure.</span>
-<span class="sd">:class:`~cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays`</span>
+<span class="sd">~cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays</span>
 <span class="sd">    Counterpart managing output arrays.</span>
-<span class="sd">:class:`~cubie.batchsolving.BatchSolverKernel.BatchSolverKernel`</span>
+<span class="sd">~cubie.batchsolving.BatchSolverKernel.BatchSolverKernel</span>
 <span class="sd">    Solver kernel that owns input array managers.</span>
 <span class="sd">"""</span>
 
@@ -536,6 +536,13 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Attach input arrays for a solve and queue GPU allocation.</span>
 
+<span class="sd">        Attach a host array whose dtype matches the solver's precision</span>
+<span class="sd">        directly without copying, and cast a host array with a different</span>
+<span class="sd">        dtype once into a new array. Attach a CUDA device array directly</span>
+<span class="sd">        as the kernel input without allocating a managed device buffer</span>
+<span class="sd">        or copying from the host, and leave a slot's own managed device</span>
+<span class="sd">        buffer in place without re-uploading it when passed back.</span>
+
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        solver_instance</span>
@@ -558,17 +565,6 @@
 <span class="sd">        TypeError</span>
 <span class="sd">            If a device input array does not match the solver's</span>
 <span class="sd">            precision.</span>
-
-<span class="sd">        Notes</span>
-<span class="sd">        -----</span>
-<span class="sd">        Attach a host array whose dtype matches the solver's precision</span>
-<span class="sd">        directly without copying. Cast a host array with a different</span>
-<span class="sd">        dtype once into a new array.</span>
-
-<span class="sd">        Attach a CUDA device array directly as the kernel input without</span>
-<span class="sd">        allocating a managed device buffer or copying from the host.</span>
-<span class="sd">        When a slot's own managed device buffer is passed back, leave</span>
-<span class="sd">        it in place without re-uploading it.</span>
 <span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">update_from_solver</span><span class="p">(</span><span class="n">solver_instance</span><span class="p">)</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_fast_path_update</span><span class="p">(</span>
@@ -826,6 +822,9 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">initialise</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">chunk_index</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">stream</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Copy queued host input arrays for a chunk to the GPU.</span>
 
+<span class="sd">        Skip empty host arrays. Copy only the slice for ``chunk_index``</span>
+<span class="sd">        along the run axis when the batch is split into chunks.</span>
+
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        chunk_index</span>
@@ -833,11 +832,6 @@
 <span class="sd">        stream</span>
 <span class="sd">            CUDA stream for the transfers, or ``None`` to use this</span>
 <span class="sd">            manager's stream.</span>
-
-<span class="sd">        Notes</span>
-<span class="sd">        -----</span>
-<span class="sd">        Skip empty host arrays. When the batch is split into chunks,</span>
-<span class="sd">        copy only the slice for ``chunk_index`` along the run axis.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="n">stream</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">stream</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_memory_manager</span><span class="o">.</span><span class="n">get_stream</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
@@ -935,6 +929,9 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">wait_pending</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">timeout</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Wait for pending background input copies to finish.</span>
 
+<span class="sd">        Wait only for staged background transfers tracked by the</span>
+<span class="sd">        transfer watcher.</span>
+
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        timeout</span>
@@ -942,8 +939,9 @@
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        Wait only for background copies here. Synchronise the CUDA</span>
-<span class="sd">        stream separately to wait for direct GPU stream copies.</span>
+<span class="sd">        Direct pinned host-to-device copies run on the CUDA stream</span>
+<span class="sd">        rather than through the background watcher, so callers</span>
+<span class="sd">        synchronise the CUDA stream separately when waiting for them.</span>
 <span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_transfer_watcher</span><span class="o">.</span><span class="n">wait_all</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="n">timeout</span><span class="p">)</span></div>
 

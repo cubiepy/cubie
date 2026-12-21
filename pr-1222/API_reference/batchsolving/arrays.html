@@ -339,10 +339,10 @@ the host. You can use device inputs only when your batch fits on the
 GPU in a single chunk.</p></li>
 <li><p><strong>Output arrays and lifetime:</strong> After a host solve completes, cubie
 hands the host output arrays to the returned
-<a class="reference internal" href="solve_result.html#cubie.batchsolving.solveresult.SolveResult" title="cubie.batchsolving.solveresult.SolveResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">SolveResult</span></code></a>. You can keep
-using those arrays for as long as you hold that result. Cubie
-allocates fresh host buffers instead of overwriting them when you run
-a later solve on the same solver.</p></li>
+<a class="reference internal" href="solve_result.html#cubie.batchsolving.solveresult.SolveResult" title="cubie.batchsolving.solveresult.SolveResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">SolveResult</span></code></a>. While you hold a
+reference to that result, cubie keeps its arrays intact and allocates
+fresh host buffers on the next solve. Once that result is released,
+cubie reuses its host buffers on later solves.</p></li>
 <li><p><strong>Large batches and device-only runs:</strong> If your batch is too large to
 fit on the GPU at once, cubie splits it along the run axis
 automatically. When you run a solve with <code class="docutils literal notranslate"><span class="pre">on_device=True</span></code>, cubie

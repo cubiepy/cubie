@@ -322,11 +322,11 @@
 
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
-<span class="sd">:class:`~cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager`</span>
+<span class="sd">~cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager</span>
 <span class="sd">    Abstract base providing allocation and transfer infrastructure.</span>
-<span class="sd">:class:`~cubie.batchsolving.arrays.BatchInputArrays.InputArrays`</span>
+<span class="sd">~cubie.batchsolving.arrays.BatchInputArrays.InputArrays</span>
 <span class="sd">    Counterpart managing input arrays.</span>
-<span class="sd">:class:`~cubie.batchsolving.BatchSolverKernel.BatchSolverKernel`</span>
+<span class="sd">~cubie.batchsolving.BatchSolverKernel.BatchSolverKernel</span>
 <span class="sd">    Solver kernel that owns output array managers.</span>
 <span class="sd">"""</span>
 
@@ -814,6 +814,11 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">finalise</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">chunk_index</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">stream</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Copy active device outputs for a chunk back to the host.</span>
 
+<span class="sd">        Ensure host output buffers exist on chunk 0 before copying, and</span>
+<span class="sd">        transfer only the outputs active for the current solve. Write</span>
+<span class="sd">        the slice for ``chunk_index`` along the run axis when the batch</span>
+<span class="sd">        is split into chunks.</span>
+
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        chunk_index</span>
@@ -821,13 +826,6 @@
 <span class="sd">        stream</span>
 <span class="sd">            CUDA stream for the transfers, or ``None`` to use this</span>
 <span class="sd">            manager's stream.</span>
-
-<span class="sd">        Notes</span>
-<span class="sd">        -----</span>
-<span class="sd">        Ensure host output buffers exist on chunk 0 before copying.</span>
-<span class="sd">        Transfer only the outputs active for the current solve. When</span>
-<span class="sd">        the batch is split into chunks, write the slice for</span>
-<span class="sd">        ``chunk_index`` along the run axis.</span>
 <span class="sd">        """</span>
         <span class="n">from_</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="n">to_</span> <span class="o">=</span> <span class="p">[]</span>
@@ -917,6 +915,9 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">wait_pending</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">timeout</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Wait for pending background host output copies to finish.</span>
 
+<span class="sd">        Wait only for staged background writebacks tracked by the</span>
+<span class="sd">        writeback watcher.</span>
+
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        timeout</span>
@@ -924,8 +925,9 @@
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        Wait only for background host copies here. Synchronise the CUDA</span>
-<span class="sd">        stream separately to wait for direct GPU stream copies.</span>
+<span class="sd">        Direct pinned device-to-host copies run on the CUDA stream</span>
+<span class="sd">        rather than through the background watcher, so callers</span>
+<span class="sd">        synchronise the CUDA stream separately when waiting for them.</span>
 <span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_watcher</span><span class="o">.</span><span class="n">wait_all</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="n">timeout</span><span class="p">)</span></div>
 

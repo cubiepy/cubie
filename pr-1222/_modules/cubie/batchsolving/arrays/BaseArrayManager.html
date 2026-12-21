@@ -327,11 +327,11 @@
 
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
-<span class="sd">:class:`~cubie.batchsolving.arrays.BatchInputArrays.InputArrays`</span>
+<span class="sd">~cubie.batchsolving.arrays.BatchInputArrays.InputArrays</span>
 <span class="sd">    Concrete input array manager.</span>
-<span class="sd">:class:`~cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays`</span>
+<span class="sd">~cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays</span>
 <span class="sd">    Concrete output array manager.</span>
-<span class="sd">:mod:`cubie.memory`</span>
+<span class="sd">cubie.memory</span>
 <span class="sd">    Memory management infrastructure used for GPU allocation.</span>
 <span class="sd">"""</span>
 
@@ -542,6 +542,11 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Union</span><span class="p">[</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">DeviceNDArrayBase</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Return the slice of this array for ``chunk_index``.</span>
 
+<span class="sd">        Return the full array when ``is_chunked`` is ``False``, no</span>
+<span class="sd">        ``"run"`` axis is present, or ``chunk_length`` is ``None``.</span>
+<span class="sd">        Otherwise slice along the ``"run"`` axis, extending the final</span>
+<span class="sd">        chunk to the end of that axis.</span>
+
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        chunk_index</span>
@@ -557,13 +562,6 @@
 <span class="sd">        ------</span>
 <span class="sd">        TypeError</span>
 <span class="sd">            If ``chunk_index`` is not an integer.</span>
-
-<span class="sd">        Notes</span>
-<span class="sd">        -----</span>
-<span class="sd">        Return the full array when ``is_chunked`` is ``False``, no</span>
-<span class="sd">        ``"run"`` axis is present, or ``chunk_length`` is ``None``.</span>
-<span class="sd">        Otherwise slice along the ``"run"`` axis, extending the final</span>
-<span class="sd">        chunk to the end of that axis.</span>
 <span class="sd">        """</span>
         <span class="c1"># Validate chunk_index type</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">chunk_index</span><span class="p">,</span> <span class="nb">int</span><span class="p">):</span>
@@ -1073,17 +1071,15 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Queue device allocation requests with the memory manager.</span>
 
+<span class="sd">        Queue each request under this manager's stream group so the</span>
+<span class="sd">        memory manager can size and chunk all arrays in that group</span>
+<span class="sd">        together.</span>
+
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        request</span>
 <span class="sd">            Mapping from slot labels to</span>
 <span class="sd">            :class:`~cubie.memory.array_requests.ArrayRequest` objects.</span>
-
-<span class="sd">        Notes</span>
-<span class="sd">        -----</span>
-<span class="sd">        Queue each request under this manager's stream group so the</span>
-<span class="sd">        memory manager can size and chunk all arrays in that group</span>
-<span class="sd">        together.</span>
 <span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_memory_manager</span><span class="o">.</span><span class="n">queue_request</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">)</span></div>
 
@@ -1283,6 +1279,10 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Attach one host array and record allocation or upload needs.</span>
 
+<span class="sd">        Attach ``new_array`` directly without copying and record its</span>
+<span class="sd">        backing type when its dtype matches the slot dtype. Cast it</span>
+<span class="sd">        once into a new C-contiguous array when its dtype differs.</span>
+
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        new_array</span>
@@ -1299,12 +1299,9 @@
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        When ``new_array`` matches the slot dtype, attach it directly</span>
-<span class="sd">        without copying and record its backing type. When its dtype</span>
-<span class="sd">        differs, cast it once into a new C-contiguous array. Because</span>
-<span class="sd">        attached host arrays are read at solve time, editing an</span>
-<span class="sd">        attached array in place and passing it again supplies the</span>
-<span class="sd">        updated values on the next solve.</span>
+<span class="sd">        Because cubie reads attached host arrays when a solve runs,</span>
+<span class="sd">        in-place edits to an attached array take effect when the caller</span>
+<span class="sd">        passes that array again on the next solve.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="n">new_array</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"New array is None"</span><span class="p">)</span>
@@ -1472,8 +1469,6 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">allocate</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Queue GPU allocation requests for slots marked for update.</span>
 
-<span class="sd">        Notes</span>
-<span class="sd">        -----</span>
 <span class="sd">        Build an :class:`~cubie.memory.array_requests.ArrayRequest` for</span>
 <span class="sd">        every slot queued for reallocation, drop each slot's previous</span>
 <span class="sd">        device reference, and submit the requests to the memory manager.</span>
