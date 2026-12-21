@@ -480,9 +480,9 @@
 <span class="sd">        Dict mapping each driver's name to its 1-D sample array.</span>
 <span class="sd">    time</span>
 <span class="sd">        Uniformly spaced sample times. Mutually exclusive with</span>
-<span class="sd">        ``driver_sample_period``.</span>
+<span class="sd">        ``driver_sample_period`` and ``t0``.</span>
 <span class="sd">    driver_sample_period</span>
-<span class="sd">        Spacing between samples.</span>
+<span class="sd">        Spacing between samples. Mutually exclusive with ``time``.</span>
 <span class="sd">    t0</span>
 <span class="sd">        Time of the first sample, set to ``0.0`` when not given.</span>
 <span class="sd">        Mutually exclusive with ``time``.</span>
@@ -528,7 +528,7 @@
 <div class="viewcode-block" id="DriverSamples._resolve_time_base">
 <a class="viewcode-back" href="../../API_reference/array_interpolator.html#cubie.array_interpolator.DriverSamples._resolve_time_base">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_resolve_time_base</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">num_samples</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return ``(driver_sample_period, t0)`` from the given time base."""</span>
+<span class="w">        </span><span class="sd">"""Return ``(driver_sample_period, t0)`` from the time base."""</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">time</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">driver_sample_period</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
@@ -609,6 +609,16 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">ordered</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">names</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="s2">"DriverSamples"</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return these samples with columns in the order of ``names``.</span>
 
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        names</span>
+<span class="sd">            Driver names defining the target column order.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        DriverSamples</span>
+<span class="sd">            Samples ordered by ``names`` (``self`` if already ordered).</span>
+
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
 <span class="sd">        ValueError</span>
@@ -652,9 +662,10 @@
 <span class="sd">    wrap : bool</span>
 <span class="sd">        Whether the vector should repeat or provide zero values</span>
 <span class="sd">        outside of the sampled range.</span>
-<span class="sd">    boundary_condition : {"natural", "periodic", "clamped", "not-a-knot"}</span>
-<span class="sd">        Boundary condition for the spline interpolation. When ``None``,</span>
-<span class="sd">        selects ``"periodic"`` if ``wrap`` is ``True`` and</span>
+<span class="sd">    boundary_condition : str or None</span>
+<span class="sd">        Boundary condition for the spline fit: ``"natural"``,</span>
+<span class="sd">        ``"periodic"``, ``"clamped"``, or ``"not-a-knot"``. When</span>
+<span class="sd">        ``None``, selects ``"periodic"`` if ``wrap`` is ``True`` and</span>
 <span class="sd">        ``"clamped"`` otherwise.</span>
 <span class="sd">    drivers : DriverSamples or None</span>
 <span class="sd">        Sampled drivers, or ``None`` to interpolate nothing.</span>
@@ -777,7 +788,10 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">input_array</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FloatArray</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Sample columns ``(num_samples, num_inputs)``, empty if none."""</span>
+<span class="w">        </span><span class="sd">"""Sample array of shape ``(num_samples, num_inputs)``.</span>
+
+<span class="sd">        Empty ``(0, 0)`` array when no driver samples are set.</span>
+<span class="sd">        """</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">drivers</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">empty</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">drivers</span><span class="o">.</span><span class="n">input_array</span>
@@ -789,7 +803,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">num_inputs</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Number of sampled drivers, or 0 when no samples are set."""</span>
+<span class="w">        </span><span class="sd">"""Number of sampled drivers, or 0 when no samples exist."""</span>
         <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">input_array</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
 
     <span class="nd">@property</span>
@@ -820,7 +834,7 @@
 <span class="sd">        Memory manager used to allocate the pinned coefficients buffer.</span>
 <span class="sd">    **settings</span>
 <span class="sd">        ``order``, ``wrap``, ``boundary_condition``, the unroll and</span>
-<span class="sd">        jit flags, and the system inputs from :meth:`system_inputs`.</span>
+<span class="sd">        JIT flags, and the system inputs from :meth:`system_inputs`.</span>
 <span class="sd">    """</span>
 
 <div class="viewcode-block" id="ArrayInterpolator.__init__">
@@ -871,13 +885,13 @@
         <span class="p">)</span></div>
 
 
-    <span class="c1"># ---------------------------------------------------------------------- #</span>
+    <span class="c1"># --------------------------------------------------------------- #</span>
     <span class="c1"># Evaluation function machinery</span>
-    <span class="c1"># ---------------------------------------------------------------------- #</span>
+    <span class="c1"># --------------------------------------------------------------- #</span>
 <div class="viewcode-block" id="ArrayInterpolator.build">
 <a class="viewcode-back" href="../../API_reference/array_interpolator.html#cubie.array_interpolator.ArrayInterpolator.build">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">build</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">InterpolatorCache</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Compute the coefficient table and compile its device evaluators.</span>
+<span class="w">        </span><span class="sd">"""Compute spline coefficients and compile device evaluators.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -981,7 +995,7 @@
         <span class="c1"># no cover: start</span>
         <span class="nd">@cuda</span><span class="o">.</span><span class="n">jit</span><span class="p">(</span><span class="n">device</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">inline</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="o">**</span><span class="n">jit_kwargs</span><span class="p">)</span>
         <span class="k">def</span><span class="w"> </span><span class="nf">locate</span><span class="p">(</span><span class="n">time</span><span class="p">):</span>
-<span class="w">            </span><span class="sd">"""Return the segment, position, and in-range flag for ``time``."""</span>
+<span class="w">            </span><span class="sd">"""Return segment, position, and in-range flag."""</span>
             <span class="n">time</span> <span class="o">=</span> <span class="n">precision</span><span class="p">(</span><span class="n">time</span><span class="p">)</span>
             <span class="n">scaled</span> <span class="o">=</span> <span class="p">(</span><span class="n">time</span> <span class="o">-</span> <span class="n">evaluation_start</span><span class="p">)</span> <span class="o">*</span> <span class="n">inv_resolution</span>
             <span class="n">scaled_floor</span> <span class="o">=</span> <span class="n">precision</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="n">scaled</span><span class="p">))</span>
@@ -1010,7 +1024,7 @@
 <span class="sd">            time : float</span>
 <span class="sd">                Query time.</span>
 <span class="sd">            coefficients : device array</span>
-<span class="sd">                Segment-major coefficients with trailing polynomial degrees.</span>
+<span class="sd">                Segment-major coefficients by trailing polynomial power.</span>
 <span class="sd">            out : device array</span>
 <span class="sd">                Drivers buffer to fill with the drivers followed by</span>
 <span class="sd">                their derivatives.</span>
@@ -1039,7 +1053,7 @@
 <span class="sd">            time : float</span>
 <span class="sd">                Query time.</span>
 <span class="sd">            coefficients : device array</span>
-<span class="sd">                Segment-major coefficients with trailing polynomial degrees.</span>
+<span class="sd">                Segment-major coefficients by trailing polynomial power.</span>
 <span class="sd">            out : device array</span>
 <span class="sd">                Buffer to fill with the time derivatives of the drivers,</span>
 <span class="sd">                followed by those of the driver derivatives, which are</span>
@@ -1076,12 +1090,12 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">drivers_fn</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Device function evaluating all inputs, or ``None`` if empty."""</span>
+<span class="w">        </span><span class="sd">"""Device evaluator for all inputs, or ``None`` if empty."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_cached_output</span><span class="p">(</span><span class="s2">"drivers_fn"</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">driver_derivative_fn</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Driver time-derivative device function, or ``None`` if empty."""</span>
+<span class="w">        </span><span class="sd">"""Device time-derivative evaluator, or ``None`` if empty."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_cached_output</span><span class="p">(</span><span class="s2">"driver_derivative_fn"</span><span class="p">)</span>
 
     <span class="nd">@property</span>
@@ -1091,12 +1105,12 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">coefficients_shape</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Exact coefficient layout captured by the device evaluators."""</span>
+<span class="w">        </span><span class="sd">"""Coefficient layout captured by the device evaluators."""</span>
         <span class="k">return</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">num_segments</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">num_inputs</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">order</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
 
-    <span class="c1"># ---------------------------------------------------------------------- #</span>
+    <span class="c1"># --------------------------------------------------------------- #</span>
     <span class="c1"># Inspection interface</span>
-    <span class="c1"># ---------------------------------------------------------------------- #</span>
+    <span class="c1"># --------------------------------------------------------------- #</span>
 <div class="viewcode-block" id="ArrayInterpolator.get_interpolated">
 <a class="viewcode-back" href="../../API_reference/array_interpolator.html#cubie.array_interpolator.ArrayInterpolator.get_interpolated">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">get_interpolated</span><span class="p">(</span>
@@ -1262,9 +1276,9 @@
         <span class="k">return</span> <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span></div>
 
 
-    <span class="c1"># ---------------------------------------------------------------------- #</span>
+    <span class="c1"># --------------------------------------------------------------- #</span>
     <span class="c1"># Spline coefficient generation</span>
-    <span class="c1"># ---------------------------------------------------------------------- #</span>
+    <span class="c1"># --------------------------------------------------------------- #</span>
 
 <div class="viewcode-block" id="ArrayInterpolator._compute_coefficients">
 <a class="viewcode-back" href="../../API_reference/array_interpolator.html#cubie.array_interpolator.ArrayInterpolator._compute_coefficients">[docs]</a>
@@ -1306,7 +1320,7 @@
         <span class="n">row_index</span> <span class="o">=</span> <span class="mi">0</span>
 
         <span class="k">def</span><span class="w"> </span><span class="nf">coeff_index</span><span class="p">(</span><span class="n">segment</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">power</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">            </span><span class="sd">"""Return the flattened coefficient index for ``segment``."""</span>
+<span class="w">            </span><span class="sd">"""Return flattened coefficient index for ``segment``."""</span>
             <span class="k">return</span> <span class="n">segment</span> <span class="o">*</span> <span class="p">(</span><span class="n">order</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">+</span> <span class="n">power</span>
 
         <span class="n">falling</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">((</span><span class="n">order</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">order</span> <span class="o">+</span> <span class="mi">1</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">precision</span><span class="p">)</span>
@@ -1408,8 +1422,7 @@
                 <span class="k">if</span> <span class="n">constraints_added</span> <span class="o">&gt;=</span> <span class="n">constraints_needed</span><span class="p">:</span>
                     <span class="k">break</span>
 
-                <span class="c1"># Enforce vanishing forward difference at the start of the</span>
-                <span class="c1"># grid.</span>
+                <span class="c1"># Enforce vanishing forward difference at grid start.</span>
                 <span class="n">start_row</span> <span class="o">=</span> <span class="n">row_index</span>
                 <span class="k">for</span> <span class="n">offset</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">difference_order</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
                     <span class="n">coefficient</span> <span class="o">=</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="o">**</span> <span class="p">(</span><span class="n">difference_order</span> <span class="o">-</span> <span class="n">offset</span><span class="p">)</span>
@@ -1423,7 +1436,7 @@
                 <span class="k">if</span> <span class="n">constraints_added</span> <span class="o">&gt;=</span> <span class="n">constraints_needed</span><span class="p">:</span>
                     <span class="k">break</span>
 
-                <span class="c1"># Mirror the same finite-difference constraint at the end.</span>
+                <span class="c1"># Mirror the finite-difference constraint at the end.</span>
                 <span class="n">end_row</span> <span class="o">=</span> <span class="n">row_index</span>
                 <span class="k">for</span> <span class="n">offset</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">difference_order</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
                     <span class="n">coefficient</span> <span class="o">=</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="o">**</span> <span class="p">(</span><span class="n">difference_order</span> <span class="o">-</span> <span class="n">offset</span><span class="p">)</span>
@@ -1512,9 +1525,9 @@
         <span class="k">return</span> <span class="n">coefficient_index</span><span class="p">,</span> <span class="n">factor</span><span class="p">,</span> <span class="n">is_leading_power</span><span class="p">,</span> <span class="n">is_lower_power</span></div>
 
 
-    <span class="c1"># ---------------------------------------------------------------------- #</span>
+    <span class="c1"># --------------------------------------------------------------- #</span>
     <span class="c1"># Getters and pass-through</span>
-    <span class="c1"># ---------------------------------------------------------------------- #</span>
+    <span class="c1"># --------------------------------------------------------------- #</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">num_inputs</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>

@@ -311,18 +311,16 @@
 <span class="sd">Published Classes</span>
 <span class="sd">-----------------</span>
 <span class="sd">:class:`CUBIE_RESULT_CODES`</span>
-<span class="sd">    Bit-flag status codes OR-combined into the per-run status word that</span>
-<span class="sd">    propagates from the device solver up to</span>
-<span class="sd">    :class:`~cubie.batchsolving.Solver`.</span>
+<span class="sd">    Bit-flag status codes OR-combined into each run's status word on</span>
+<span class="sd">    :class:`~cubie.batchsolving.solver.Solver`.</span>
 
 <span class="sd">Notes</span>
 <span class="sd">-----</span>
-<span class="sd">The codes are a bit-field: device functions OR their contributions into a</span>
-<span class="sd">single ``int32`` status word (``SUCCESS`` is the empty ``0``), and the host</span>
-<span class="sd">side decodes the word back into named flags via</span>
-<span class="sd">:class:`CUBIE_RESULT_CODES`. This is the single source of truth — device code</span>
-<span class="sd">captures the integer values as compile-time closure constants rather than</span>
-<span class="sd">repeating magic literals.</span>
+<span class="sd">Cubie combines per-run status flags into a single ``int32`` bit-field</span>
+<span class="sd">on the device (``SUCCESS`` is ``0``) and decodes that word back into</span>
+<span class="sd">named :class:`CUBIE_RESULT_CODES` flags on the host. Cubie captures</span>
+<span class="sd">the integer flag values as compile-time closure constants in device</span>
+<span class="sd">functions.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">enum</span><span class="w"> </span><span class="kn">import</span> <span class="n">IntFlag</span>
@@ -342,8 +340,8 @@
 <span class="sd">    MAX_LINEAR_ITERATIONS_EXCEEDED</span>
 <span class="sd">        Inner linear (Krylov) solve did not converge within its budget.</span>
 <span class="sd">    STEP_TOO_SMALL</span>
-<span class="sd">        Adaptive controller rejected a step whose proposed ``dt`` would fall</span>
-<span class="sd">        at or below ``dt_min``.</span>
+<span class="sd">        Adaptive controller rejected a step whose proposed ``dt`` would</span>
+<span class="sd">        fall at or below ``dt_min``.</span>
 <span class="sd">    DT_EFF_EFFECTIVELY_ZERO</span>
 <span class="sd">        Effective step size collapsed to zero (reserved).</span>
 <span class="sd">    MAX_LOOP_ITERS_EXCEEDED</span>
@@ -351,8 +349,8 @@
 <span class="sd">    STAGNATION</span>
 <span class="sd">        Integration made no progress in ``t`` over consecutive steps.</span>
 <span class="sd">    BICGSTAB_BREAKDOWN</span>
-<span class="sd">        BiCGSTAB linear solve broke down (a recurrence scalar collapsed to</span>
-<span class="sd">        zero) before converging.</span>
+<span class="sd">        BiCGSTAB linear solve broke down (a recurrence scalar collapsed</span>
+<span class="sd">        to zero) before converging.</span>
 <span class="sd">    NEWTON_DIVERGENCE</span>
 <span class="sd">        Newton iteration diverged: an update above tolerance grew more</span>
 <span class="sd">        than twofold or the update norm was not finite.</span>
@@ -387,10 +385,10 @@
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    dict[int, list[str]]</span>
-<span class="sd">        Mapping from run index to the list of :class:`CUBIE_RESULT_CODES`</span>
-<span class="sd">        member names set in that run's status word. Successful runs</span>
-<span class="sd">        (status ``0``) are omitted, so an empty mapping means every run</span>
-<span class="sd">        succeeded.</span>
+<span class="sd">        Mapping from run index to the list of</span>
+<span class="sd">        :class:`CUBIE_RESULT_CODES` member names set in that run's</span>
+<span class="sd">        status word. Successful runs (status ``0``) are omitted, so an</span>
+<span class="sd">        empty mapping means every run succeeded.</span>
 <span class="sd">    """</span>
     <span class="n">messages</span> <span class="o">=</span> <span class="p">{}</span>
     <span class="k">if</span> <span class="n">status_codes</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>

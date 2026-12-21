@@ -325,8 +325,8 @@ a solver through its <a class="reference internal" href="#cubie.array_interpolat
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>samples</strong> (<em>Mapping</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>numpy._typing._array_like.NDArray</em><em>[</em><a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.floating" title="(in NumPy v2.5)"><em>numpy.floating</em></a><em>]</em><em>]</em>) – Dict mapping each driver’s name to its 1-D sample array.</p></li>
 <li><p><strong>time</strong> (<em>numpy._typing._array_like.NDArray</em><em>[</em><a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.floating" title="(in NumPy v2.5)"><em>numpy.floating</em></a><em>] </em><em>| </em><em>None</em>) – Uniformly spaced sample times. Mutually exclusive with
-<code class="docutils literal notranslate"><span class="pre">driver_sample_period</span></code>.</p></li>
-<li><p><strong>driver_sample_period</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>None</em>) – Spacing between samples.</p></li>
+<code class="docutils literal notranslate"><span class="pre">driver_sample_period</span></code> and <code class="docutils literal notranslate"><span class="pre">t0</span></code>.</p></li>
+<li><p><strong>driver_sample_period</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>None</em>) – Spacing between samples. Mutually exclusive with <code class="docutils literal notranslate"><span class="pre">time</span></code>.</p></li>
 <li><p><strong>t0</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>None</em>) – Time of the first sample, set to <code class="docutils literal notranslate"><span class="pre">0.0</span></code> when not given.
 Mutually exclusive with <code class="docutils literal notranslate"><span class="pre">time</span></code>.</p></li>
 </ul>
@@ -347,7 +347,7 @@ Mutually exclusive with <code class="docutils literal notranslate"><span class="
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.array_interpolator.DriverSamples._resolve_time_base">
 <span class="sig-name descname"><span class="pre">_resolve_time_base</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">num_samples</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/cubie/array_interpolator.html#DriverSamples._resolve_time_base"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.array_interpolator.DriverSamples._resolve_time_base" title="Link to this definition"></a></dt>
-<dd><p>Return <code class="docutils literal notranslate"><span class="pre">(driver_sample_period,</span> <span class="pre">t0)</span></code> from the given time base.</p>
+<dd><p>Return <code class="docutils literal notranslate"><span class="pre">(driver_sample_period,</span> <span class="pre">t0)</span></code> from the time base.</p>
 </dd></dl>
 
 <dl class="py property">
@@ -367,8 +367,17 @@ Mutually exclusive with <code class="docutils literal notranslate"><span class="
 <span class="sig-name descname"><span class="pre">ordered</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">names</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Iterable" title="(in Python v3.15)"><span class="pre">Iterable</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#cubie.array_interpolator.DriverSamples" title="cubie.array_interpolator.DriverSamples"><span class="pre">DriverSamples</span></a></span></span><a class="reference internal" href="../_modules/cubie/array_interpolator.html#DriverSamples.ordered"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.array_interpolator.DriverSamples.ordered" title="Link to this definition"></a></dt>
 <dd><p>Return these samples with columns in the order of <code class="docutils literal notranslate"><span class="pre">names</span></code>.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Raises<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">names</span></code> do not match the sampled drivers.</p>
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>names</strong> – Driver names defining the target column order.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Samples ordered by <code class="docutils literal notranslate"><span class="pre">names</span></code> (<code class="docutils literal notranslate"><span class="pre">self</span></code> if already ordered).</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#cubie.array_interpolator.DriverSamples" title="cubie.array_interpolator.DriverSamples">DriverSamples</a></p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">names</span></code> do not match the sampled drivers.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -387,7 +396,7 @@ Mutually exclusive with <code class="docutils literal notranslate"><span class="
 <li><p><strong>drivers</strong> (<a class="reference internal" href="#cubie.array_interpolator.DriverSamples" title="cubie.array_interpolator.DriverSamples"><em>DriverSamples</em></a><em> or </em><em>None</em>) – Sampled drivers, or <code class="docutils literal notranslate"><span class="pre">None</span></code> to interpolate nothing.</p></li>
 <li><p><strong>memory_manager</strong> (<a class="reference internal" href="memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager" title="cubie.memory.mem_manager.MemoryManager"><code class="xref py py-class docutils literal notranslate"><span class="pre">MemoryManager</span></code></a>) – Memory manager used to allocate the pinned coefficients buffer.</p></li>
 <li><p><strong>**settings</strong> – <code class="docutils literal notranslate"><span class="pre">order</span></code>, <code class="docutils literal notranslate"><span class="pre">wrap</span></code>, <code class="docutils literal notranslate"><span class="pre">boundary_condition</span></code>, the unroll and
-jit flags, and the system inputs from <a class="reference internal" href="#cubie.array_interpolator.ArrayInterpolator.system_inputs" title="cubie.array_interpolator.ArrayInterpolator.system_inputs"><code class="xref py py-meth docutils literal notranslate"><span class="pre">system_inputs()</span></code></a>.</p></li>
+JIT flags, and the system inputs from <a class="reference internal" href="#cubie.array_interpolator.ArrayInterpolator.system_inputs" title="cubie.array_interpolator.ArrayInterpolator.system_inputs"><code class="xref py py-meth docutils literal notranslate"><span class="pre">system_inputs()</span></code></a>.</p></li>
 </ul>
 </dd>
 </dl>
@@ -460,7 +469,7 @@ the leading one.</p></li>
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.array_interpolator.ArrayInterpolator.build">
 <span class="sig-name descname"><span class="pre">build</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">InterpolatorCache</span></span></span><a class="reference internal" href="../_modules/cubie/array_interpolator.html#ArrayInterpolator.build"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.array_interpolator.ArrayInterpolator.build" title="Link to this definition"></a></dt>
-<dd><p>Compute the coefficient table and compile its device evaluators.</p>
+<dd><p>Compute spline coefficients and compile device evaluators.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>Coefficients and evaluators, with evaluators set to
@@ -481,13 +490,13 @@ the leading one.</p></li>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.array_interpolator.ArrayInterpolator.coefficients_shape">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">coefficients_shape</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cubie.array_interpolator.ArrayInterpolator.coefficients_shape" title="Link to this definition"></a></dt>
-<dd><p>Exact coefficient layout captured by the device evaluators.</p>
+<dd><p>Coefficient layout captured by the device evaluators.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.array_interpolator.ArrayInterpolator.driver_derivative_fn">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">driver_derivative_fn</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.array_interpolator.ArrayInterpolator.driver_derivative_fn" title="Link to this definition"></a></dt>
-<dd><p>Driver time-derivative device function, or <code class="docutils literal notranslate"><span class="pre">None</span></code> if empty.</p>
+<dd><p>Device time-derivative evaluator, or <code class="docutils literal notranslate"><span class="pre">None</span></code> if empty.</p>
 </dd></dl>
 
 <dl class="py property">
@@ -499,7 +508,7 @@ the leading one.</p></li>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.array_interpolator.ArrayInterpolator.drivers_fn">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">drivers_fn</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.array_interpolator.ArrayInterpolator.drivers_fn" title="Link to this definition"></a></dt>
-<dd><p>Device function evaluating all inputs, or <code class="docutils literal notranslate"><span class="pre">None</span></code> if empty.</p>
+<dd><p>Device evaluator for all inputs, or <code class="docutils literal notranslate"><span class="pre">None</span></code> if empty.</p>
 </dd></dl>
 
 <dl class="py method">

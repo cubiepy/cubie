@@ -426,7 +426,10 @@ outside the sampled range.</p>
 <dt><strong>boundary_condition</strong></dt><dd><p>End-point condition for the spline fit: one of <code class="docutils literal notranslate"><span class="pre">&quot;natural&quot;</span></code>,
 <code class="docutils literal notranslate"><span class="pre">&quot;periodic&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;clamped&quot;</span></code>, or <code class="docutils literal notranslate"><span class="pre">&quot;not-a-knot&quot;</span></code> (matching SciPy’s
 <code class="docutils literal notranslate"><span class="pre">CubicSpline</span></code> conventions). If you don’t set it, cubie picks
-<code class="docutils literal notranslate"><span class="pre">&quot;periodic&quot;</span></code> when <code class="docutils literal notranslate"><span class="pre">wrap=True</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;clamped&quot;</span></code> when <code class="docutils literal notranslate"><span class="pre">wrap=False</span></code>.</p>
+<code class="docutils literal notranslate"><span class="pre">&quot;periodic&quot;</span></code> when <code class="docutils literal notranslate"><span class="pre">wrap=True</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;clamped&quot;</span></code> when <code class="docutils literal notranslate"><span class="pre">wrap=False</span></code>.
+Cubie requires <code class="docutils literal notranslate"><span class="pre">wrap=True</span></code> and matching first and last samples for
+a <code class="docutils literal notranslate"><span class="pre">&quot;periodic&quot;</span></code> spline. When your first and last samples differ, set
+<code class="docutils literal notranslate"><span class="pre">wrap=False</span></code> or pass a different <code class="docutils literal notranslate"><span class="pre">boundary_condition</span></code>.</p>
 </dd>
 </dl>
 <p>Pass these settings to <code class="docutils literal notranslate"><span class="pre">solve_ivp</span></code> alongside <code class="docutils literal notranslate"><span class="pre">drivers=</span></code>. Here you reuse

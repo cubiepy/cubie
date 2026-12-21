@@ -329,8 +329,8 @@ them on the host.</p>
 </dd>
 <dt>MAX_LINEAR_ITERATIONS_EXCEEDED</dt><dd><p>Inner linear (Krylov) solve did not converge within its budget.</p>
 </dd>
-<dt>STEP_TOO_SMALL</dt><dd><p>Adaptive controller rejected a step whose proposed <code class="docutils literal notranslate"><span class="pre">dt</span></code> would fall
-at or below <code class="docutils literal notranslate"><span class="pre">dt_min</span></code>.</p>
+<dt>STEP_TOO_SMALL</dt><dd><p>Adaptive controller rejected a step whose proposed <code class="docutils literal notranslate"><span class="pre">dt</span></code> would
+fall at or below <code class="docutils literal notranslate"><span class="pre">dt_min</span></code>.</p>
 </dd>
 <dt>DT_EFF_EFFECTIVELY_ZERO</dt><dd><p>Effective step size collapsed to zero (reserved).</p>
 </dd>
@@ -338,8 +338,8 @@ at or below <code class="docutils literal notranslate"><span class="pre">dt_min<
 </dd>
 <dt>STAGNATION</dt><dd><p>Integration made no progress in <code class="docutils literal notranslate"><span class="pre">t</span></code> over consecutive steps.</p>
 </dd>
-<dt>BICGSTAB_BREAKDOWN</dt><dd><p>BiCGSTAB linear solve broke down (a recurrence scalar collapsed to
-zero) before converging.</p>
+<dt>BICGSTAB_BREAKDOWN</dt><dd><p>BiCGSTAB linear solve broke down (a recurrence scalar collapsed
+to zero) before converging.</p>
 </dd>
 <dt>NEWTON_DIVERGENCE</dt><dd><p>Newton iteration diverged: an update above tolerance grew more
 than twofold or the update norm was not finite.</p>
@@ -420,10 +420,10 @@ last_values: the last value assigned or None</p>
 <dd class="field-odd"><p><strong>status_codes</strong> – Iterable of integer status words (one per run), or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Mapping from run index to the list of <a class="reference internal" href="#cubie.result_codes.CUBIE_RESULT_CODES" title="cubie.result_codes.CUBIE_RESULT_CODES"><code class="xref py py-class docutils literal notranslate"><span class="pre">CUBIE_RESULT_CODES</span></code></a>
-member names set in that run’s status word. Successful runs
-(status <code class="docutils literal notranslate"><span class="pre">0</span></code>) are omitted, so an empty mapping means every run
-succeeded.</p>
+<dd class="field-even"><p>Mapping from run index to the list of
+<a class="reference internal" href="#cubie.result_codes.CUBIE_RESULT_CODES" title="cubie.result_codes.CUBIE_RESULT_CODES"><code class="xref py py-class docutils literal notranslate"><span class="pre">CUBIE_RESULT_CODES</span></code></a> member names set in that run’s
+status word. Successful runs (status <code class="docutils literal notranslate"><span class="pre">0</span></code>) are omitted, so an
+empty mapping means every run succeeded.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a>, <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>]]</p>
