@@ -116,7 +116,7 @@ Controlling the step size
 -------------------------
 
 See :doc:`timing` for how ``dt``, ``dt_min`` and ``dt_max`` work
-together, and how cubie fills in the bounds you leave out.
+together, and how cubie fills in the values you leave out.
 
 **dt** — the fixed step, or the first step of an adaptive algorithm.
     If you give an adaptive algorithm no ``dt``, cubie estimates a
@@ -436,9 +436,9 @@ Precision and compilation
     - Default: ``True``
 
 **kernel_name** — the name of the compiled kernel in profiler output.
+    Cubie appends ``_ltoon`` or ``_ltooff`` to custom and default names.
 
-    - Default: the algorithm name followed by the system name. Cubie
-      appends ``_ltoon`` or ``_ltooff`` to either name
+    - Default: the algorithm name followed by the system name
 
 Performance
 -----------

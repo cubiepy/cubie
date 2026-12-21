@@ -317,9 +317,9 @@ def linear_solver_specs(
     Returns
     -------
     list of CandidateSpec
-        One candidate per linear solver for Rosenbrock-W. The Newton
-        groups cross the linear solvers with the Newton variants each
-        supports.
+        One candidate per linear solver for Rosenbrock-W, or per
+        supported linear-solver and Newton-variant pair for DIRK and
+        FIRK.
     """
     p_type, p_order = preconditioner
     tag = f"{p_type}-{p_order}" if p_type != "none" else "none"
@@ -698,8 +698,8 @@ def run_calibration(
     verbose
         Print per-candidate progress lines.
     auto_size
-        Race a batch sized for ``target_ms`` solves at ``duration``.
-        ``False`` races the given batch.
+        Whether to race a batch sized for ``target_ms`` solves at
+        ``duration``. When ``False``, the given batch is used.
     waves
         Waves of the most concurrent candidate the batch starts at.
     target_ms

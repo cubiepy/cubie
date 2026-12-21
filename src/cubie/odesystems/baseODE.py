@@ -429,10 +429,7 @@ class BaseODE(CUDAFactory):
     def sizes(self) -> SystemSizes:
         """Variable and buffer counts for this build.
 
-        Returns
-        -------
-        :class:`~cubie.odesystems.ODEData.SystemSizes`
-            Variable and buffer counts for this build.
+        See :class:`~cubie.odesystems.ODEData.SystemSizes`.
         """
         return self._specialiser.sizes
 

@@ -133,9 +133,9 @@ solver settings:
    a ``"periodic"`` spline. When your first and last samples differ, set
    ``wrap=False`` or pass a different ``boundary_condition``.
 
-You can pass these settings to ``solve_ivp`` alongside ``drivers=``. Here
-you reuse ``driven`` and ``drive`` from the example above and run past the
-end of the samples with wrapping turned off:
+Pass these settings to ``solve_ivp`` alongside ``drivers=``. Here you reuse
+``driven`` and ``drive`` from the example above and run past the end of the
+samples with wrapping turned off:
 
 .. code-block:: python
 
