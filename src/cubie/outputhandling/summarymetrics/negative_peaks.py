@@ -30,19 +30,19 @@ from cubie.outputhandling.summarymetrics.metrics import (
 class NegativePeaks(SummaryMetric):
     """Record the sample indices of up to ``n`` local minima per window.
 
-    Request this metric by passing the maximum number of negative peaks
-    per window in square brackets, such as
-    ``output_types=["negative_peaks[5]"]``. Records 0-based global
-    sample indices counted from the start of the recorded integration
-    across ``n`` columns per variable (``"negative_peaks"`` when
-    ``n == 1``, or ``"negative_peaks_1"`` through ``"negative_peaks_n"``
-    when ``n > 1``), with ``0`` in unused slots.
+    Requested as ``"negative_peaks[n]"`` in ``output_types``, where
+    ``n`` is the maximum number of negative peaks per window. Record
+    0-based global sample indices counted from the start of the
+    recorded integration across ``n`` columns per variable
+    (``"negative_peaks"`` when ``n == 1``, or ``"negative_peaks_1"``
+    through ``"negative_peaks_n"`` when ``n > 1``), with ``0`` in
+    unused slots.
 
     Notes
     -----
-    Uses ``3 + n`` buffer slots per variable: ``[prev, last_different,
-    peak_counter, peak_1, ..., peak_n]``. Keeps history slots ``prev``
-    and ``last_different`` across window boundaries.
+    The per-variable working buffer has ``3 + n`` slots: ``[prev,
+    last_different, peak_counter, peak_1, ..., peak_n]``. History slots
+    ``prev`` and ``last_different`` persist across window boundaries.
     """
 
     def __init__(self, precision) -> None:
@@ -94,6 +94,10 @@ class NegativePeaks(SummaryMetric):
         ):
             """Check for a local minimum and record its sample index.
 
+            Record ``current_index - 1`` when the previous sample is
+            strictly less than both ``value`` and the last different
+            sample before it.
+
             Parameters
             ----------
             value
@@ -105,12 +109,6 @@ class NegativePeaks(SummaryMetric):
                 0-based global summary-sample counter.
             customisable_variable
                 Maximum number of negative peaks to record per window.
-
-            Notes
-            -----
-            Records ``current_index - 1`` when the previous sample is
-            strictly less than both ``value`` and the last different
-            sample before it.
             """
             npeaks = customisable_variable
             prev = buffer[0]
@@ -150,6 +148,10 @@ class NegativePeaks(SummaryMetric):
         ):
             """Write detected negative peak indices and clear slots.
 
+            Zero the peak counter and recorded peak slots while leaving
+            the history slots ``buffer[0:2]`` intact for the next
+            window.
+
             Parameters
             ----------
             buffer
@@ -161,12 +163,6 @@ class NegativePeaks(SummaryMetric):
                 Number of samples collected in the window (unused).
             customisable_variable
                 Maximum number of negative peaks to write per window.
-
-            Notes
-            -----
-            Zeroes the peak counter and recorded peak slots while
-            leaving the history slots ``buffer[0:2]`` intact for the
-            next window.
             """
             n_peaks = int32(customisable_variable)
             if use_int_view:

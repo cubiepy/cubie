@@ -28,13 +28,14 @@ from cubie.outputhandling.summarymetrics.metrics import (
 class Std(SummaryMetric):
     """Compute the population standard deviation in each summary window.
 
-    Request this metric by including ``"std"`` in ``output_types``.
+    Requested as ``"std"`` in ``output_types``.
 
     Notes
     -----
-    Uses three buffer slots per variable: ``[shift, sum_shifted,
-    sum_sq_shifted]``. Subtracting a shift before accumulating sums
-    reduces cancellation error in the variance calculation.
+    The per-variable working buffer has three slots: ``[shift,
+    sum_shifted, sum_sq_shifted]``. Subtracting a shift before
+    accumulating sums reduces cancellation error in the variance
+    calculation.
     """
 
     def __init__(self, precision) -> None:
@@ -83,6 +84,8 @@ class Std(SummaryMetric):
         ):
             """Accumulate shifted sum and sum of squares for a sample.
 
+            Set the initial shift on sample ``0``.
+
             Parameters
             ----------
             value
@@ -91,8 +94,7 @@ class Std(SummaryMetric):
                 Per-variable working slice storing
                 ``[shift, sum_shifted, sum_sq_shifted]``.
             current_index
-                0-based global summary-sample counter. Sets the initial
-                shift on sample ``0``.
+                0-based global summary-sample counter.
             customisable_variable
                 Metric parameter placeholder (unused).
             """
@@ -122,6 +124,9 @@ class Std(SummaryMetric):
         ):
             """Write the population standard deviation and reset sums.
 
+            Store the window mean in ``buffer[0]`` as the shift for the
+            next window and zero ``buffer[1]`` and ``buffer[2]``.
+
             Parameters
             ----------
             buffer
@@ -133,11 +138,6 @@ class Std(SummaryMetric):
                 Number of samples collected in the window.
             customisable_variable
                 Metric parameter placeholder (unused).
-
-            Notes
-            -----
-            Stores the window mean in ``buffer[0]`` as the shift for
-            the next window and zeroes ``buffer[1]`` and ``buffer[2]``.
             """
             mean_shifted = buffer[1] / summarise_every
             mean_of_squares_shifted = buffer[2] / summarise_every

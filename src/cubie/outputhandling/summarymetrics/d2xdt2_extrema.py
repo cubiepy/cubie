@@ -34,9 +34,10 @@ class D2xdt2Extrema(SummaryMetric):
 
     Notes
     -----
-    Uses four buffer slots per variable: ``[prev_value,
-    prev_prev_value, max_unscaled, min_unscaled]``. Keeps history slots
-    across window boundaries.
+    The per-variable working buffer has four slots: ``[prev_value,
+    prev_prev_value, max_unscaled, min_unscaled]``. History slots
+    ``prev_value`` and ``prev_prev_value`` persist across window
+    boundaries.
     """
 
     def __init__(self, precision) -> None:
@@ -86,6 +87,8 @@ class D2xdt2Extrema(SummaryMetric):
         ):
             """Update running maximum and minimum second differences.
 
+            Skip the first two samples until two prior samples exist.
+
             Parameters
             ----------
             value
@@ -95,8 +98,7 @@ class D2xdt2Extrema(SummaryMetric):
                 ``[prev_value, prev_prev_value, max_unscaled,
                 min_unscaled]``.
             current_index
-                0-based global summary-sample counter. Skips the first
-                two samples until two prior samples exist.
+                0-based global summary-sample counter.
             customisable_variable
                 Metric parameter placeholder (unused).
             """
@@ -136,6 +138,10 @@ class D2xdt2Extrema(SummaryMetric):
         ):
             """Write scaled second-derivative extrema and reset slots.
 
+            Divide ``buffer[2:4]`` by ``sample_summaries_every**2`` and
+            reset ``buffer[2]`` and ``buffer[3]`` to their sentinels,
+            leaving ``buffer[0:2]`` intact for the next window.
+
             Parameters
             ----------
             buffer
@@ -149,13 +155,6 @@ class D2xdt2Extrema(SummaryMetric):
                 Number of samples collected in the window (unused).
             customisable_variable
                 Metric parameter placeholder (unused).
-
-            Notes
-            -----
-            Divides ``buffer[2:4]`` by ``sample_summaries_every**2``
-            and resets ``buffer[2]`` and ``buffer[3]`` to their
-            sentinels, leaving ``buffer[0:2]`` intact for the next
-            window.
             """
             sample_interval_sq = (precision(sample_summaries_every)
                                   * precision(sample_summaries_every))

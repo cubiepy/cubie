@@ -27,15 +27,16 @@ from cubie.outputhandling.summarymetrics.metrics import (
 class D2xdt2Max(SummaryMetric):
     """Track the maximum finite-difference second derivative per window.
 
-    Request this metric by including ``"d2xdt2_max"`` in
-    ``output_types``. Estimates ``d²x/dt²`` using the central difference
+    Requested as ``"d2xdt2_max"`` in ``output_types``. Estimate
+    ``d²x/dt²`` using the central difference
     ``(x[k] - 2*x[k-1] + x[k-2]) / sample_summaries_every**2``.
 
     Notes
     -----
-    Uses three buffer slots per variable: ``[prev_value,
-    prev_prev_value, max_unscaled]``. Keeps history slots across window
-    boundaries and resets ``max_unscaled`` to ``-1.0e30``.
+    The per-variable working buffer has three slots: ``[prev_value,
+    prev_prev_value, max_unscaled]``. History slots ``prev_value`` and
+    ``prev_prev_value`` persist across window boundaries, and
+    ``max_unscaled`` is reset to ``-1.0e30`` after each window.
     """
 
     def __init__(self, precision) -> None:
@@ -84,6 +85,8 @@ class D2xdt2Max(SummaryMetric):
         ):
             """Update the running maximum unscaled second difference.
 
+            Skip the first two samples until two prior samples exist.
+
             Parameters
             ----------
             value
@@ -92,8 +95,7 @@ class D2xdt2Max(SummaryMetric):
                 Per-variable working slice storing
                 ``[prev_value, prev_prev_value, max_unscaled]``.
             current_index
-                0-based global summary-sample counter. Skips the first
-                two samples until two prior samples exist.
+                0-based global summary-sample counter.
             customisable_variable
                 Metric parameter placeholder (unused).
             """
@@ -126,6 +128,10 @@ class D2xdt2Max(SummaryMetric):
         ):
             """Write the scaled maximum second derivative and reset.
 
+            Divide ``buffer[2]`` by ``sample_summaries_every**2`` and
+            reset ``buffer[2]`` to ``-1.0e30``, leaving ``buffer[0:2]``
+            intact for the next window.
+
             Parameters
             ----------
             buffer
@@ -138,12 +144,6 @@ class D2xdt2Max(SummaryMetric):
                 Number of samples collected in the window (unused).
             customisable_variable
                 Metric parameter placeholder (unused).
-
-            Notes
-            -----
-            Divides ``buffer[2]`` by ``sample_summaries_every**2`` and
-            resets ``buffer[2]`` to ``-1.0e30``, leaving ``buffer[0:2]``
-            intact for the next window.
             """
             sample_interval_sq = (precision(sample_summaries_every)
                                   * precision(sample_summaries_every))

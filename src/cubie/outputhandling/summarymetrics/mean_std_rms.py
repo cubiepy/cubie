@@ -34,8 +34,8 @@ class MeanStdRms(SummaryMetric):
 
     Notes
     -----
-    Uses three buffer slots per variable: ``[shift, sum_shifted,
-    sum_sq_shifted]``.
+    The per-variable working buffer has three slots: ``[shift,
+    sum_shifted, sum_sq_shifted]``.
     """
 
     def __init__(self, precision) -> None:
@@ -85,6 +85,8 @@ class MeanStdRms(SummaryMetric):
         ):
             """Accumulate shifted sum and sum of squares for a sample.
 
+            Set the initial shift on sample ``0``.
+
             Parameters
             ----------
             value
@@ -93,8 +95,7 @@ class MeanStdRms(SummaryMetric):
                 Per-variable working slice storing
                 ``[shift, sum_shifted, sum_sq_shifted]``.
             current_index
-                0-based global summary-sample counter. Sets the initial
-                shift on sample ``0``.
+                0-based global summary-sample counter.
             customisable_variable
                 Metric parameter placeholder (unused).
             """
@@ -124,6 +125,9 @@ class MeanStdRms(SummaryMetric):
         ):
             """Write mean, standard deviation, and RMS, then reset sums.
 
+            Store the window mean in ``buffer[0]`` as the shift for the
+            next window and zero ``buffer[1]`` and ``buffer[2]``.
+
             Parameters
             ----------
             buffer
@@ -135,11 +139,6 @@ class MeanStdRms(SummaryMetric):
                 Number of samples collected in the window.
             customisable_variable
                 Metric parameter placeholder (unused).
-
-            Notes
-            -----
-            Stores the window mean in ``buffer[0]`` as the shift for
-            the next window and zeroes ``buffer[1]`` and ``buffer[2]``.
             """
             shift = buffer[0]
             mean_shifted = buffer[1] / summarise_every

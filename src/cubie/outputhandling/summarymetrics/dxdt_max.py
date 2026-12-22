@@ -27,15 +27,16 @@ from cubie.outputhandling.summarymetrics.metrics import (
 class DxdtMax(SummaryMetric):
     """Track the maximum finite-difference first derivative per window.
 
-    Request this metric by including ``"dxdt_max"`` in ``output_types``.
-    Estimates ``dx/dt`` from consecutive summary samples divided by
+    Requested as ``"dxdt_max"`` in ``output_types``. Estimate ``dx/dt``
+    from consecutive summary samples divided by
     ``sample_summaries_every``.
 
     Notes
     -----
-    Uses two buffer slots per variable: ``[prev_value, max_unscaled]``.
-    Keeps ``prev_value`` across window boundaries and resets
-    ``max_unscaled`` to ``-1.0e30`` after each window.
+    The per-variable working buffer has two slots: ``[prev_value,
+    max_unscaled]``. The ``prev_value`` slot persists across window
+    boundaries, and ``max_unscaled`` is reset to ``-1.0e30`` after each
+    window.
     """
 
     def __init__(self, precision) -> None:
@@ -84,6 +85,8 @@ class DxdtMax(SummaryMetric):
         ):
             """Update the running maximum unscaled first difference.
 
+            Skip the first sample until one prior sample exists.
+
             Parameters
             ----------
             value
@@ -92,8 +95,7 @@ class DxdtMax(SummaryMetric):
                 Per-variable working slice storing
                 ``[prev_value, max_unscaled]``.
             current_index
-                0-based global summary-sample counter. Skips the first
-                sample until one prior sample exists.
+                0-based global summary-sample counter.
             customisable_variable
                 Metric parameter placeholder (unused).
             """
@@ -121,6 +123,10 @@ class DxdtMax(SummaryMetric):
         ):
             """Write the scaled maximum derivative and reset its slot.
 
+            Divide ``buffer[1]`` by ``sample_summaries_every`` and reset
+            ``buffer[1]`` to ``-1.0e30``, leaving ``buffer[0]`` intact
+            for the next window.
+
             Parameters
             ----------
             buffer
@@ -132,12 +138,6 @@ class DxdtMax(SummaryMetric):
                 Number of samples collected in the window (unused).
             customisable_variable
                 Metric parameter placeholder (unused).
-
-            Notes
-            -----
-            Divides ``buffer[1]`` by ``sample_summaries_every`` and
-            resets ``buffer[1]`` to ``-1.0e30``, leaving ``buffer[0]``
-            intact for the next window.
             """
             output_array[0] = buffer[1] / precision(sample_summaries_every)
             buffer[1] = precision(-1.0e30)

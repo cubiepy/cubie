@@ -96,6 +96,9 @@ class MetricConfig(CUDAFactoryConfig):
 def register_metric(registry: "SummaryMetrics") -> Callable:
     """Return a decorator that instantiates and registers a metric.
 
+    Instantiate the class immediately when the class definition runs,
+    so importing the metric's module registers it.
+
     Parameters
     ----------
     registry
@@ -107,11 +110,6 @@ def register_metric(registry: "SummaryMetrics") -> Callable:
         Decorator that instantiates the wrapped
         :class:`~cubie.outputhandling.summarymetrics.metrics.SummaryMetric`
         subclass with ``registry.precision`` and registers it.
-
-    Notes
-    -----
-    Instantiates the class immediately when the class definition runs,
-    so importing the metric's module registers it.
     """
 
     def decorator(cls):
@@ -267,8 +265,8 @@ class SummaryMetric(CUDAFactory):
 class SummaryMetrics:
     """Registry and dispatcher for CUDA summary metrics.
 
-    Parses requested metric strings (including bracketed parameters
-    such as ``"peaks[5]"``), validates registrations, and supplies
+    Parse requested metric strings (including bracketed parameters
+    such as ``"peaks[5]"``), validate registrations, and supply
     buffer layouts, legends, and compiled device functions.
 
     Parameters
@@ -334,6 +332,8 @@ class SummaryMetrics:
     def update(self, **kwargs) -> set[str]:
         """Update compile settings on every registered metric.
 
+        Forward settings to each registered metric with ``silent=True``.
+
         Parameters
         ----------
         **kwargs
@@ -345,10 +345,6 @@ class SummaryMetrics:
         -------
         set[str]
             Setting names recognised by at least one registered metric.
-
-        Notes
-        -----
-        Updates each registered metric with ``silent=True``.
         """
         if "precision" in kwargs:
             self.precision = kwargs["precision"]
@@ -437,6 +433,8 @@ class SummaryMetrics:
     def preprocess_request(self, request: list[str]) -> list[str]:
         """Parse parameters, resolve metrics, and validate.
 
+        Warn and skip any metric name that is not registered.
+
         Parameters
         ----------
         request
@@ -448,10 +446,6 @@ class SummaryMetrics:
         list[str]
             Registered metric names after parameter parsing and
             resolution.
-
-        Notes
-        -----
-        Warns and skips any metric name that is not registered.
         """
         clean_request = self.parse_string_for_params(request)
 
@@ -644,6 +638,10 @@ class SummaryMetrics:
     def legend(self, output_types_requested: list[str]) -> list[str]:
         """Return column headings for requested summary metrics.
 
+        Use ``output_names`` directly when declared. Otherwise use the
+        metric name for a single output, or numbered headings
+        (``{name}_1``, ``{name}_2``, ...) for multiple outputs.
+
         Parameters
         ----------
         output_types_requested
@@ -653,13 +651,6 @@ class SummaryMetrics:
         -------
         list[str]
             Column headings for each output element, in order.
-
-        Notes
-        -----
-        Uses ``output_names`` directly when a metric declares them.
-        Otherwise, uses the metric name for a single output, and
-        numbered headings (``{name}_1``, ``{name}_2``, ...) for
-        multiple outputs.
         """
         parsed_request = self.preprocess_request(output_types_requested)
         headings = []
@@ -691,9 +682,9 @@ class SummaryMetrics:
         Returns
         -------
         list[str]
-            One unit-modification string per output element, in order.
-            For multi-output metrics, repeats the metric's template for
-            each element.
+            One unit-modification string per output element, in order,
+            repeating the metric's template for each element of a
+            multi-output metric.
         """
         parsed_request = self.preprocess_request(output_types_requested)
         modifications = []

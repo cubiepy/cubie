@@ -28,13 +28,13 @@ from cubie.outputhandling.summarymetrics.metrics import (
 class RMS(SummaryMetric):
     """Compute the root mean square of sampled values in each window.
 
-    Request this metric by including ``"rms"`` in ``output_types``.
+    Requested as ``"rms"`` in ``output_types``.
 
     Notes
     -----
-    Uses one buffer slot per variable to accumulate the sum of squares,
-    then evaluates ``sqrt(sum_of_squares / summarise_every)`` when
-    saving each window.
+    The per-variable working buffer has one slot for the sum of
+    squares, and ``sqrt(sum_of_squares / summarise_every)`` is written
+    when saving each window.
     """
 
     def __init__(self, precision) -> None:
@@ -83,6 +83,8 @@ class RMS(SummaryMetric):
         ):
             """Add a squared sample to the running sum of squares.
 
+            Zero the accumulator on sample ``0``.
+
             Parameters
             ----------
             value
@@ -91,8 +93,7 @@ class RMS(SummaryMetric):
                 Per-variable working slice storing
                 ``[sum_of_squares]``.
             current_index
-                0-based global summary-sample counter. Zeroes the
-                accumulator on sample ``0``.
+                0-based global summary-sample counter.
             customisable_variable
                 Metric parameter placeholder (unused).
             """

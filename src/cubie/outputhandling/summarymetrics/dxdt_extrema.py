@@ -34,8 +34,9 @@ class DxdtExtrema(SummaryMetric):
 
     Notes
     -----
-    Uses three buffer slots per variable: ``[prev_value, max_unscaled,
-    min_unscaled]``. Keeps ``prev_value`` across window boundaries.
+    The per-variable working buffer has three slots: ``[prev_value,
+    max_unscaled, min_unscaled]``. The ``prev_value`` slot persists
+    across window boundaries.
     """
 
     def __init__(self, precision) -> None:
@@ -85,6 +86,8 @@ class DxdtExtrema(SummaryMetric):
         ):
             """Update running maximum and minimum unscaled differences.
 
+            Skip the first sample until one prior sample exists.
+
             Parameters
             ----------
             value
@@ -93,8 +96,7 @@ class DxdtExtrema(SummaryMetric):
                 Per-variable working slice storing
                 ``[prev_value, max_unscaled, min_unscaled]``.
             current_index
-                0-based global summary-sample counter. Skips the first
-                sample until one prior sample exists.
+                0-based global summary-sample counter.
             customisable_variable
                 Metric parameter placeholder (unused).
             """
@@ -127,6 +129,10 @@ class DxdtExtrema(SummaryMetric):
         ):
             """Write scaled derivative extrema and reset extremum slots.
 
+            Divide ``buffer[1:3]`` by ``sample_summaries_every`` and
+            reset ``buffer[1]`` and ``buffer[2]`` to their sentinels,
+            leaving ``buffer[0]`` intact for the next window.
+
             Parameters
             ----------
             buffer
@@ -139,12 +145,6 @@ class DxdtExtrema(SummaryMetric):
                 Number of samples collected in the window (unused).
             customisable_variable
                 Metric parameter placeholder (unused).
-
-            Notes
-            -----
-            Divides ``buffer[1:3]`` by ``sample_summaries_every`` and
-            resets ``buffer[1]`` and ``buffer[2]`` to their sentinels,
-            leaving ``buffer[0]`` intact for the next window.
             """
             output_array[0] = buffer[1] / precision(sample_summaries_every)
             output_array[1] = buffer[2] / precision(sample_summaries_every)

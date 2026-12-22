@@ -28,12 +28,12 @@ from cubie.outputhandling.summarymetrics.metrics import (
 class Mean(SummaryMetric):
     """Compute the arithmetic mean of sampled values in each window.
 
-    Request this metric by including ``"mean"`` in ``output_types``.
+    Requested as ``"mean"`` in ``output_types``.
 
     Notes
     -----
-    Uses one buffer slot per variable to accumulate the running sum,
-    then divides by the sample count when saving each window.
+    The per-variable working buffer has one slot for the running sum,
+    which is divided by the sample count when saving each window.
     """
 
     def __init__(self, precision) -> None:

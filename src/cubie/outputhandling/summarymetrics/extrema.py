@@ -34,7 +34,8 @@ class Extrema(SummaryMetric):
 
     Notes
     -----
-    Uses two buffer slots per variable: ``[running_max, running_min]``.
+    The per-variable working buffer has two slots: ``[running_max,
+    running_min]``.
     """
 
     def __init__(self, precision) -> None:

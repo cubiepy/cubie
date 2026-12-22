@@ -30,18 +30,18 @@ from cubie.outputhandling.summarymetrics.metrics import (
 class Peaks(SummaryMetric):
     """Record the sample indices of up to ``n`` local maxima per window.
 
-    Request this metric by passing the maximum number of peaks per
-    window in square brackets, such as ``output_types=["peaks[5]"]``.
-    Records 0-based global sample indices counted from the start of the
-    recorded integration across ``n`` columns per variable (``"peaks"``
-    when ``n == 1``, or ``"peaks_1"`` through ``"peaks_n"`` when
-    ``n > 1``), with ``0`` in unused slots.
+    Requested as ``"peaks[n]"`` in ``output_types``, where ``n`` is the
+    maximum number of peaks per window. Record 0-based global sample
+    indices counted from the start of the recorded integration across
+    ``n`` columns per variable (``"peaks"`` when ``n == 1``, or
+    ``"peaks_1"`` through ``"peaks_n"`` when ``n > 1``), with ``0`` in
+    unused slots.
 
     Notes
     -----
-    Uses ``3 + n`` buffer slots per variable: ``[prev, last_different,
-    peak_counter, peak_1, ..., peak_n]``. Keeps history slots ``prev``
-    and ``last_different`` across window boundaries.
+    The per-variable working buffer has ``3 + n`` slots: ``[prev,
+    last_different, peak_counter, peak_1, ..., peak_n]``. History slots
+    ``prev`` and ``last_different`` persist across window boundaries.
     """
 
     def __init__(self, precision) -> None:
@@ -93,6 +93,10 @@ class Peaks(SummaryMetric):
         ):
             """Check for a local maximum and record its sample index.
 
+            Record ``current_index - 1`` when the previous sample is
+            strictly greater than both ``value`` and the last different
+            sample before it.
+
             Parameters
             ----------
             value
@@ -104,12 +108,6 @@ class Peaks(SummaryMetric):
                 0-based global summary-sample counter.
             customisable_variable
                 Maximum number of peaks to record per window.
-
-            Notes
-            -----
-            Records ``current_index - 1`` when the previous sample is
-            strictly greater than both ``value`` and the last different
-            sample before it.
             """
             npeaks = customisable_variable
             prev = buffer[0]
@@ -150,6 +148,10 @@ class Peaks(SummaryMetric):
         ):
             """Write detected peak indices and clear the peak slots.
 
+            Zero the peak counter and recorded peak slots while leaving
+            the history slots ``buffer[0:2]`` intact for the next
+            window.
+
             Parameters
             ----------
             buffer
@@ -161,12 +163,6 @@ class Peaks(SummaryMetric):
                 Number of samples collected in the window (unused).
             customisable_variable
                 Maximum number of peaks to write per window.
-
-            Notes
-            -----
-            Zeroes the peak counter and recorded peak slots while
-            leaving the history slots ``buffer[0:2]`` intact for the
-            next window.
             """
             n_peaks = int32(customisable_variable)
             if use_int_view:

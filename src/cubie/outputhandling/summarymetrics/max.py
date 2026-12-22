@@ -28,12 +28,12 @@ from cubie.outputhandling.summarymetrics.metrics import (
 class Max(SummaryMetric):
     """Track the maximum sampled value in each summary window.
 
-    Request this metric by including ``"max"`` in ``output_types``.
+    Requested as ``"max"`` in ``output_types``.
 
     Notes
     -----
-    Uses one buffer slot per variable and resets it to ``-1.0e30``
-    after each window.
+    The per-variable working buffer has one slot and is reset to
+    ``-1.0e30`` after each window.
     """
 
     def __init__(self, precision) -> None:
