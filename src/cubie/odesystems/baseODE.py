@@ -151,8 +151,8 @@ class BaseODE(CUDAFactory):
     def mass(self) -> Any:
         """System mass matrix, or ``None`` for an identity mass matrix.
 
-        For a DAE, holds the diagonal 0/1 mass matrix produced during
-        structural simplification.
+        For a DAE, this is the diagonal 0/1 mass matrix from structural
+        simplification.
         """
 
         return self._specialiser.mass
