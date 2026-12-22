@@ -368,7 +368,7 @@ See :doc:`results` for each of these options.
     ``summarised_state_indices`` and ``summarised_observable_indices``.
 
     - Default: every state and observable. If you leave
-      ``summarise_variables`` out, cubie summarises the saved variables
+      ``summarise_variables`` out, cubie summarises the saved variables.
 
 **save_every** / **summarise_every** / **sample_summaries_every** — how often to save, summarise and sample.
     See :doc:`timing` for each interval.

@@ -7,9 +7,9 @@ Published Classes
 
 See Also
 --------
-:class:`~cubie.outputhandling.summarymetrics.metrics.SummaryMetric`
+~cubie.outputhandling.summarymetrics.metrics.SummaryMetric
     Abstract base class for summary metrics.
-:data:`~cubie.outputhandling.summarymetrics.summary_metrics`
+~cubie.outputhandling.summarymetrics.summary_metrics
     Global registry where this metric is registered.
 """
 
@@ -92,7 +92,7 @@ class DxdtMax(SummaryMetric):
                 Per-variable working slice storing
                 ``[prev_value, max_unscaled]``.
             current_index
-                0-based global summary-sample counter; skips the first
+                0-based global summary-sample counter. Skips the first
                 sample until one prior sample exists.
             customisable_variable
                 Metric parameter placeholder (unused).

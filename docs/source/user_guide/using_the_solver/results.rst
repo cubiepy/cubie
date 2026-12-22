@@ -110,10 +110,13 @@ between consecutive samples.
 
 For some summary metrics, such as peak locations inside a window, cubie
 records multiple values per window. When you request one of these metrics,
-you put the number of results per window in square brackets after the
-name, like ``"peaks[5]"``, and cubie creates result rows with a numerical
-suffix from ``peaks_1`` through ``peaks_5`` (or the bare name when you ask
-for a single peak). Cubie fills unused slots with ``0``.
+put the number of results per window in square brackets after the name,
+like ``"peaks[5]"``, and cubie creates result rows numbered ``peaks_1``
+through ``peaks_5`` (or the bare name when you ask for a single peak).
+Cubie fills unused slots with ``0``. For ``"peaks[n]"`` and
+``"negative_peaks[n]"``, cubie records 0-based sample indices counted
+from the start of the recorded integration rather than resetting the
+counter at window boundaries.
 
 .. list-table::
    :header-rows: 1
@@ -134,9 +137,9 @@ for a single peak). Cubie fills unused slots with ``0``.
    * - ``"max_magnitude"``
      - Maximum absolute value.
    * - ``"peaks[n]"``
-     - Sample indices of up to ``n`` positive peaks.
+     - 0-based sample indices of up to ``n`` local maxima per window.
    * - ``"negative_peaks[n]"``
-     - Sample indices of up to ``n`` negative peaks.
+     - 0-based sample indices of up to ``n`` local minima per window.
    * - ``"dxdt_max"``
      - Maximum first derivative (finite difference).
    * - ``"dxdt_min"``

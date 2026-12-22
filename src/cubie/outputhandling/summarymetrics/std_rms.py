@@ -7,9 +7,9 @@ Published Classes
 
 See Also
 --------
-:class:`~cubie.outputhandling.summarymetrics.metrics.SummaryMetric`
+~cubie.outputhandling.summarymetrics.metrics.SummaryMetric
     Abstract base class for summary metrics.
-:data:`~cubie.outputhandling.summarymetrics.summary_metrics`
+~cubie.outputhandling.summarymetrics.summary_metrics
     Global registry where this metric is registered.
 """
 
@@ -93,7 +93,7 @@ class StdRms(SummaryMetric):
                 Per-variable working slice storing
                 ``[shift, sum_shifted, sum_sq_shifted]``.
             current_index
-                0-based global summary-sample counter; sets the initial
+                0-based global summary-sample counter. Sets the initial
                 shift on sample ``0``.
             customisable_variable
                 Metric parameter placeholder (unused).
@@ -148,7 +148,8 @@ class StdRms(SummaryMetric):
             variance = mean_of_squares_shifted - (mean_shifted * mean_shifted)
             std = sqrt(variance)
 
-            # RMS: E[X^2] = E[(X-shift)^2] + 2*shift*E[X-shift] + shift^2
+            # RMS: E[X^2] = E[(X-shift)^2] + 2*shift*E[X-shift]
+            #               + shift^2
             mean_of_squares = (
                 mean_of_squares_shifted
                 + precision(2.0) * shift * mean_shifted

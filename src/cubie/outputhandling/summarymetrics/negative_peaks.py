@@ -7,9 +7,9 @@ Published Classes
 
 See Also
 --------
-:class:`~cubie.outputhandling.summarymetrics.metrics.SummaryMetric`
+~cubie.outputhandling.summarymetrics.metrics.SummaryMetric
     Abstract base class for summary metrics.
-:data:`~cubie.outputhandling.summarymetrics.summary_metrics`
+~cubie.outputhandling.summarymetrics.summary_metrics
     Global registry where this metric is registered.
 """
 
@@ -32,16 +32,17 @@ class NegativePeaks(SummaryMetric):
 
     Request this metric by passing the maximum number of negative peaks
     per window in square brackets, such as
-    ``output_types=["negative_peaks[5]"]``. Outputs ``n`` columns per
-    variable (``"negative_peaks"`` when ``n == 1``, or
-    ``"negative_peaks_1"`` through ``"negative_peaks_n"`` when
-    ``n > 1``), with ``0`` in unused slots.
+    ``output_types=["negative_peaks[5]"]``. Records 0-based global
+    sample indices counted from the start of the recorded integration
+    across ``n`` columns per variable (``"negative_peaks"`` when
+    ``n == 1``, or ``"negative_peaks_1"`` through ``"negative_peaks_n"``
+    when ``n > 1``), with ``0`` in unused slots.
 
     Notes
     -----
     Uses ``3 + n`` buffer slots per variable: ``[prev, last_different,
-    peak_counter, peak_1, ..., peak_n]``. History slots ``prev`` and
-    ``last_different`` are kept across window boundaries.
+    peak_counter, peak_1, ..., peak_n]``. Keeps history slots ``prev``
+    and ``last_different`` across window boundaries.
     """
 
     def __init__(self, precision) -> None:

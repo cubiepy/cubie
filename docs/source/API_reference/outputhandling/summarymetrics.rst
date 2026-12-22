@@ -29,19 +29,12 @@ Summary metrics
    summarymetrics/metrics/dxdt_min
    summarymetrics/metrics/d2xdt2_max
    summarymetrics/metrics/d2xdt2_min
-   summarymetrics/metrics/extrema
-   summarymetrics/metrics/mean_std
-   summarymetrics/metrics/std_rms
-   summarymetrics/metrics/mean_std_rms
-   summarymetrics/metrics/dxdt_extrema
-   summarymetrics/metrics/d2xdt2_extrema
 
 Cubie uses ``cubie.outputhandling.summarymetrics`` to register, size, and
 compile the CUDA device functions that compute summary statistics during
 integration. When you import the package, cubie creates the shared
-:data:`summary_metrics` registry and registers the 12 built-in metrics
-along with their internal combined implementations. You can add custom
-metrics by subclassing
+:data:`summary_metrics` registry and registers the 12 built-in metrics.
+Add custom metrics by subclassing
 :class:`~cubie.outputhandling.summarymetrics.metrics.SummaryMetric` and
 decorating the class with :func:`register_metric` (see
 :doc:`/developer_guide/adding_metrics`).
@@ -105,28 +98,3 @@ Built-in metrics
      - Maximum second derivative (central finite difference).
    * - :doc:`D2xdt2Min <summarymetrics/metrics/d2xdt2_min>`
      - Minimum second derivative (central finite difference).
-
-Combined metric implementations
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-Cubie substitutes these internal classes automatically when you request
-their matching individual metrics together. You don't request them directly.
-
-.. list-table::
-   :header-rows: 1
-   :widths: 35 65
-
-   * - Page
-     - Description
-   * - :doc:`Extrema <summarymetrics/metrics/extrema>`
-     - ``max`` and ``min``.
-   * - :doc:`MeanStd <summarymetrics/metrics/mean_std>`
-     - ``mean`` and ``std``.
-   * - :doc:`StdRms <summarymetrics/metrics/std_rms>`
-     - ``std`` and ``rms``.
-   * - :doc:`MeanStdRms <summarymetrics/metrics/mean_std_rms>`
-     - ``mean``, ``std``, and ``rms``.
-   * - :doc:`DxdtExtrema <summarymetrics/metrics/dxdt_extrema>`
-     - ``dxdt_max`` and ``dxdt_min``.
-   * - :doc:`D2xdt2Extrema <summarymetrics/metrics/d2xdt2_extrema>`
-     - ``d2xdt2_max`` and ``d2xdt2_min``.

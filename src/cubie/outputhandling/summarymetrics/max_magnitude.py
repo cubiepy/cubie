@@ -7,9 +7,9 @@ Published Classes
 
 See Also
 --------
-:class:`~cubie.outputhandling.summarymetrics.metrics.SummaryMetric`
+~cubie.outputhandling.summarymetrics.metrics.SummaryMetric
     Abstract base class for summary metrics.
-:data:`~cubie.outputhandling.summarymetrics.summary_metrics`
+~cubie.outputhandling.summarymetrics.summary_metrics
     Global registry where this metric is registered.
 """
 
@@ -29,7 +29,7 @@ from cubie.outputhandling.summarymetrics.metrics import (
 class MaxMagnitude(SummaryMetric):
     """Track the maximum absolute value in each summary window.
 
-    You can request this metric by including ``"max_magnitude"`` in
+    Request this metric by including ``"max_magnitude"`` in
     ``output_types``.
 
     Notes

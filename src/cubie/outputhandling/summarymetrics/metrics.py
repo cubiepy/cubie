@@ -13,8 +13,8 @@ Published Classes
     :meth:`build` to return compiled CUDA device functions.
 
 :class:`SummaryMetrics`
-    Registry and dispatcher for buffer sizing, legends, combined
-    metric substitution, and compiled device functions.
+    Registry and dispatcher for buffer sizing, legends, and compiled
+    device functions.
 
     >>> from numpy import float32
     >>> registry = SummaryMetrics(precision=float32)
@@ -28,9 +28,9 @@ Module-Level Functions
 
 See Also
 --------
-:class:`~cubie.CUDAFactory.CUDAFactory`
+~cubie.CUDAFactory.CUDAFactory
     Base factory for compilation and cache management.
-:mod:`~cubie.outputhandling.summarymetrics`
+cubie.outputhandling.summarymetrics
     Package that creates :data:`summary_metrics` and registers
     built-in metrics.
 """
@@ -89,7 +89,7 @@ class MetricConfig(CUDAFactoryConfig):
 
     @property
     def sample_summaries_every(self) -> float:
-        """Return the time interval between summary samples."""
+        """Time interval between summary samples."""
         return self._sample_summaries_every
 
 
@@ -110,11 +110,12 @@ def register_metric(registry: "SummaryMetrics") -> Callable:
 
     Notes
     -----
-    The decorator instantiates the class immediately when the class
-    definition runs, so importing the metric's module registers it.
+    Instantiates the class immediately when the class definition runs,
+    so importing the metric's module registers it.
     """
 
     def decorator(cls):
+        """Instantiate and register ``cls`` with ``registry``."""
         instance = cls(registry.precision)
         registry.register_metric(instance)
         return cls
@@ -154,8 +155,8 @@ class SummaryMetric(CUDAFactory):
 
     Notes
     -----
-    Your :meth:`build` method must return a :class:`MetricFuncCache`
-    whose device functions have the signatures
+    Implement :meth:`build` to return a :class:`MetricFuncCache` whose
+    device functions have the signatures
     ``update(value, buffer, current_index, customisable_variable)`` and
     ``save(buffer, output_array, summarise_every,
     customisable_variable)``.
@@ -220,7 +221,7 @@ class SummaryMetric(CUDAFactory):
             )
         self.output_names = output_names
 
-        # Instantiate empty settings object for CUDAFactory compatibility
+        # Instantiate settings object for CUDAFactory compatibility.
         self.setup_compile_settings(
             MetricConfig(
                 sample_summaries_every=sample_summaries_every,
@@ -251,31 +252,30 @@ class SummaryMetric(CUDAFactory):
 
     @property
     def update_fn(self) -> Callable:
-        """Return the compiled CUDA device update function."""
+        """Compiled CUDA device update function."""
 
         return self.get_cached_output("update_fn")
 
     @property
     def save_fn(self) -> Callable:
-        """Return the compiled CUDA device save function."""
+        """Compiled CUDA device save function."""
 
         return self.get_cached_output("save_fn")
 
 
 @define
 class SummaryMetrics:
-    """Register metrics and dispatch sizing, legends, and callbacks.
+    """Registry and dispatcher for CUDA summary metrics.
 
     Parses requested metric strings (including bracketed parameters
-    such as ``"peaks[5]"``), substitutes combined metrics when matching
-    individual metrics are requested together, and supplies buffer
-    layouts and compiled device functions.
+    such as ``"peaks[5]"``), validates registrations, and supplies
+    buffer layouts, legends, and compiled device functions.
 
     Parameters
     ----------
     precision
         Floating-point dtype used when registering new metrics and
-        propagated via
+        propagated through
         :meth:`~cubie.outputhandling.summarymetrics.metrics.SummaryMetrics.update`.
     """
 
@@ -319,9 +319,9 @@ class SummaryMetrics:
 
         self._params = {}
         # Define combined metrics registry:
-        # Maps frozenset of individual metrics to the combined metric name
-        # Only combine when ALL constituent parts are requested
-        # This ensures user gets exactly what they requested
+        # Map frozenset of individual metrics to combined metric name.
+        # Only combine when ALL constituent parts are requested.
+        # This ensures the user gets exactly what they requested.
         self._combined_metrics = {
             frozenset(["mean", "std", "rms"]): "mean_std_rms",
             frozenset(["mean", "std"]): "mean_std",
@@ -415,15 +415,14 @@ class SummaryMetrics:
             combined_found = False
             for metric_set, combined_name in sorted_combinations:
                 if metric in metric_set and metric_set.issubset(request):
-                    # Check if combined metric is registered and not already
-                    # used
+                    # Check if combined metric is registered and unused.
                     if (
                         combined_name in self._names
                         and combined_name not in result
                     ):
                         result.append(combined_name)
                         used.update(metric_set)
-                        # Add parameter entry for combined metric (always 0)
+                        # Combined metrics take no bracketed parameter.
                         self._params[combined_name] = 0
                         combined_found = True
                         break
@@ -436,7 +435,7 @@ class SummaryMetrics:
         return result
 
     def preprocess_request(self, request: list[str]) -> list[str]:
-        """Parse parameters, substitute combined metrics, and validate.
+        """Parse parameters, resolve metrics, and validate.
 
         Parameters
         ----------
@@ -448,7 +447,7 @@ class SummaryMetrics:
         -------
         list[str]
             Registered metric names after parameter parsing and
-            combined-metric substitution.
+            resolution.
 
         Notes
         -----
@@ -459,7 +458,7 @@ class SummaryMetrics:
         # Apply combined metric substitutions
         clean_request = self._apply_combined_metrics(clean_request)
 
-        # Validate that all metrics exist and filter out unregistered ones
+        # Validate that all metrics exist and drop unregistered ones.
         validated_request = []
         for metric in clean_request:
             if metric not in self._names:
@@ -473,7 +472,7 @@ class SummaryMetrics:
 
     @property
     def implemented_metrics(self) -> list[str]:
-        """Return the names of all registered summary metrics."""
+        """Names of all registered summary metrics."""
 
         return self._names
 

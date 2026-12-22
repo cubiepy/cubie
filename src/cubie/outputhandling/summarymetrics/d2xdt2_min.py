@@ -7,9 +7,9 @@ Published Classes
 
 See Also
 --------
-:class:`~cubie.outputhandling.summarymetrics.metrics.SummaryMetric`
+~cubie.outputhandling.summarymetrics.metrics.SummaryMetric
     Abstract base class for summary metrics.
-:data:`~cubie.outputhandling.summarymetrics.summary_metrics`
+~cubie.outputhandling.summarymetrics.summary_metrics
     Global registry where this metric is registered.
 """
 
@@ -92,7 +92,7 @@ class D2xdt2Min(SummaryMetric):
                 Per-variable working slice storing
                 ``[prev_value, prev_prev_value, min_unscaled]``.
             current_index
-                0-based global summary-sample counter; skips the first
+                0-based global summary-sample counter. Skips the first
                 two samples until two prior samples exist.
             customisable_variable
                 Metric parameter placeholder (unused).

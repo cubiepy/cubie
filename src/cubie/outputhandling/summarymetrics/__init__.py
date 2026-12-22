@@ -4,7 +4,7 @@ Published Objects
 -----------------
 :data:`summary_metrics`
     Shared :class:`SummaryMetrics` registry for buffer sizing,
-    function dispatch, and combined metric substitution.
+    legends, and device function dispatch.
 
 :func:`register_metric`
     Decorator that instantiates and registers a metric class with a
@@ -12,17 +12,16 @@ Published Objects
 
 See Also
 --------
-:class:`~cubie.outputhandling.summarymetrics.metrics.SummaryMetrics`
+~cubie.outputhandling.summarymetrics.metrics.SummaryMetrics
     Registry class backing :data:`summary_metrics`.
-:class:`~cubie.outputhandling.summarymetrics.metrics.SummaryMetric`
+~cubie.outputhandling.summarymetrics.metrics.SummaryMetric
     Abstract base class for summary metrics.
 
 Notes
 -----
-Importing this package creates :data:`summary_metrics` and registers
-the built-in metrics and their internal combined implementations.
-You can decorate custom metric classes with :func:`register_metric`
-to add them to the registry.
+When you import this package, cubie creates :data:`summary_metrics`
+and registers the built-in metrics. Decorate custom metric classes
+with :func:`register_metric` to add them to the registry.
 """
 
 from cubie.outputhandling.summarymetrics.metrics import (
@@ -31,11 +30,11 @@ from cubie.outputhandling.summarymetrics.metrics import (
 )
 from numpy import float32
 
-# This is the only default datatype in the whole game, look here for type
-# mismatch (unexpected float32)
+# This is the only default datatype in the whole game. Look here for
+# type mismatch (unexpected float32).
 summary_metrics: SummaryMetrics = SummaryMetrics(precision=float32)
 
-# Import each metric once, to register it with the summary_metrics object.
+# Import each metric once to register it with summary_metrics.
 from cubie.outputhandling.summarymetrics import mean  # noqa
 from cubie.outputhandling.summarymetrics import max   # noqa
 from cubie.outputhandling.summarymetrics import rms   # noqa

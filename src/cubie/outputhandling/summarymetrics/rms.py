@@ -7,9 +7,9 @@ Published Classes
 
 See Also
 --------
-:class:`~cubie.outputhandling.summarymetrics.metrics.SummaryMetric`
+~cubie.outputhandling.summarymetrics.metrics.SummaryMetric
     Abstract base class for summary metrics.
-:data:`~cubie.outputhandling.summarymetrics.summary_metrics`
+~cubie.outputhandling.summarymetrics.summary_metrics
     Global registry where this metric is registered.
 """
 
@@ -28,8 +28,7 @@ from cubie.outputhandling.summarymetrics.metrics import (
 class RMS(SummaryMetric):
     """Compute the root mean square of sampled values in each window.
 
-    You can request this metric by including ``"rms"`` in
-    ``output_types``.
+    Request this metric by including ``"rms"`` in ``output_types``.
 
     Notes
     -----
@@ -92,7 +91,7 @@ class RMS(SummaryMetric):
                 Per-variable working slice storing
                 ``[sum_of_squares]``.
             current_index
-                0-based global summary-sample counter; zeroes the
+                0-based global summary-sample counter. Zeroes the
                 accumulator on sample ``0``.
             customisable_variable
                 Metric parameter placeholder (unused).

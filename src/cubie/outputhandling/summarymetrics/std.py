@@ -7,9 +7,9 @@ Published Classes
 
 See Also
 --------
-:class:`~cubie.outputhandling.summarymetrics.metrics.SummaryMetric`
+~cubie.outputhandling.summarymetrics.metrics.SummaryMetric
     Abstract base class for summary metrics.
-:data:`~cubie.outputhandling.summarymetrics.summary_metrics`
+~cubie.outputhandling.summarymetrics.summary_metrics
     Global registry where this metric is registered.
 """
 
@@ -28,8 +28,7 @@ from cubie.outputhandling.summarymetrics.metrics import (
 class Std(SummaryMetric):
     """Compute the population standard deviation in each summary window.
 
-    You can request this metric by including ``"std"`` in
-    ``output_types``.
+    Request this metric by including ``"std"`` in ``output_types``.
 
     Notes
     -----
@@ -92,7 +91,7 @@ class Std(SummaryMetric):
                 Per-variable working slice storing
                 ``[shift, sum_shifted, sum_sq_shifted]``.
             current_index
-                0-based global summary-sample counter; sets the initial
+                0-based global summary-sample counter. Sets the initial
                 shift on sample ``0``.
             customisable_variable
                 Metric parameter placeholder (unused).
