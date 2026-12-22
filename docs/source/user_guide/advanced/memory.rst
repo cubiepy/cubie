@@ -26,7 +26,7 @@ Default Behaviour
 Between calls to :meth:`~cubie.batchsolving.solver.Solver.solve`, cubie
 keeps a :class:`~cubie.batchsolving.solver.Solver`'s GPU buffers allocated
 and reuses them for batches of the same size or smaller. When VRAM is tight
-and you run another solver while an earlier one is idle, cubie frees the
+and you run another solver while an earlier solver is idle, cubie frees the
 idle solver's completed device buffers and reallocates them the next time
 you run that solver. When you finish with a solver, call
 :meth:`~cubie.batchsolving.solver.Solver.close` (or use the solver in a
@@ -55,8 +55,8 @@ manager to ``"active"`` mode and set ``mem_proportion``:
 When you call ``default_memmgr.set_limit_mode("active")``, cubie
 enforces VRAM limits for every solver that uses ``default_memmgr``. In
 ``"active"`` mode, when you leave ``mem_proportion=None`` (the default),
-cubie divides the remaining VRAM equally among every solver that doesn't
-set its own proportion.
+cubie divides the remaining VRAM equally among every solver without a
+``mem_proportion`` of its own.
 
 Automatic Chunking
 ------------------

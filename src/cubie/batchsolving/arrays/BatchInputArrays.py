@@ -12,11 +12,11 @@ Published Classes
 
 See Also
 --------
-:class:`~cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager`
+~cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager
     Abstract base providing allocation and transfer infrastructure.
-:class:`~cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays`
+~cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays
     Counterpart managing output arrays.
-:class:`~cubie.batchsolving.BatchSolverKernel.BatchSolverKernel`
+~cubie.batchsolving.BatchSolverKernel.BatchSolverKernel
     Solver kernel that owns input array managers.
 """
 
@@ -102,7 +102,7 @@ class InputArrayContainer(ArrayContainer):
         ----------
         memory_type
             Backing memory label applied to each slot (``"pinned"``,
-            ``"host"``, or ``"memmap"``); the default is ``"pinned"``.
+            ``"host"``, or ``"memmap"``). Defaults to ``"pinned"``.
 
         Returns
         -------
@@ -134,12 +134,13 @@ class InputArrays(BaseArrayManager):
     Not constructed directly. Solvers create one via :meth:`from_solver`
     to hold initial values, parameters, and driver coefficients.
 
-    C-contiguous NumPy arrays matching the solver's expected shape and
-    precision are read directly without copying. Arrays with a
-    mismatched dtype, memory layout, or shape are copied or cast before
-    solving. Because attached input arrays are read when a solve runs,
-    modifying an already-passed array supplies the updated values on
-    the next solve.
+    Host arrays matching the solver's expected shape and precision are
+    attached directly without copying. Host arrays with a different
+    dtype are cast once into a new C-contiguous array before upload,
+    and arrays with a mismatched shape raise ``ValueError``. Because
+    attached host arrays are read when a solve runs, editing an
+    attached array in place and passing it again supplies the updated
+    values on the next solve.
 
     CUDA device arrays matching the solver's expected shape and dtype
     are used directly on the GPU without copying from the host. Device
@@ -200,7 +201,7 @@ class InputArrays(BaseArrayManager):
     _device_inputs: Dict[str, object] = field(factory=dict, init=False)
 
     def __attrs_post_init__(self) -> None:
-        """Register this manager and initialize memory type labels."""
+        """Register this manager and initialise memory type labels."""
         super().__attrs_post_init__()
         self.host.set_memory_type("pinned")
         self.device.set_memory_type("device")
@@ -213,6 +214,13 @@ class InputArrays(BaseArrayManager):
         driver_coefficients: Optional[NDArray],
     ) -> None:
         """Attach input arrays for a solve and queue GPU allocation.
+
+        Attach a host array whose dtype matches the solver's precision
+        directly without copying, and cast a host array with a different
+        dtype once into a new array. Attach a CUDA device array directly
+        as the kernel input without allocating a managed device buffer
+        or copying from the host, and leave a slot's own managed device
+        buffer in place without re-uploading it when passed back.
 
         Parameters
         ----------
@@ -236,17 +244,6 @@ class InputArrays(BaseArrayManager):
         TypeError
             If a device input array does not match the solver's
             precision.
-
-        Notes
-        -----
-        Attach a host array whose dtype matches the solver's precision
-        directly without copying. Cast a host array with a different
-        dtype once into a new array.
-
-        Attach a CUDA device array directly as the kernel input without
-        allocating a managed device buffer or copying from the host.
-        When a slot's own managed device buffer is passed back, leave
-        it in place without re-uploading it.
         """
         self.update_from_solver(solver_instance)
         if self._fast_path_update(
@@ -362,15 +359,15 @@ class InputArrays(BaseArrayManager):
 
     @property
     def has_device_inputs(self) -> bool:
-        """Return ``True`` if any input is a caller device array."""
+        """Whether any slot holds a caller-supplied device array."""
         return bool(self._device_inputs)
 
     @property
     def initial_values(self) -> ArrayTypes:
-        """Return the initial-value array used in the last run.
+        """Initial-value array used in the last run.
 
-        Returns the CUDA device array when initial values were passed
-        on the device, or the host array otherwise.
+        CUDA device array when initial values were passed on the
+        device, or the host array otherwise.
         """
         return self._device_inputs.get(
             "initial_values", self.host.initial_values.array
@@ -378,10 +375,10 @@ class InputArrays(BaseArrayManager):
 
     @property
     def parameters(self) -> ArrayTypes:
-        """Return the parameter array used in the last run.
+        """Parameter array used in the last run.
 
-        Returns the CUDA device array when parameters were passed on
-        the device, or the host array otherwise.
+        CUDA device array when parameters were passed on the device, or
+        the host array otherwise.
         """
         return self._device_inputs.get(
             "parameters", self.host.parameters.array
@@ -389,23 +386,23 @@ class InputArrays(BaseArrayManager):
 
     @property
     def driver_coefficients(self) -> ArrayTypes:
-        """Return the attached host driver-coefficients array."""
+        """Attached host driver-coefficients array."""
 
         return self.host.driver_coefficients.array
 
     @property
     def device_initial_values(self) -> ArrayTypes:
-        """Return the device initial-values array, or ``None``."""
+        """Device initial-values array, or ``None``."""
         return self.device.initial_values.array
 
     @property
     def device_parameters(self) -> ArrayTypes:
-        """Return the device parameters array, or ``None``."""
+        """Device parameters array, or ``None``."""
         return self.device.parameters.array
 
     @property
     def device_driver_coefficients(self) -> ArrayTypes:
-        """Return the device driver-coefficients array, or ``None``."""
+        """Device driver-coefficients array, or ``None``."""
 
         return self.device.driver_coefficients.array
 
@@ -483,6 +480,9 @@ class InputArrays(BaseArrayManager):
     def initialise(self, chunk_index: int, stream=None) -> None:
         """Copy queued host input arrays for a chunk to the GPU.
 
+        Skip empty host arrays. Copy only the slice for ``chunk_index``
+        along the run axis when the batch is split into chunks.
+
         Parameters
         ----------
         chunk_index
@@ -490,11 +490,6 @@ class InputArrays(BaseArrayManager):
         stream
             CUDA stream for the transfers, or ``None`` to use this
             manager's stream.
-
-        Notes
-        -----
-        Skip empty host arrays. When the batch is split into chunks,
-        copy only the slice for ``chunk_index`` along the run axis.
         """
         if stream is None:
             stream = self._memory_manager.get_stream(self)
@@ -586,6 +581,9 @@ class InputArrays(BaseArrayManager):
     def wait_pending(self, timeout: Optional[float] = None) -> None:
         """Wait for pending background input copies to finish.
 
+        Wait only for staged background transfers tracked by the
+        transfer watcher.
+
         Parameters
         ----------
         timeout
@@ -593,13 +591,14 @@ class InputArrays(BaseArrayManager):
 
         Notes
         -----
-        Wait only for background copies here. Synchronise the CUDA
-        stream separately to wait for direct GPU stream copies.
+        Direct pinned host-to-device copies run on the CUDA stream
+        rather than through the background watcher, so callers
+        synchronise the CUDA stream separately when waiting for them.
         """
         self._transfer_watcher.wait_all(timeout=timeout)
 
     def _invalidate_hook(self) -> None:
-        """Drop device inputs and queue attached host data."""
+        """Drop device buffers and inputs, and queue host uploads."""
         super()._invalidate_hook()
         self._device_inputs.clear()
         self._needs_overwrite.extend(self.host.array_names())

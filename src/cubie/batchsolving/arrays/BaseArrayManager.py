@@ -19,11 +19,11 @@ along the run axis automatically.
 
 See Also
 --------
-:class:`~cubie.batchsolving.arrays.BatchInputArrays.InputArrays`
+~cubie.batchsolving.arrays.BatchInputArrays.InputArrays
     Concrete input array manager.
-:class:`~cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays`
+~cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays
     Concrete output array manager.
-:mod:`cubie.memory`
+cubie.memory
     Memory management infrastructure used for GPU allocation.
 """
 
@@ -131,8 +131,9 @@ class ManagedArray:
     is_chunked
         Whether this array may be split along the ``"run"`` axis.
     array
-        Array slot attribute (defaults to ``None``). Attach backing
-        arrays through the :attr:`array` property.
+        Initial array slot value (replaced with a zero placeholder
+        during initialisation). Attach backing arrays through the
+        :attr:`array` property.
     chunked_shape
         Per-chunk array shape assigned after GPU allocation, or
         ``None``.
@@ -200,7 +201,7 @@ class ManagedArray:
     )
 
     def __attrs_post_init__(self):
-        """Initialize the backing array and run-axis index."""
+        """Initialise the backing array and run-axis index."""
         shape = self.shape
         stride_order = self.stride_order
         defaultshape = shape if shape else (1,) * len(stride_order)
@@ -211,7 +212,7 @@ class ManagedArray:
 
     @property
     def shape(self) -> tuple[Optional[int], ...]:
-        """Return the attached array shape, or ``default_shape``."""
+        """Attached array shape, or ``default_shape`` when unset."""
         if self._array is not None:
             return self._array.shape
         else:
@@ -219,7 +220,7 @@ class ManagedArray:
 
     @property
     def needs_chunked_transfer(self) -> bool:
-        """Return whether ``shape`` differs from ``chunked_shape``."""
+        """Whether ``shape`` differs from ``chunked_shape``."""
         if self.chunked_shape is None:
             return False
         return self.shape != self.chunked_shape
@@ -228,6 +229,11 @@ class ManagedArray:
         self, chunk_index: int
     ) -> Union[ndarray, DeviceNDArrayBase]:
         """Return the slice of this array for ``chunk_index``.
+
+        Return the full array when ``is_chunked`` is ``False``, no
+        ``"run"`` axis is present, or ``chunk_length`` is ``None``.
+        Otherwise slice along the ``"run"`` axis, extending the final
+        chunk to the end of that axis.
 
         Parameters
         ----------
@@ -244,13 +250,6 @@ class ManagedArray:
         ------
         TypeError
             If ``chunk_index`` is not an integer.
-
-        Notes
-        -----
-        When ``is_chunked`` is ``False``, no ``"run"`` axis is present,
-        or ``chunk_length`` is ``None``, this method returns the full
-        array. Otherwise it slices along the ``"run"`` axis, extending
-        the final chunk to the end of that axis.
         """
         # Validate chunk_index type
         if not isinstance(chunk_index, int):
@@ -281,7 +280,7 @@ class ManagedArray:
 
     @property
     def array(self) -> Optional[Union[NDArray, DeviceNDArrayBase]]:
-        """Return the attached array reference, or ``None``."""
+        """Attached array reference, or ``None``."""
         return self._array
 
     @array.setter
@@ -297,7 +296,10 @@ class ManagedArray:
 class ArrayContainer(ABC):
     """Base container grouping :class:`ManagedArray` slots by name.
 
-    Subclassed by ``InputArrayContainer`` and ``OutputArrayContainer``
+    Subclassed by
+    :class:`~cubie.batchsolving.arrays.BatchInputArrays.InputArrayContainer`
+    and
+    :class:`~cubie.batchsolving.arrays.BatchOutputArrays.OutputArrayContainer`
     to hold the host and device slots for a solver. Not instantiated
     directly by users.
     """
@@ -317,6 +319,7 @@ class ArrayContainer(ABC):
         return self._managed_map_cache
 
     def _iter_field_items(self) -> Iterator[tuple[str, ManagedArray]]:
+        """Yield ``(label, managed)`` pairs from the cached slot map."""
         return iter(self._managed_map().items())
 
     def iter_managed_arrays(self) -> Iterator[tuple[str, ManagedArray]]:
@@ -365,6 +368,11 @@ class ArrayContainer(ABC):
         label
             Name of the slot to read.
 
+        Returns
+        -------
+        :class:`numpy.ndarray` or ``DeviceNDArrayBase`` or ``None``
+            Array stored in slot ``label``, or ``None`` if unattached.
+
         Raises
         ------
         AttributeError
@@ -378,8 +386,8 @@ class ArrayContainer(ABC):
     ) -> None:
         """Store ``array`` in slot ``label``.
 
-        Unlike :meth:`attach`, this method raises ``AttributeError``
-        when ``label`` does not exist on this container.
+        Unlike :meth:`attach`, raise ``AttributeError`` when ``label``
+        does not exist on this container.
 
         Parameters
         ----------
@@ -410,7 +418,7 @@ class ArrayContainer(ABC):
 
     @property
     def memory_type(self) -> str:
-        """Return the memory type of the first managed slot."""
+        """Backing memory label of the first managed slot."""
 
         for _, managed in self.iter_managed_arrays():
             return managed.memory_type
@@ -425,9 +433,8 @@ class ArrayContainer(ABC):
     def attach(self, label: str, array: NDArray) -> None:
         """Store ``array`` in slot ``label``, warning if unknown.
 
-        Unlike :meth:`set_array`, this method emits a ``UserWarning``
-        and ignores the call when ``label`` does not exist on this
-        container.
+        Unlike :meth:`set_array`, emit a ``UserWarning`` and ignore the
+        call when ``label`` does not exist on this container.
 
         Parameters
         ----------
@@ -564,13 +571,7 @@ class BaseArrayManager(ABC):
 
     @property
     def _iter_managed_arrays(self) -> Iterator[tuple[str, ManagedArray]]:
-        """Yield ``(label, managed)`` pairs for device then host slots.
-
-        Yields
-        ------
-        tuple[str, ManagedArray]
-            Slot name and metadata wrapper.
-        """
+        """Iterator of ``(label, managed)`` device then host pairs."""
         for label, managed in self.device.iter_managed_arrays():
             yield label, managed
         for label, managed in self.host.iter_managed_arrays():
@@ -695,16 +696,15 @@ class BaseArrayManager(ABC):
     ) -> None:
         """Queue device allocation requests with the memory manager.
 
-        Parameters
-        ----------
-        request
-            Mapping from slot labels to ``ArrayRequest`` objects.
-
-        Notes
-        -----
         Queue each request under this manager's stream group so the
         memory manager can size and chunk all arrays in that group
         together.
+
+        Parameters
+        ----------
+        request
+            Mapping from slot labels to
+            :class:`~cubie.memory.array_requests.ArrayRequest` objects.
         """
         self._memory_manager.queue_request(self, request)
 
@@ -880,6 +880,10 @@ class BaseArrayManager(ABC):
     ) -> None:
         """Attach one host array and record allocation or upload needs.
 
+        Attach ``new_array`` directly without copying and record its
+        backing type when its dtype matches the slot dtype. Cast it
+        once into a new C-contiguous array when its dtype differs.
+
         Parameters
         ----------
         new_array
@@ -896,11 +900,9 @@ class BaseArrayManager(ABC):
 
         Notes
         -----
-        When ``new_array`` matches the slot dtype, attach it directly
-        without copying and record its backing type. When its dtype
-        differs, cast it once into a new array. Because attached input
-        arrays are read when a solve runs, modifying a submitted array
-        between solves uses the updated values on the next solve.
+        Because cubie reads attached host arrays when a solve runs,
+        in-place edits to an attached array take effect when the caller
+        passes that array again on the next solve.
         """
         if new_array is None:
             raise ValueError("New array is None")
@@ -961,7 +963,7 @@ class BaseArrayManager(ABC):
         self._loan = (weakref_ref(owner), arrays, types)
 
     def reclaim_or_release_loan(self) -> None:
-        """Reclaim loaned host buffers if ``owner`` was collected.
+        """Reclaim loaned host buffers if the loan owner was collected.
 
         When the loan owner is still alive, drop the loan record so the
         owner keeps its arrays exclusively, and allocate fresh host
@@ -1050,11 +1052,9 @@ class BaseArrayManager(ABC):
     def allocate(self) -> None:
         """Queue GPU allocation requests for slots marked for update.
 
-        Notes
-        -----
-        Build an ``ArrayRequest`` for every slot queued for
-        reallocation, drop each slot's previous device reference, and
-        submit the requests to the memory manager.
+        Build an :class:`~cubie.memory.array_requests.ArrayRequest` for
+        every slot queued for reallocation, drop each slot's previous
+        device reference, and submit the requests to the memory manager.
         """
         requests = {}
         for array_label in list(set(self._needs_reallocation)):
