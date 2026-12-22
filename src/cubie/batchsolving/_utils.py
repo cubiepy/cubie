@@ -2,7 +2,7 @@
 
 See Also
 --------
-:mod:`cubie.batchsolving`
+cubie.batchsolving
     Parent package exporting batch solving infrastructure.
 """
 

@@ -36,7 +36,7 @@ Cubie recompiles the GPU code when you change any of the following:
 - Floating-point precision (``float32`` vs ``float64``).
 - The integration algorithm or its settings.
 - Output configuration (output types, saved or summarised variables, and
-  whether cubie saves outputs regularly or only at the end).
+  save or summary intervals).
 
 When you change the values of swept parameters, initial values,
 ``duration``, ``settling_time`` or ``t0``, cubie reuses the compiled GPU

@@ -144,12 +144,12 @@ class BaseODE(CUDAFactory):
 
     @property
     def specialiser(self) -> CUDAFactory:
-        """Return the child specialiser factory for this system."""
+        """Child specialiser factory for this system."""
         return self._specialiser
 
     @property
     def mass(self) -> Any:
-        """Return the system's mass matrix, or ``None`` for identity.
+        """System mass matrix, or ``None`` for an identity mass matrix.
 
         For a DAE, holds the diagonal 0/1 mass matrix produced during
         structural simplification.
@@ -159,7 +159,7 @@ class BaseODE(CUDAFactory):
 
     @property
     def mass_diagonal_flags(self) -> tuple:
-        """Return per-state flags for the mass matrix.
+        """Per-state flags for the mass matrix.
 
         Each entry is ``True`` for a differential state and ``False``
         for an algebraic state.
@@ -169,7 +169,7 @@ class BaseODE(CUDAFactory):
 
     @property
     def operation_ordering(self) -> str:
-        """Return the operation-ordering policy for generated code."""
+        """Operation-ordering policy for generated code."""
 
         return self.compile_settings.operation_ordering
 
