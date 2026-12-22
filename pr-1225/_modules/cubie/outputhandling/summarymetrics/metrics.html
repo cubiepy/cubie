@@ -406,6 +406,9 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">register_metric</span><span class="p">(</span><span class="n">registry</span><span class="p">:</span> <span class="s2">"SummaryMetrics"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return a decorator that instantiates and registers a metric.</span>
 
+<span class="sd">    Instantiate the class immediately when the class definition runs,</span>
+<span class="sd">    so importing the metric's module registers it.</span>
+
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    registry</span>
@@ -417,11 +420,6 @@
 <span class="sd">        Decorator that instantiates the wrapped</span>
 <span class="sd">        :class:`~cubie.outputhandling.summarymetrics.metrics.SummaryMetric`</span>
 <span class="sd">        subclass with ``registry.precision`` and registers it.</span>
-
-<span class="sd">    Notes</span>
-<span class="sd">    -----</span>
-<span class="sd">    Instantiates the class immediately when the class definition runs,</span>
-<span class="sd">    so importing the metric's module registers it.</span>
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">decorator</span><span class="p">(</span><span class="bp">cls</span><span class="p">):</span>
@@ -589,8 +587,8 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">SummaryMetrics</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Registry and dispatcher for CUDA summary metrics.</span>
 
-<span class="sd">    Parses requested metric strings (including bracketed parameters</span>
-<span class="sd">    such as ``"peaks[5]"``), validates registrations, and supplies</span>
+<span class="sd">    Parse requested metric strings (including bracketed parameters</span>
+<span class="sd">    such as ``"peaks[5]"``), validate registrations, and supply</span>
 <span class="sd">    buffer layouts, legends, and compiled device functions.</span>
 
 <span class="sd">    Parameters</span>
@@ -658,6 +656,8 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">set</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Update compile settings on every registered metric.</span>
 
+<span class="sd">        Forward settings to each registered metric with ``silent=True``.</span>
+
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        **kwargs</span>
@@ -669,10 +669,6 @@
 <span class="sd">        -------</span>
 <span class="sd">        set[str]</span>
 <span class="sd">            Setting names recognised by at least one registered metric.</span>
-
-<span class="sd">        Notes</span>
-<span class="sd">        -----</span>
-<span class="sd">        Updates each registered metric with ``silent=True``.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="s2">"precision"</span> <span class="ow">in</span> <span class="n">kwargs</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">precision</span> <span class="o">=</span> <span class="n">kwargs</span><span class="p">[</span><span class="s2">"precision"</span><span class="p">]</span>
@@ -770,6 +766,8 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">preprocess_request</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Parse parameters, resolve metrics, and validate.</span>
 
+<span class="sd">        Warn and skip any metric name that is not registered.</span>
+
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        request</span>
@@ -781,10 +779,6 @@
 <span class="sd">        list[str]</span>
 <span class="sd">            Registered metric names after parameter parsing and</span>
 <span class="sd">            resolution.</span>
-
-<span class="sd">        Notes</span>
-<span class="sd">        -----</span>
-<span class="sd">        Warns and skips any metric name that is not registered.</span>
 <span class="sd">        """</span>
         <span class="n">clean_request</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">parse_string_for_params</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
 
@@ -998,6 +992,10 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">legend</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">output_types_requested</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Return column headings for requested summary metrics.</span>
 
+<span class="sd">        Use ``output_names`` directly when declared. Otherwise use the</span>
+<span class="sd">        metric name for a single output, or numbered headings</span>
+<span class="sd">        (``{name}_1``, ``{name}_2``, ...) for multiple outputs.</span>
+
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        output_types_requested</span>
@@ -1007,13 +1005,6 @@
 <span class="sd">        -------</span>
 <span class="sd">        list[str]</span>
 <span class="sd">            Column headings for each output element, in order.</span>
-
-<span class="sd">        Notes</span>
-<span class="sd">        -----</span>
-<span class="sd">        Uses ``output_names`` directly when a metric declares them.</span>
-<span class="sd">        Otherwise, uses the metric name for a single output, and</span>
-<span class="sd">        numbered headings (``{name}_1``, ``{name}_2``, ...) for</span>
-<span class="sd">        multiple outputs.</span>
 <span class="sd">        """</span>
         <span class="n">parsed_request</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">preprocess_request</span><span class="p">(</span><span class="n">output_types_requested</span><span class="p">)</span>
         <span class="n">headings</span> <span class="o">=</span> <span class="p">[]</span>
@@ -1048,9 +1039,9 @@
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        list[str]</span>
-<span class="sd">            One unit-modification string per output element, in order.</span>
-<span class="sd">            For multi-output metrics, repeats the metric's template for</span>
-<span class="sd">            each element.</span>
+<span class="sd">            One unit-modification string per output element, in order,</span>
+<span class="sd">            repeating the metric's template for each element of a</span>
+<span class="sd">            multi-output metric.</span>
 <span class="sd">        """</span>
         <span class="n">parsed_request</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">preprocess_request</span><span class="p">(</span><span class="n">output_types_requested</span><span class="p">)</span>
         <span class="n">modifications</span> <span class="o">=</span> <span class="p">[]</span>

@@ -314,7 +314,7 @@
 compile the CUDA device functions that compute summary statistics during
 integration. When you import the package, cubie creates the shared
 <a class="reference internal" href="summary_metrics.html#cubie.outputhandling.summarymetrics.summary_metrics" title="cubie.outputhandling.summarymetrics.summary_metrics"><code class="xref py py-data docutils literal notranslate"><span class="pre">summary_metrics</span></code></a> registry and registers the 12 built-in metrics.
-Add custom metrics by subclassing
+You can add custom metrics by subclassing
 <a class="reference internal" href="summarymetrics/metrics/summary_metric.html#cubie.outputhandling.summarymetrics.metrics.SummaryMetric" title="cubie.outputhandling.summarymetrics.metrics.SummaryMetric"><code class="xref py py-class docutils literal notranslate"><span class="pre">SummaryMetric</span></code></a> and
 decorating the class with <a class="reference internal" href="register_metric.html#cubie.outputhandling.summarymetrics.register_metric" title="cubie.outputhandling.summarymetrics.register_metric"><code class="xref py py-func docutils literal notranslate"><span class="pre">register_metric()</span></code></a> (see
 <a class="reference internal" href="../../developer_guide/adding_metrics.html"><span class="doc">Adding Summary Metrics</span></a>).</p>

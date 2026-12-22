@@ -334,18 +334,18 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">Peaks</span><span class="p">(</span><span class="n">SummaryMetric</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Record the sample indices of up to ``n`` local maxima per window.</span>
 
-<span class="sd">    Request this metric by passing the maximum number of peaks per</span>
-<span class="sd">    window in square brackets, such as ``output_types=["peaks[5]"]``.</span>
-<span class="sd">    Records 0-based global sample indices counted from the start of the</span>
-<span class="sd">    recorded integration across ``n`` columns per variable (``"peaks"``</span>
-<span class="sd">    when ``n == 1``, or ``"peaks_1"`` through ``"peaks_n"`` when</span>
-<span class="sd">    ``n &gt; 1``), with ``0`` in unused slots.</span>
+<span class="sd">    Requested as ``"peaks[n]"`` in ``output_types``, where ``n`` is the</span>
+<span class="sd">    maximum number of peaks per window. Record 0-based global sample</span>
+<span class="sd">    indices counted from the start of the recorded integration across</span>
+<span class="sd">    ``n`` columns per variable (``"peaks"`` when ``n == 1``, or</span>
+<span class="sd">    ``"peaks_1"`` through ``"peaks_n"`` when ``n &gt; 1``), with ``0`` in</span>
+<span class="sd">    unused slots.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    Uses ``3 + n`` buffer slots per variable: ``[prev, last_different,</span>
-<span class="sd">    peak_counter, peak_1, ..., peak_n]``. Keeps history slots ``prev``</span>
-<span class="sd">    and ``last_different`` across window boundaries.</span>
+<span class="sd">    The per-variable working buffer has ``3 + n`` slots: ``[prev,</span>
+<span class="sd">    last_different, peak_counter, peak_1, ..., peak_n]``. History slots</span>
+<span class="sd">    ``prev`` and ``last_different`` persist across window boundaries.</span>
 <span class="sd">    """</span>
 
 <div class="viewcode-block" id="Peaks.__init__">
@@ -402,6 +402,10 @@
         <span class="p">):</span>
 <span class="w">            </span><span class="sd">"""Check for a local maximum and record its sample index.</span>
 
+<span class="sd">            Record ``current_index - 1`` when the previous sample is</span>
+<span class="sd">            strictly greater than both ``value`` and the last different</span>
+<span class="sd">            sample before it.</span>
+
 <span class="sd">            Parameters</span>
 <span class="sd">            ----------</span>
 <span class="sd">            value</span>
@@ -413,12 +417,6 @@
 <span class="sd">                0-based global summary-sample counter.</span>
 <span class="sd">            customisable_variable</span>
 <span class="sd">                Maximum number of peaks to record per window.</span>
-
-<span class="sd">            Notes</span>
-<span class="sd">            -----</span>
-<span class="sd">            Records ``current_index - 1`` when the previous sample is</span>
-<span class="sd">            strictly greater than both ``value`` and the last different</span>
-<span class="sd">            sample before it.</span>
 <span class="sd">            """</span>
             <span class="n">npeaks</span> <span class="o">=</span> <span class="n">customisable_variable</span>
             <span class="n">prev</span> <span class="o">=</span> <span class="n">buffer</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
@@ -459,6 +457,10 @@
         <span class="p">):</span>
 <span class="w">            </span><span class="sd">"""Write detected peak indices and clear the peak slots.</span>
 
+<span class="sd">            Zero the peak counter and recorded peak slots while leaving</span>
+<span class="sd">            the history slots ``buffer[0:2]`` intact for the next</span>
+<span class="sd">            window.</span>
+
 <span class="sd">            Parameters</span>
 <span class="sd">            ----------</span>
 <span class="sd">            buffer</span>
@@ -470,12 +472,6 @@
 <span class="sd">                Number of samples collected in the window (unused).</span>
 <span class="sd">            customisable_variable</span>
 <span class="sd">                Maximum number of peaks to write per window.</span>
-
-<span class="sd">            Notes</span>
-<span class="sd">            -----</span>
-<span class="sd">            Zeroes the peak counter and recorded peak slots while</span>
-<span class="sd">            leaving the history slots ``buffer[0:2]`` intact for the</span>
-<span class="sd">            next window.</span>
 <span class="sd">            """</span>
             <span class="n">n_peaks</span> <span class="o">=</span> <span class="n">int32</span><span class="p">(</span><span class="n">customisable_variable</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">use_int_view</span><span class="p">:</span>

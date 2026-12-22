@@ -34,7 +34,7 @@ Cubie uses ``cubie.outputhandling.summarymetrics`` to register, size, and
 compile the CUDA device functions that compute summary statistics during
 integration. When you import the package, cubie creates the shared
 :data:`summary_metrics` registry and registers the 12 built-in metrics.
-Add custom metrics by subclassing
+You can add custom metrics by subclassing
 :class:`~cubie.outputhandling.summarymetrics.metrics.SummaryMetric` and
 decorating the class with :func:`register_metric` (see
 :doc:`/developer_guide/adding_metrics`).

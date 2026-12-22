@@ -310,6 +310,8 @@
 <dt class="sig sig-object py" id="cubie.outputhandling.summarymetrics.register_metric">
 <span class="sig-prename descclassname"><span class="pre">cubie.outputhandling.summarymetrics.</span></span><span class="sig-name descname"><span class="pre">register_metric</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">registry</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="summarymetrics/metrics/summary_metrics.html#cubie.outputhandling.summarymetrics.metrics.SummaryMetrics" title="cubie.outputhandling.summarymetrics.metrics.SummaryMetrics"><span class="pre">SummaryMetrics</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a></span></span><a class="reference internal" href="../../_modules/cubie/outputhandling/summarymetrics/metrics.html#register_metric"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.outputhandling.summarymetrics.register_metric" title="Link to this definition"></a></dt>
 <dd><p>Return a decorator that instantiates and registers a metric.</p>
+<p>Instantiate the class immediately when the class definition runs,
+so importing the metric’s module registers it.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>registry</strong> – Registry to add the metric to.</p>
@@ -323,9 +325,6 @@ subclass with <code class="docutils literal notranslate"><span class="pre">regis
 <dd class="field-odd"><p>Callable</p>
 </dd>
 </dl>
-<p class="rubric">Notes</p>
-<p>Instantiates the class immediately when the class definition runs,
-so importing the metric’s module registers it.</p>
 </dd></dl>
 
 </section>

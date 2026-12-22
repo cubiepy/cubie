@@ -312,13 +312,14 @@
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cubie.outputhandling.summarymetrics.dxdt_max.</span></span><span class="sig-name descname"><span class="pre">DxdtMax</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">precision</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/cubie/outputhandling/summarymetrics/dxdt_max.html#DxdtMax"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.outputhandling.summarymetrics.dxdt_max.DxdtMax" title="Link to this definition"></a></dt>
 <dd><p>Bases: <a class="reference internal" href="summary_metric.html#cubie.outputhandling.summarymetrics.metrics.SummaryMetric" title="cubie.outputhandling.summarymetrics.metrics.SummaryMetric"><code class="xref py py-class docutils literal notranslate"><span class="pre">SummaryMetric</span></code></a></p>
 <p>Track the maximum finite-difference first derivative per window.</p>
-<p>Request this metric by including <code class="docutils literal notranslate"><span class="pre">&quot;dxdt_max&quot;</span></code> in <code class="docutils literal notranslate"><span class="pre">output_types</span></code>.
-Estimates <code class="docutils literal notranslate"><span class="pre">dx/dt</span></code> from consecutive summary samples divided by
+<p>Requested as <code class="docutils literal notranslate"><span class="pre">&quot;dxdt_max&quot;</span></code> in <code class="docutils literal notranslate"><span class="pre">output_types</span></code>. Estimate <code class="docutils literal notranslate"><span class="pre">dx/dt</span></code>
+from consecutive summary samples divided by
 <code class="docutils literal notranslate"><span class="pre">sample_summaries_every</span></code>.</p>
 <p class="rubric">Notes</p>
-<p>Uses two buffer slots per variable: <code class="docutils literal notranslate"><span class="pre">[prev_value,</span> <span class="pre">max_unscaled]</span></code>.
-Keeps <code class="docutils literal notranslate"><span class="pre">prev_value</span></code> across window boundaries and resets
-<code class="docutils literal notranslate"><span class="pre">max_unscaled</span></code> to <code class="docutils literal notranslate"><span class="pre">-1.0e30</span></code> after each window.</p>
+<p>The per-variable working buffer has two slots: <code class="docutils literal notranslate"><span class="pre">[prev_value,</span>
+<span class="pre">max_unscaled]</span></code>. The <code class="docutils literal notranslate"><span class="pre">prev_value</span></code> slot persists across window
+boundaries, and <code class="docutils literal notranslate"><span class="pre">max_unscaled</span></code> is reset to <code class="docutils literal notranslate"><span class="pre">-1.0e30</span></code> after each
+window.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.outputhandling.summarymetrics.dxdt_max.DxdtMax.__init__">
 <span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">precision</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../../../_modules/cubie/outputhandling/summarymetrics/dxdt_max.html#DxdtMax.__init__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.outputhandling.summarymetrics.dxdt_max.DxdtMax.__init__" title="Link to this definition"></a></dt>

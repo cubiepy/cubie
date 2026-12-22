@@ -332,13 +332,13 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">RMS</span><span class="p">(</span><span class="n">SummaryMetric</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Compute the root mean square of sampled values in each window.</span>
 
-<span class="sd">    Request this metric by including ``"rms"`` in ``output_types``.</span>
+<span class="sd">    Requested as ``"rms"`` in ``output_types``.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    Uses one buffer slot per variable to accumulate the sum of squares,</span>
-<span class="sd">    then evaluates ``sqrt(sum_of_squares / summarise_every)`` when</span>
-<span class="sd">    saving each window.</span>
+<span class="sd">    The per-variable working buffer has one slot for the sum of</span>
+<span class="sd">    squares, and ``sqrt(sum_of_squares / summarise_every)`` is written</span>
+<span class="sd">    when saving each window.</span>
 <span class="sd">    """</span>
 
 <div class="viewcode-block" id="RMS.__init__">
@@ -392,6 +392,8 @@
         <span class="p">):</span>
 <span class="w">            </span><span class="sd">"""Add a squared sample to the running sum of squares.</span>
 
+<span class="sd">            Zero the accumulator on sample ``0``.</span>
+
 <span class="sd">            Parameters</span>
 <span class="sd">            ----------</span>
 <span class="sd">            value</span>
@@ -400,8 +402,7 @@
 <span class="sd">                Per-variable working slice storing</span>
 <span class="sd">                ``[sum_of_squares]``.</span>
 <span class="sd">            current_index</span>
-<span class="sd">                0-based global summary-sample counter. Zeroes the</span>
-<span class="sd">                accumulator on sample ``0``.</span>
+<span class="sd">                0-based global summary-sample counter.</span>
 <span class="sd">            customisable_variable</span>
 <span class="sd">                Metric parameter placeholder (unused).</span>
 <span class="sd">            """</span>

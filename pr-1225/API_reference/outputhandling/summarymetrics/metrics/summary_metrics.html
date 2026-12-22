@@ -312,8 +312,8 @@
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cubie.outputhandling.summarymetrics.metrics.</span></span><span class="sig-name descname"><span class="pre">SummaryMetrics</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">precision</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><span class="pre">type</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float16</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><span class="pre">type</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float32</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><span class="pre">type</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.html#numpy.dtype" title="(in NumPy v2.5)"><span class="pre">dtype</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float16</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.html#numpy.dtype" title="(in NumPy v2.5)"><span class="pre">dtype</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float32</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.html#numpy.dtype" title="(in NumPy v2.5)"><span class="pre">dtype</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/cubie/outputhandling/summarymetrics/metrics.html#SummaryMetrics"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.outputhandling.summarymetrics.metrics.SummaryMetrics" title="Link to this definition"></a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>Registry and dispatcher for CUDA summary metrics.</p>
-<p>Parses requested metric strings (including bracketed parameters
-such as <code class="docutils literal notranslate"><span class="pre">&quot;peaks[5]&quot;</span></code>), validates registrations, and supplies
+<p>Parse requested metric strings (including bracketed parameters
+such as <code class="docutils literal notranslate"><span class="pre">&quot;peaks[5]&quot;</span></code>), validate registrations, and supply
 buffer layouts, legends, and compiled device functions.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -413,6 +413,9 @@ of the parsed integer parameter.</p></li>
 <dt class="sig sig-object py" id="cubie.outputhandling.summarymetrics.metrics.SummaryMetrics.legend">
 <span class="sig-name descname"><span class="pre">legend</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">output_types_requested</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../../../_modules/cubie/outputhandling/summarymetrics/metrics.html#SummaryMetrics.legend"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.outputhandling.summarymetrics.metrics.SummaryMetrics.legend" title="Link to this definition"></a></dt>
 <dd><p>Return column headings for requested summary metrics.</p>
+<p>Use <code class="docutils literal notranslate"><span class="pre">output_names</span></code> directly when declared. Otherwise use the
+metric name for a single output, or numbered headings
+(<code class="docutils literal notranslate"><span class="pre">{name}_1</span></code>, <code class="docutils literal notranslate"><span class="pre">{name}_2</span></code>, …) for multiple outputs.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>output_types_requested</strong> – Requested metric strings.</p>
@@ -424,11 +427,6 @@ of the parsed integer parameter.</p></li>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>]</p>
 </dd>
 </dl>
-<p class="rubric">Notes</p>
-<p>Uses <code class="docutils literal notranslate"><span class="pre">output_names</span></code> directly when a metric declares them.
-Otherwise, uses the metric name for a single output, and
-numbered headings (<code class="docutils literal notranslate"><span class="pre">{name}_1</span></code>, <code class="docutils literal notranslate"><span class="pre">{name}_2</span></code>, …) for
-multiple outputs.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -508,6 +506,7 @@ suffixes such as <code class="docutils literal notranslate"><span class="pre">&q
 <dt class="sig sig-object py" id="cubie.outputhandling.summarymetrics.metrics.SummaryMetrics.preprocess_request">
 <span class="sig-name descname"><span class="pre">preprocess_request</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">request</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../../../_modules/cubie/outputhandling/summarymetrics/metrics.html#SummaryMetrics.preprocess_request"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.outputhandling.summarymetrics.metrics.SummaryMetrics.preprocess_request" title="Link to this definition"></a></dt>
 <dd><p>Parse parameters, resolve metrics, and validate.</p>
+<p>Warn and skip any metric name that is not registered.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>request</strong> – Metric specification strings, optionally with <code class="docutils literal notranslate"><span class="pre">[param]</span></code>
@@ -521,8 +520,6 @@ resolution.</p>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>]</p>
 </dd>
 </dl>
-<p class="rubric">Notes</p>
-<p>Warns and skips any metric name that is not registered.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -602,9 +599,9 @@ metrics.</p>
 <dd class="field-odd"><p><strong>output_types_requested</strong> – Requested metric strings.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>One unit-modification string per output element, in order.
-For multi-output metrics, repeats the metric’s template for
-each element.</p>
+<dd class="field-even"><p>One unit-modification string per output element, in order,
+repeating the metric’s template for each element of a
+multi-output metric.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>]</p>
@@ -616,6 +613,7 @@ each element.</p>
 <dt class="sig sig-object py" id="cubie.outputhandling.summarymetrics.metrics.SummaryMetrics.update">
 <span class="sig-name descname"><span class="pre">update</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#set" title="(in Python v3.15)"><span class="pre">set</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../../../_modules/cubie/outputhandling/summarymetrics/metrics.html#SummaryMetrics.update"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.outputhandling.summarymetrics.metrics.SummaryMetrics.update" title="Link to this definition"></a></dt>
 <dd><p>Update compile settings on every registered metric.</p>
+<p>Forward settings to each registered metric with <code class="docutils literal notranslate"><span class="pre">silent=True</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>**kwargs</strong> – Compile settings to forward to each registered metric (for
@@ -629,8 +627,6 @@ example, <code class="docutils literal notranslate"><span class="pre">sample_sum
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#set" title="(in Python v3.15)">set</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>]</p>
 </dd>
 </dl>
-<p class="rubric">Notes</p>
-<p>Updates each registered metric with <code class="docutils literal notranslate"><span class="pre">silent=True</span></code>.</p>
 </dd></dl>
 
 <dl class="py method">

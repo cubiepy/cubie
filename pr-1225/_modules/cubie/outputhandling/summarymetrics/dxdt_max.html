@@ -331,15 +331,16 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">DxdtMax</span><span class="p">(</span><span class="n">SummaryMetric</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Track the maximum finite-difference first derivative per window.</span>
 
-<span class="sd">    Request this metric by including ``"dxdt_max"`` in ``output_types``.</span>
-<span class="sd">    Estimates ``dx/dt`` from consecutive summary samples divided by</span>
+<span class="sd">    Requested as ``"dxdt_max"`` in ``output_types``. Estimate ``dx/dt``</span>
+<span class="sd">    from consecutive summary samples divided by</span>
 <span class="sd">    ``sample_summaries_every``.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    Uses two buffer slots per variable: ``[prev_value, max_unscaled]``.</span>
-<span class="sd">    Keeps ``prev_value`` across window boundaries and resets</span>
-<span class="sd">    ``max_unscaled`` to ``-1.0e30`` after each window.</span>
+<span class="sd">    The per-variable working buffer has two slots: ``[prev_value,</span>
+<span class="sd">    max_unscaled]``. The ``prev_value`` slot persists across window</span>
+<span class="sd">    boundaries, and ``max_unscaled`` is reset to ``-1.0e30`` after each</span>
+<span class="sd">    window.</span>
 <span class="sd">    """</span>
 
 <div class="viewcode-block" id="DxdtMax.__init__">
@@ -393,6 +394,8 @@
         <span class="p">):</span>
 <span class="w">            </span><span class="sd">"""Update the running maximum unscaled first difference.</span>
 
+<span class="sd">            Skip the first sample until one prior sample exists.</span>
+
 <span class="sd">            Parameters</span>
 <span class="sd">            ----------</span>
 <span class="sd">            value</span>
@@ -401,8 +404,7 @@
 <span class="sd">                Per-variable working slice storing</span>
 <span class="sd">                ``[prev_value, max_unscaled]``.</span>
 <span class="sd">            current_index</span>
-<span class="sd">                0-based global summary-sample counter. Skips the first</span>
-<span class="sd">                sample until one prior sample exists.</span>
+<span class="sd">                0-based global summary-sample counter.</span>
 <span class="sd">            customisable_variable</span>
 <span class="sd">                Metric parameter placeholder (unused).</span>
 <span class="sd">            """</span>
@@ -430,6 +432,10 @@
         <span class="p">):</span>
 <span class="w">            </span><span class="sd">"""Write the scaled maximum derivative and reset its slot.</span>
 
+<span class="sd">            Divide ``buffer[1]`` by ``sample_summaries_every`` and reset</span>
+<span class="sd">            ``buffer[1]`` to ``-1.0e30``, leaving ``buffer[0]`` intact</span>
+<span class="sd">            for the next window.</span>
+
 <span class="sd">            Parameters</span>
 <span class="sd">            ----------</span>
 <span class="sd">            buffer</span>
@@ -441,12 +447,6 @@
 <span class="sd">                Number of samples collected in the window (unused).</span>
 <span class="sd">            customisable_variable</span>
 <span class="sd">                Metric parameter placeholder (unused).</span>
-
-<span class="sd">            Notes</span>
-<span class="sd">            -----</span>
-<span class="sd">            Divides ``buffer[1]`` by ``sample_summaries_every`` and</span>
-<span class="sd">            resets ``buffer[1]`` to ``-1.0e30``, leaving ``buffer[0]``</span>
-<span class="sd">            intact for the next window.</span>
 <span class="sd">            """</span>
             <span class="n">output_array</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">buffer</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="n">precision</span><span class="p">(</span><span class="n">sample_summaries_every</span><span class="p">)</span>
             <span class="n">buffer</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">precision</span><span class="p">(</span><span class="o">-</span><span class="mf">1.0e30</span><span class="p">)</span>

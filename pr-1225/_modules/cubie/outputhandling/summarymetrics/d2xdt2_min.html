@@ -331,15 +331,16 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">D2xdt2Min</span><span class="p">(</span><span class="n">SummaryMetric</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Track the minimum finite-difference second derivative per window.</span>
 
-<span class="sd">    Request this metric by including ``"d2xdt2_min"`` in</span>
-<span class="sd">    ``output_types``. Estimates ``d²x/dt²`` using the central difference</span>
+<span class="sd">    Requested as ``"d2xdt2_min"`` in ``output_types``. Estimate</span>
+<span class="sd">    ``d²x/dt²`` using the central difference</span>
 <span class="sd">    ``(x[k] - 2*x[k-1] + x[k-2]) / sample_summaries_every**2``.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    Uses three buffer slots per variable: ``[prev_value,</span>
-<span class="sd">    prev_prev_value, min_unscaled]``. Keeps history slots across window</span>
-<span class="sd">    boundaries and resets ``min_unscaled`` to ``1.0e30``.</span>
+<span class="sd">    The per-variable working buffer has three slots: ``[prev_value,</span>
+<span class="sd">    prev_prev_value, min_unscaled]``. History slots ``prev_value`` and</span>
+<span class="sd">    ``prev_prev_value`` persist across window boundaries, and</span>
+<span class="sd">    ``min_unscaled`` is reset to ``1.0e30`` after each window.</span>
 <span class="sd">    """</span>
 
 <div class="viewcode-block" id="D2xdt2Min.__init__">
@@ -393,6 +394,8 @@
         <span class="p">):</span>
 <span class="w">            </span><span class="sd">"""Update the running minimum unscaled second difference.</span>
 
+<span class="sd">            Skip the first two samples until two prior samples exist.</span>
+
 <span class="sd">            Parameters</span>
 <span class="sd">            ----------</span>
 <span class="sd">            value</span>
@@ -401,8 +404,7 @@
 <span class="sd">                Per-variable working slice storing</span>
 <span class="sd">                ``[prev_value, prev_prev_value, min_unscaled]``.</span>
 <span class="sd">            current_index</span>
-<span class="sd">                0-based global summary-sample counter. Skips the first</span>
-<span class="sd">                two samples until two prior samples exist.</span>
+<span class="sd">                0-based global summary-sample counter.</span>
 <span class="sd">            customisable_variable</span>
 <span class="sd">                Metric parameter placeholder (unused).</span>
 <span class="sd">            """</span>
@@ -435,6 +437,10 @@
         <span class="p">):</span>
 <span class="w">            </span><span class="sd">"""Write the scaled minimum second derivative and reset.</span>
 
+<span class="sd">            Divide ``buffer[2]`` by ``sample_summaries_every**2`` and</span>
+<span class="sd">            reset ``buffer[2]`` to ``1.0e30``, leaving ``buffer[0:2]``</span>
+<span class="sd">            intact for the next window.</span>
+
 <span class="sd">            Parameters</span>
 <span class="sd">            ----------</span>
 <span class="sd">            buffer</span>
@@ -447,12 +453,6 @@
 <span class="sd">                Number of samples collected in the window (unused).</span>
 <span class="sd">            customisable_variable</span>
 <span class="sd">                Metric parameter placeholder (unused).</span>
-
-<span class="sd">            Notes</span>
-<span class="sd">            -----</span>
-<span class="sd">            Divides ``buffer[2]`` by ``sample_summaries_every**2`` and</span>
-<span class="sd">            resets ``buffer[2]`` to ``1.0e30``, leaving ``buffer[0:2]``</span>
-<span class="sd">            intact for the next window.</span>
 <span class="sd">            """</span>
             <span class="n">sample_interval_sq</span> <span class="o">=</span> <span class="p">(</span><span class="n">precision</span><span class="p">(</span><span class="n">sample_summaries_every</span><span class="p">)</span>
                                   <span class="o">*</span> <span class="n">precision</span><span class="p">(</span><span class="n">sample_summaries_every</span><span class="p">))</span>

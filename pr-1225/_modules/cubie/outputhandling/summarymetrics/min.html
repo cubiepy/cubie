@@ -331,12 +331,12 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">Min</span><span class="p">(</span><span class="n">SummaryMetric</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Track the minimum sampled value in each summary window.</span>
 
-<span class="sd">    Request this metric by including ``"min"`` in ``output_types``.</span>
+<span class="sd">    Requested as ``"min"`` in ``output_types``.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    Uses one buffer slot per variable and resets it to ``1.0e30``</span>
-<span class="sd">    after each window.</span>
+<span class="sd">    The per-variable working buffer has one slot and is reset to</span>
+<span class="sd">    ``1.0e30`` after each window.</span>
 <span class="sd">    """</span>
 
 <div class="viewcode-block" id="Min.__init__">

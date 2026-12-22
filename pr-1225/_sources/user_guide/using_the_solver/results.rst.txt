@@ -110,10 +110,10 @@ between consecutive samples.
 
 For some summary metrics, such as peak locations inside a window, cubie
 records multiple values per window. When you request one of these metrics,
-put the number of results per window in square brackets after the name,
-like ``"peaks[5]"``, and cubie creates result rows numbered ``peaks_1``
-through ``peaks_5`` (or the bare name when you ask for a single peak).
-Cubie fills unused slots with ``0``. For ``"peaks[n]"`` and
+you put the number of results per window in square brackets after the
+name, like ``"peaks[5]"``, and cubie creates result rows numbered
+``peaks_1`` through ``peaks_5`` (or the bare name when you ask for a
+single peak). Cubie fills unused slots with ``0``. For ``"peaks[n]"`` and
 ``"negative_peaks[n]"``, cubie records 0-based sample indices counted
 from the start of the recorded integration rather than resetting the
 counter at window boundaries.
