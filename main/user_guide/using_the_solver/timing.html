@@ -596,7 +596,7 @@ case cubie widens the other bound to stay clear of yours.</p></li>
 <h3>Update Behaviour<a class="headerlink" href="#update-behaviour" title="Link to this heading"></a></h3>
 <p>When you call <a class="reference internal" href="../../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.update" title="cubie.batchsolving.solver.Solver.update"><code class="xref py py-meth docutils literal notranslate"><span class="pre">update()</span></code></a> to change step parameters
 mid-session, cubie remembers which values you set explicitly and which
-ones it derived for you. Cubie never overrides a value you set, and
+values it derived for you. Cubie never overrides a value you set, and
 recalculates only derived values if they become inconsistent with your
 changes. For example, if you set only <code class="docutils literal notranslate"><span class="pre">dt=0.01</span></code> and later update
 <code class="docutils literal notranslate"><span class="pre">dt=0.001</span></code>, cubie recalculates both bounds around the new <code class="docutils literal notranslate"><span class="pre">dt</span></code>. If

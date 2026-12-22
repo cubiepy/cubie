@@ -317,7 +317,7 @@
 <p>The fastest way to get started is
 <a class="reference internal" href="../../API_reference/batchsolving/solve_ivp.html#cubie.batchsolving.solver.solve_ivp" title="cubie.batchsolving.solver.solve_ivp"><code class="xref py py-func docutils literal notranslate"><span class="pre">solve_ivp()</span></code></a>. For a simple
 system, you can just write the equations straight into this call as strings.
-Here we solve the Lotka–Volterra system for a batch of parameter values:</p>
+Here you solve the Lotka–Volterra system for a batch of parameter values:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">cubie</span><span class="w"> </span><span class="kn">import</span> <span class="n">solve_ivp</span>
 
@@ -389,7 +389,7 @@ some patience. You can set <code class="docutils literal notranslate"><span clas
 progress in your terminal.</p>
 <p>If you want to change a setting in the live solver, you can pass it as a
 keyword argument to the <code class="docutils literal notranslate"><span class="pre">solve</span></code> method, or call
-<a class="reference internal" href="../../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.update" title="cubie.batchsolving.solver.Solver.update"><code class="xref py py-meth docutils literal notranslate"><span class="pre">update()</span></code></a>. Here we tighten <code class="docutils literal notranslate"><span class="pre">rtol</span></code>
+<a class="reference internal" href="../../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.update" title="cubie.batchsolving.solver.Solver.update"><code class="xref py py-meth docutils literal notranslate"><span class="pre">update()</span></code></a>. Here you tighten <code class="docutils literal notranslate"><span class="pre">rtol</span></code>
 with <code class="docutils literal notranslate"><span class="pre">update</span></code>, then pass a tighter <code class="docutils literal notranslate"><span class="pre">atol</span></code> to <code class="docutils literal notranslate"><span class="pre">solve</span></code>:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">solver</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">rtol</span><span class="o">=</span><span class="mf">1e-8</span><span class="p">)</span>
 <span class="n">result_c</span> <span class="o">=</span> <span class="n">solver</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span>
@@ -406,8 +406,8 @@ with <code class="docutils literal notranslate"><span class="pre">update</span><
 <p>To set the integration time and save cadence, see <a class="reference internal" href="timing.html"><span class="doc">Timing Parameters</span></a>. To
 choose an integration algorithm and its step controller, see
 <a class="reference internal" href="../algorithms_and_tuning/choosing_algorithms.html"><span class="doc">Choosing an Algorithm</span></a>. Every other
-setting, from tolerances to output selection, is a keyword argument; see
-<a class="reference internal" href="configuration.html"><span class="doc">Solver Options</span></a> for what each one does.</p>
+setting, from tolerances to output selection, is a keyword argument. See
+<a class="reference internal" href="configuration.html"><span class="doc">Solver Options</span></a> for what each setting does.</p>
 </section>
 </section>
 

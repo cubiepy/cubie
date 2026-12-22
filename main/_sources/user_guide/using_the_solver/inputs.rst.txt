@@ -107,7 +107,7 @@ alternatives:
 You can also pre-build input arrays from dicts with
 :meth:`~cubie.batchsolving.solver.Solver.prepare_grid_arrays` so cubie
 doesn't rebuild the grid on every solve. Cubie sets the swept parameters
-to the keys in your dict and gives each one a row; if you give a
+to the keys in your dict and gives each parameter a row. If you give a
 parameter a single value, cubie fills its entire row with that value. To
 compile a value into the code instead, set it as the parameter's default
 and leave it out of the dict:

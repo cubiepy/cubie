@@ -97,11 +97,11 @@ in ``result.status_messages``.
 
 You have two levers to fix a ``STEP_TOO_SMALL`` exit:
 
-1. Loosen ``atol`` and ``rtol`` to values that the precision and your
-   problem can deliver. If your states span different magnitude scales,
+1. Loosen ``atol`` and ``rtol`` to values that fit your problem and
+   chosen precision. If your states span different magnitude scales,
    pass a vector-valued ``atol`` with one entry per state
    (``atol=np.array([1e-6, 1e-2])``) rather than tightening every state
-   to suit the smallest one.
+   to suit the smallest state.
 2. Lower ``dt_min`` when your system genuinely needs smaller steps, for
    example to resolve a sharp spike at high ``mu``.
 
@@ -115,9 +115,10 @@ Step 4: Add a forcing signal (driver)
 
 In many models you need a time-dependent forcing signal, which cubie
 calls a *driver*. Here you drive the oscillator with a sampled signal,
-as if replaying a measurement. You pass the sampled values in a
-:class:`~cubie.array_interpolator.DriverSamples` dict keyed by driver
-name, together with the matching sample timestamps in ``time``:
+as if replaying a measurement. You package the sampled values in a
+:class:`~cubie.array_interpolator.DriverSamples` object, passing a dict
+keyed by driver name together with the matching sample timestamps in
+``time``:
 
 .. code-block:: python
 

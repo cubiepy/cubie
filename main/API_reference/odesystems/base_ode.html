@@ -412,7 +412,7 @@ an empty
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.odesystems.BaseODE.driver_derivatives">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">driver_derivatives</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cubie.odesystems.BaseODE.driver_derivatives" title="Link to this definition"></a></dt>
-<dd><p>Return <code class="docutils literal notranslate"><span class="pre">(driver_index,</span> <span class="pre">order)</span></code> driver-derivative pairs.</p>
+<dd><p><code class="docutils literal notranslate"><span class="pre">(driver_index,</span> <span class="pre">order)</span></code> driver-derivative pairs.</p>
 <p>Derivatives are stored in this order after the driver values in
 the drivers buffer.</p>
 </dd></dl>
@@ -420,7 +420,7 @@ the drivers buffer.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.odesystems.BaseODE.dxdt_fn">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">dxdt_fn</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a></span><a class="headerlink" href="#cubie.odesystems.BaseODE.dxdt_fn" title="Link to this definition"></a></dt>
-<dd><p>Return the compiled right-hand-side device function.</p>
+<dd><p>Compiled right-hand-side device function.</p>
 <p>Signature: <code class="docutils literal notranslate"><span class="pre">dxdt(state,</span> <span class="pre">parameters,</span> <span class="pre">drivers,</span> <span class="pre">observables,</span> <span class="pre">out,</span>
 <span class="pre">t)</span></code>.</p>
 </dd></dl>
@@ -428,7 +428,7 @@ the drivers buffer.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.odesystems.BaseODE.fixed_parameter_values">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">fixed_parameter_values</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><span class="pre">Dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cubie.odesystems.BaseODE.fixed_parameter_values" title="Link to this definition"></a></dt>
-<dd><p>Return fixed parameter values compiled into the GPU code.</p>
+<dd><p>Fixed parameter values compiled into the GPU code.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -463,7 +463,7 @@ keyword arguments.</p></li>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.odesystems.BaseODE.initial_values">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">initial_values</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="variables.html#cubie.odesystems.variables.ValuedSet" title="cubie.odesystems.variables.ValuedSet"><span class="pre">ValuedSet</span></a></span><a class="headerlink" href="#cubie.odesystems.BaseODE.initial_values" title="Link to this definition"></a></dt>
-<dd><p>Return every state with its default initial value.</p>
+<dd><p>Every state with its default initial value.</p>
 <p>Alias for <a class="reference internal" href="#cubie.odesystems.BaseODE.states" title="cubie.odesystems.BaseODE.states"><code class="xref py py-attr docutils literal notranslate"><span class="pre">states</span></code></a>.</p>
 </dd></dl>
 
@@ -500,25 +500,25 @@ for an algebraic state.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.odesystems.BaseODE.num_drivers">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">num_drivers</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.odesystems.BaseODE.num_drivers" title="Link to this definition"></a></dt>
-<dd><p>Return drivers-buffer length (drivers plus derivatives).</p>
+<dd><p>Drivers-buffer length (drivers plus derivatives).</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.odesystems.BaseODE.num_observables">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">num_observables</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.odesystems.BaseODE.num_observables" title="Link to this definition"></a></dt>
-<dd><p>Return the number of observable variables.</p>
+<dd><p>Number of observable variables.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.odesystems.BaseODE.num_parameters">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">num_parameters</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.odesystems.BaseODE.num_parameters" title="Link to this definition"></a></dt>
-<dd><p>Return the total number of declared parameters.</p>
+<dd><p>Total number of declared parameters.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.odesystems.BaseODE.num_states">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">num_states</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.odesystems.BaseODE.num_states" title="Link to this definition"></a></dt>
-<dd><p>Return the number of state variables.</p>
+<dd><p>Number of state variables.</p>
 </dd></dl>
 
 <dl class="py property">
@@ -538,7 +538,7 @@ for an algebraic state.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.odesystems.BaseODE.observables_fn">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">observables_fn</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a></span><a class="headerlink" href="#cubie.odesystems.BaseODE.observables_fn" title="Link to this definition"></a></dt>
-<dd><p>Return the compiled observables device function.</p>
+<dd><p>Compiled observables device function.</p>
 <p>Signature: <code class="docutils literal notranslate"><span class="pre">get_observables(state,</span> <span class="pre">parameters,</span> <span class="pre">drivers,</span>
 <span class="pre">observables,</span> <span class="pre">t)</span></code>.</p>
 </dd></dl>
@@ -546,7 +546,7 @@ for an algebraic state.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.odesystems.BaseODE.operation_count">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">operation_count</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.odesystems.BaseODE.operation_count" title="Link to this definition"></a></dt>
-<dd><p>Return binary-operator count of <code class="docutils literal notranslate"><span class="pre">dxdt</span></code> and observables.</p>
+<dd><p>Binary-operator count of <code class="docutils literal notranslate"><span class="pre">dxdt</span></code> and observables.</p>
 </dd></dl>
 
 <dl class="py property">
@@ -558,13 +558,13 @@ for an algebraic state.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.odesystems.BaseODE.parameters">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">parameters</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="variables.html#cubie.odesystems.variables.ValuedSet" title="cubie.odesystems.variables.ValuedSet"><span class="pre">ValuedSet</span></a></span><a class="headerlink" href="#cubie.odesystems.BaseODE.parameters" title="Link to this definition"></a></dt>
-<dd><p>Return every declared parameter with its default value.</p>
+<dd><p>Every declared parameter with its default value.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.odesystems.BaseODE.set_default_parameters">
 <span class="sig-name descname"><span class="pre">set_default_parameters</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">values</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Mapping" title="(in Python v3.15)"><span class="pre">Mapping</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/odesystems/baseODE.html#BaseODE.set_default_parameters"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.odesystems.BaseODE.set_default_parameters" title="Link to this definition"></a></dt>
-<dd><p>Replace default parameter values and re-fix non-swept ones.</p>
+<dd><p>Replace default values and re-fix non-swept parameters.</p>
 <p>Every parameter that is not currently swept is compiled at its
 updated default value.</p>
 <dl class="field-list simple">
@@ -616,7 +616,8 @@ their defaults. Any parameter neither in <code class="docutils literal notransla
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.odesystems.BaseODE.sizes">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">sizes</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="system_sizes.html#cubie.odesystems.SystemSizes" title="cubie.odesystems.ODEData.SystemSizes"><span class="pre">SystemSizes</span></a></span><a class="headerlink" href="#cubie.odesystems.BaseODE.sizes" title="Link to this definition"></a></dt>
-<dd><p>Return the <a class="reference internal" href="system_sizes.html#cubie.odesystems.SystemSizes" title="cubie.odesystems.SystemSizes"><code class="xref py py-class docutils literal notranslate"><span class="pre">SystemSizes</span></code></a> counts for this build.</p>
+<dd><p>Variable and buffer counts for this build.</p>
+<p>See <a class="reference internal" href="system_sizes.html#cubie.odesystems.SystemSizes" title="cubie.odesystems.ODEData.SystemSizes"><code class="xref py py-class docutils literal notranslate"><span class="pre">SystemSizes</span></code></a>.</p>
 </dd></dl>
 
 <dl class="py property">
@@ -628,20 +629,20 @@ their defaults. Any parameter neither in <code class="docutils literal notransla
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.odesystems.BaseODE.states">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">states</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="variables.html#cubie.odesystems.variables.ValuedSet" title="cubie.odesystems.variables.ValuedSet"><span class="pre">ValuedSet</span></a></span><a class="headerlink" href="#cubie.odesystems.BaseODE.states" title="Link to this definition"></a></dt>
-<dd><p>Return every state with its default initial value.</p>
+<dd><p>Every state with its default initial value.</p>
 <p>States without an explicit initial value default to <code class="docutils literal notranslate"><span class="pre">0.0</span></code>.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.odesystems.BaseODE.swept_parameters">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">swept_parameters</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cubie.odesystems.BaseODE.swept_parameters" title="Link to this definition"></a></dt>
-<dd><p>Return swept parameter names in parameter-array row order.</p>
+<dd><p>Swept parameter names in parameter-array row order.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.odesystems.BaseODE.swept_set">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">swept_set</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="variables.html#cubie.odesystems.variables.ValuedSet" title="cubie.odesystems.variables.ValuedSet"><span class="pre">ValuedSet</span></a></span><a class="headerlink" href="#cubie.odesystems.BaseODE.swept_set" title="Link to this definition"></a></dt>
-<dd><p>Return swept parameters and their defaults in row order.</p>
+<dd><p>Swept parameters and their defaults in row order.</p>
 </dd></dl>
 
 </dd></dl>

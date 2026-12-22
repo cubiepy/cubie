@@ -318,11 +318,11 @@
 
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
-<span class="sd">:class:`~cubie.CUDAFactory.CUDAFactoryConfig`</span>
+<span class="sd">~cubie.CUDAFactory.CUDAFactoryConfig</span>
 <span class="sd">    Parent class for compile-critical configuration.</span>
-<span class="sd">:class:`~cubie.outputhandling.output_config.OutputCompileFlags`</span>
+<span class="sd">~cubie.outputhandling.output_config.OutputCompileFlags</span>
 <span class="sd">    Source flags from which ``ActiveOutputs`` is derived.</span>
-<span class="sd">:class:`~cubie.batchsolving.BatchSolverKernel.BatchSolverKernel`</span>
+<span class="sd">~cubie.batchsolving.BatchSolverKernel.BatchSolverKernel</span>
 <span class="sd">    Consumer of this configuration.</span>
 <span class="sd">"""</span>
 
@@ -437,10 +437,10 @@
 <span class="sd">    cache_enabled</span>
 <span class="sd">        Whether the compiled kernel persists to a disk cache.</span>
 <span class="sd">    max_cache_entries</span>
-<span class="sd">        Entries kept per cache directory before LRU eviction; ``0``</span>
+<span class="sd">        Entries kept per cache directory before LRU eviction. ``0``</span>
 <span class="sd">        disables eviction.</span>
 <span class="sd">    cache_dir</span>
-<span class="sd">        Cache directory; ``None`` uses the shared cache root.</span>
+<span class="sd">        Cache directory. ``None`` uses the shared cache root.</span>
 <span class="sd">    """</span>
 
     <span class="n">cache_enabled</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">attrs</span><span class="o">.</span><span class="n">field</span><span class="p">(</span>
@@ -511,7 +511,7 @@
 <span class="sd">        Boolean compile-time controls for output features.</span>
 <span class="sd">    max_registers</span>
 <span class="sd">        Per-thread register cap passed to ``cuda.jit``. When ``None``,</span>
-<span class="sd">        the CUDA compiler chooses register allocation; setting a cap</span>
+<span class="sd">        the CUDA compiler chooses register allocation. Setting a cap</span>
 <span class="sd">        trades register spills for higher occupancy.</span>
 <span class="sd">    coefficients_shape</span>
 <span class="sd">        Driver-coefficient layout ``(num_segments, num_drivers,</span>

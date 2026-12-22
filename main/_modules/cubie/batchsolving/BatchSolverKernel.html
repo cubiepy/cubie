@@ -326,13 +326,13 @@
 
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
-<span class="sd">:class:`~cubie.batchsolving.solver.Solver`</span>
+<span class="sd">~cubie.batchsolving.solver.Solver</span>
 <span class="sd">    User-facing API that delegates to this kernel.</span>
-<span class="sd">:class:`~cubie.integrators.SingleIntegratorRun.SingleIntegratorRun`</span>
+<span class="sd">~cubie.integrators.SingleIntegratorRun.SingleIntegratorRun</span>
 <span class="sd">    Generates the compiled loop function consumed by the kernel.</span>
-<span class="sd">:class:`~cubie.batchsolving.arrays.BatchInputArrays.InputArrays`</span>
+<span class="sd">~cubie.batchsolving.arrays.BatchInputArrays.InputArrays</span>
 <span class="sd">    Input array manager owned by the kernel.</span>
-<span class="sd">:class:`~cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays`</span>
+<span class="sd">~cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays</span>
 <span class="sd">    Output array manager owned by the kernel.</span>
 <span class="sd">"""</span>
 
@@ -491,7 +491,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">time_scalars</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">floating</span><span class="p">,</span> <span class="n">floating</span><span class="p">,</span> <span class="n">floating</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return duration, warmup, and t0 cast to the run precision."""</span>
+<span class="w">        </span><span class="sd">"""Duration, warmup, and t0 cast to the run precision."""</span>
         <span class="k">return</span> <span class="p">(</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">precision</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">duration</span><span class="p">),</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">precision</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">warmup</span><span class="p">),</span>
@@ -1322,10 +1322,10 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        blocksize</span>
-<span class="sd">            Requested CUDA block size; ``None`` uses the ``blocksize``</span>
+<span class="sd">            Requested CUDA block size. ``None`` uses the ``blocksize``</span>
 <span class="sd">            setting, or the automatic launch when that is unset.</span>
 <span class="sd">        runs</span>
-<span class="sd">            Runs in the launch; ``None`` sizes a full block.</span>
+<span class="sd">            Runs in the launch. ``None`` sizes a full block.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -1399,7 +1399,7 @@
 <span class="sd">        blocksizes</span>
 <span class="sd">            Block sizes to consider.</span>
 <span class="sd">        runs</span>
-<span class="sd">            Runs in the launch; ``None`` sizes a full block.</span>
+<span class="sd">            Runs in the launch. ``None`` sizes a full block.</span>
 <span class="sd">        """</span>
         <span class="n">shapes</span> <span class="o">=</span> <span class="p">{}</span>
         <span class="k">for</span> <span class="n">blocksize</span> <span class="ow">in</span> <span class="n">blocksizes</span><span class="p">:</span>
@@ -2353,7 +2353,10 @@
 <div class="viewcode-block" id="BatchSolverKernel._resident_input">
 <a class="viewcode-back" href="../../../API_reference/batchsolving/batch_solver_kernel.html#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel._resident_input">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_resident_input</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Device input ``name``; raises ValueError after a chunked run."""</span>
+<span class="w">        </span><span class="sd">"""Return device input ``name`` from the last single-chunk run.</span>
+
+<span class="sd">        Raises ``ValueError`` after a chunked run.</span>
+<span class="sd">        """</span>
         <span class="n">array</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">input_arrays</span><span class="p">,</span> <span class="s2">"device_"</span> <span class="o">+</span> <span class="n">name</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">array</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">run_params</span><span class="o">.</span><span class="n">num_chunks</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>

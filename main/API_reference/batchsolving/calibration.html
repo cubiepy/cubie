@@ -335,8 +335,8 @@ the solver’s configured samples.</p></li>
 Only used when dict inputs trigger grid construction.</p></li>
 <li><p><strong>apply</strong> – Apply the winner’s configuration to <code class="docutils literal notranslate"><span class="pre">parent</span></code> when <code class="docutils literal notranslate"><span class="pre">True</span></code>.</p></li>
 <li><p><strong>verbose</strong> – Print per-candidate progress lines.</p></li>
-<li><p><strong>auto_size</strong> – Race a batch sized for <code class="docutils literal notranslate"><span class="pre">target_ms</span></code> solves at <code class="docutils literal notranslate"><span class="pre">duration</span></code>;
-<code class="docutils literal notranslate"><span class="pre">False</span></code> races the given batch.</p></li>
+<li><p><strong>auto_size</strong> – Whether to race a batch sized for <code class="docutils literal notranslate"><span class="pre">target_ms</span></code> solves at
+<code class="docutils literal notranslate"><span class="pre">duration</span></code>. When <code class="docutils literal notranslate"><span class="pre">False</span></code>, the given batch is used.</p></li>
 <li><p><strong>waves</strong> – Waves of the most concurrent candidate the batch starts at.</p></li>
 <li><p><strong>target_ms</strong> – Kernel milliseconds per timed solve the batch is sized for.</p></li>
 <li><p><strong>max_parallel</strong> – Maximum compilations to run in parallel.</p></li>
@@ -447,7 +447,7 @@ was applied.</p></li>
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>label</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Human-readable identifier shown in reports.</p></li>
-<li><p><strong>family</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Algorithm family key (<code class="docutils literal notranslate"><span class="pre">&quot;erk&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;dirk&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;firk&quot;</span></code>, or
+<li><p><strong>family</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Algorithm group key (<code class="docutils literal notranslate"><span class="pre">&quot;erk&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;dirk&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;firk&quot;</span></code>, or
 <code class="docutils literal notranslate"><span class="pre">&quot;rosenbrock&quot;</span></code>).</p></li>
 <li><p><strong>algorithm</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Tableau alias passed to the solver as <code class="docutils literal notranslate"><span class="pre">algorithm</span></code>.</p></li>
 <li><p><strong>settings</strong> (<em>Tuple</em><em>[</em><em>Tuple</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>Any</em><em>]</em><em>, </em><em>...</em><em>]</em>) – (name, value) pairs of solver keyword overrides.</p></li>

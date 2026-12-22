@@ -401,6 +401,9 @@ from a non-empty response.</p>
 <dt class="sig sig-object py" id="cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager._update_host_array">
 <span class="sig-name descname"><span class="pre">_update_host_array</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">new_array</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">NDArray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">current_array</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">NDArray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">label</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/arrays/BaseArrayManager.html#BaseArrayManager._update_host_array"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager._update_host_array" title="Link to this definition"></a></dt>
 <dd><p>Attach one host array and record allocation or upload needs.</p>
+<p>Attach <code class="docutils literal notranslate"><span class="pre">new_array</span></code> directly without copying and record its
+backing type when its dtype matches the slot dtype. Cast it
+once into a new C-contiguous array when its dtype differs.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -414,21 +417,18 @@ from a non-empty response.</p>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p>When <code class="docutils literal notranslate"><span class="pre">new_array</span></code> matches the slot dtype, attach it directly
-without copying and record its backing type. When its dtype
-differs, cast it once into a new array. Because attached input
-arrays are read when a solve runs, modifying a submitted array
-between solves uses the updated values on the next solve.</p>
+<p>Because cubie reads attached host arrays when a solve runs,
+in-place edits to an attached array take effect when the caller
+passes that array again on the next solve.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager.allocate">
 <span class="sig-name descname"><span class="pre">allocate</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/arrays/BaseArrayManager.html#BaseArrayManager.allocate"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager.allocate" title="Link to this definition"></a></dt>
 <dd><p>Queue GPU allocation requests for slots marked for update.</p>
-<p class="rubric">Notes</p>
-<p>Build an <code class="docutils literal notranslate"><span class="pre">ArrayRequest</span></code> for every slot queued for
-reallocation, drop each slot’s previous device reference, and
-submit the requests to the memory manager.</p>
+<p>Build an <a class="reference internal" href="../memory/array_request.html#cubie.memory.array_requests.ArrayRequest" title="cubie.memory.array_requests.ArrayRequest"><code class="xref py py-class docutils literal notranslate"><span class="pre">ArrayRequest</span></code></a> for
+every slot queued for reallocation, drop each slot’s previous
+device reference, and submit the requests to the memory manager.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -570,7 +570,7 @@ fresh host buffers for the next solve.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager.reclaim_or_release_loan">
 <span class="sig-name descname"><span class="pre">reclaim_or_release_loan</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/arrays/BaseArrayManager.html#BaseArrayManager.reclaim_or_release_loan"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager.reclaim_or_release_loan" title="Link to this definition"></a></dt>
-<dd><p>Reclaim loaned host buffers if <code class="docutils literal notranslate"><span class="pre">owner</span></code> was collected.</p>
+<dd><p>Reclaim loaned host buffers if the loan owner was collected.</p>
 <p>When the loan owner is still alive, drop the loan record so the
 owner keeps its arrays exclusively, and allocate fresh host
 buffers on the next transfer. When the owner has been garbage
@@ -588,15 +588,15 @@ except any memmap buffer the owner closed.</p>
 <dt class="sig sig-object py" id="cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager.request_allocation">
 <span class="sig-name descname"><span class="pre">request_allocation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">request</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="../memory/array_request.html#cubie.memory.array_requests.ArrayRequest" title="cubie.memory.array_requests.ArrayRequest"><span class="pre">ArrayRequest</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/arrays/BaseArrayManager.html#BaseArrayManager.request_allocation"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager.request_allocation" title="Link to this definition"></a></dt>
 <dd><p>Queue device allocation requests with the memory manager.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>request</strong> – Mapping from slot labels to <code class="docutils literal notranslate"><span class="pre">ArrayRequest</span></code> objects.</p>
-</dd>
-</dl>
-<p class="rubric">Notes</p>
 <p>Queue each request under this manager’s stream group so the
 memory manager can size and chunk all arrays in that group
 together.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>request</strong> – Mapping from slot labels to
+<a class="reference internal" href="../memory/array_request.html#cubie.memory.array_requests.ArrayRequest" title="cubie.memory.array_requests.ArrayRequest"><code class="xref py py-class docutils literal notranslate"><span class="pre">ArrayRequest</span></code></a> objects.</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py method">

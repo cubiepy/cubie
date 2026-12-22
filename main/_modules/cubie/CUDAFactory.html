@@ -1308,7 +1308,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">cache_valid</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""bool: ``True`` if cached outputs are up to date."""</span>
+<span class="w">        </span><span class="sd">"""Whether cached outputs are up to date."""</span>
 
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_cache_valid</span>
 
@@ -1324,7 +1324,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">jit_kwargs</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""``cuda.jit`` keyword arguments rendered from :class:`JITFlags`."""</span>
+<span class="w">        </span><span class="sd">"""Keyword arguments for ``cuda.jit`` from ``JITFlags``."""</span>
         <span class="k">return</span> <span class="n">get_jit_kwargs</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">jit_flags</span><span class="p">)</span>
 
 <div class="viewcode-block" id="CUDAFactory.update_compile_settings">

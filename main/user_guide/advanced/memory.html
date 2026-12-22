@@ -333,7 +333,7 @@ GPU with other work or run several solvers side by side.</p>
 <p>Between calls to <a class="reference internal" href="../../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.solve" title="cubie.batchsolving.solver.Solver.solve"><code class="xref py py-meth docutils literal notranslate"><span class="pre">solve()</span></code></a>, cubie
 keeps a <a class="reference internal" href="../../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver" title="cubie.batchsolving.solver.Solver"><code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code></a>’s GPU buffers allocated
 and reuses them for batches of the same size or smaller. When VRAM is tight
-and you run another solver while an earlier one is idle, cubie frees the
+and you run another solver while an earlier solver is idle, cubie frees the
 idle solver’s completed device buffers and reallocates them the next time
 you run that solver. When you finish with a solver, call
 <a class="reference internal" href="../../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.close" title="cubie.batchsolving.solver.Solver.close"><code class="xref py py-meth docutils literal notranslate"><span class="pre">close()</span></code></a> (or use the solver in a
@@ -358,8 +358,8 @@ manager to <code class="docutils literal notranslate"><span class="pre">&quot;ac
 <p>When you call <code class="docutils literal notranslate"><span class="pre">default_memmgr.set_limit_mode(&quot;active&quot;)</span></code>, cubie
 enforces VRAM limits for every solver that uses <code class="docutils literal notranslate"><span class="pre">default_memmgr</span></code>. In
 <code class="docutils literal notranslate"><span class="pre">&quot;active&quot;</span></code> mode, when you leave <code class="docutils literal notranslate"><span class="pre">mem_proportion=None</span></code> (the default),
-cubie divides the remaining VRAM equally among every solver that doesn’t
-set its own proportion.</p>
+cubie divides the remaining VRAM equally among every solver without a
+<code class="docutils literal notranslate"><span class="pre">mem_proportion</span></code> of its own.</p>
 </section>
 <section id="automatic-chunking">
 <h2>Automatic Chunking<a class="headerlink" href="#automatic-chunking" title="Link to this heading"></a></h2>

@@ -331,8 +331,9 @@ chunking. Not instantiated directly by users.</p>
 <li><p><strong>memory_type</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Backing memory label: <code class="docutils literal notranslate"><span class="pre">&quot;device&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;pinned&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;host&quot;</span></code>,
 or <code class="docutils literal notranslate"><span class="pre">&quot;memmap&quot;</span></code>.</p></li>
 <li><p><strong>is_chunked</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Whether this array may be split along the <code class="docutils literal notranslate"><span class="pre">&quot;run&quot;</span></code> axis.</p></li>
-<li><p><strong>array</strong> – Array slot attribute (defaults to <code class="docutils literal notranslate"><span class="pre">None</span></code>). Attach backing
-arrays through the <a class="reference internal" href="#cubie.batchsolving.arrays.BaseArrayManager.ManagedArray.array" title="cubie.batchsolving.arrays.BaseArrayManager.ManagedArray.array"><code class="xref py py-attr docutils literal notranslate"><span class="pre">array</span></code></a> property.</p></li>
+<li><p><strong>array</strong> – Initial array slot value (replaced with a zero placeholder
+during initialisation). Attach backing arrays through the
+<a class="reference internal" href="#cubie.batchsolving.arrays.BaseArrayManager.ManagedArray.array" title="cubie.batchsolving.arrays.BaseArrayManager.ManagedArray.array"><code class="xref py py-attr docutils literal notranslate"><span class="pre">array</span></code></a> property.</p></li>
 <li><p><strong>chunked_shape</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>...</em><em>] </em><em>| </em><em>None</em>) – Per-chunk array shape assigned after GPU allocation, or
 <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
 <li><p><strong>chunk_length</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> | </em><em>None</em>) – Number of runs per chunk along the <code class="docutils literal notranslate"><span class="pre">&quot;run&quot;</span></code> axis, or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
@@ -344,13 +345,17 @@ arrays through the <a class="reference internal" href="#cubie.batchsolving.array
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.arrays.BaseArrayManager.ManagedArray.array">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">array</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">FakeCUDAArray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.batchsolving.arrays.BaseArrayManager.ManagedArray.array" title="Link to this definition"></a></dt>
-<dd><p>Return the attached array reference, or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+<dd><p>Attached array reference, or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.batchsolving.arrays.BaseArrayManager.ManagedArray.chunk_slice">
 <span class="sig-name descname"><span class="pre">chunk_slice</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">chunk_index</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">FakeCUDAArray</span></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/arrays/BaseArrayManager.html#ManagedArray.chunk_slice"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.batchsolving.arrays.BaseArrayManager.ManagedArray.chunk_slice" title="Link to this definition"></a></dt>
 <dd><p>Return the slice of this array for <code class="docutils literal notranslate"><span class="pre">chunk_index</span></code>.</p>
+<p>Return the full array when <code class="docutils literal notranslate"><span class="pre">is_chunked</span></code> is <code class="docutils literal notranslate"><span class="pre">False</span></code>, no
+<code class="docutils literal notranslate"><span class="pre">&quot;run&quot;</span></code> axis is present, or <code class="docutils literal notranslate"><span class="pre">chunk_length</span></code> is <code class="docutils literal notranslate"><span class="pre">None</span></code>.
+Otherwise slice along the <code class="docutils literal notranslate"><span class="pre">&quot;run&quot;</span></code> axis, extending the final
+chunk to the end of that axis.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>chunk_index</strong> – Zero-based index of the chunk to slice.</p>
@@ -366,23 +371,18 @@ when chunking is inactive.</p>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">chunk_index</span></code> is not an integer.</p>
 </dd>
 </dl>
-<p class="rubric">Notes</p>
-<p>When <code class="docutils literal notranslate"><span class="pre">is_chunked</span></code> is <code class="docutils literal notranslate"><span class="pre">False</span></code>, no <code class="docutils literal notranslate"><span class="pre">&quot;run&quot;</span></code> axis is present,
-or <code class="docutils literal notranslate"><span class="pre">chunk_length</span></code> is <code class="docutils literal notranslate"><span class="pre">None</span></code>, this method returns the full
-array. Otherwise it slices along the <code class="docutils literal notranslate"><span class="pre">&quot;run&quot;</span></code> axis, extending
-the final chunk to the end of that axis.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.arrays.BaseArrayManager.ManagedArray.needs_chunked_transfer">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">needs_chunked_transfer</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cubie.batchsolving.arrays.BaseArrayManager.ManagedArray.needs_chunked_transfer" title="Link to this definition"></a></dt>
-<dd><p>Return whether <code class="docutils literal notranslate"><span class="pre">shape</span></code> differs from <code class="docutils literal notranslate"><span class="pre">chunked_shape</span></code>.</p>
+<dd><p>Whether <code class="docutils literal notranslate"><span class="pre">shape</span></code> differs from <code class="docutils literal notranslate"><span class="pre">chunked_shape</span></code>.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.arrays.BaseArrayManager.ManagedArray.shape">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">shape</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cubie.batchsolving.arrays.BaseArrayManager.ManagedArray.shape" title="Link to this definition"></a></dt>
-<dd><p>Return the attached array shape, or <code class="docutils literal notranslate"><span class="pre">default_shape</span></code>.</p>
+<dd><p>Attached array shape, or <code class="docutils literal notranslate"><span class="pre">default_shape</span></code> when unset.</p>
 </dd></dl>
 
 </dd></dl>

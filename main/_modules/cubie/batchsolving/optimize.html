@@ -370,11 +370,11 @@
 <span class="sd">"""Local memory per thread below which residency is never cut.</span>
 
 <span class="sd">Empirical: on the RTX 4070 SUPER and RTX 2060 SUPER landscapes a cut</span>
-<span class="sd">paid only from 2 KiB up; smaller frames ran 10 to 50% slower when cut.</span>
+<span class="sd">paid only from 2 KiB up. Smaller frames ran 10 to 50% slower when cut.</span>
 <span class="sd">"""</span>
 
 <span class="n">BUDGET_BLOCKSIZE</span> <span class="o">=</span> <span class="mi">64</span>
-<span class="sd">"""Block size the L2 rule counts resident threads at; the shape follows.</span>
+<span class="sd">"""Block size at which the L2 rule counts resident threads.</span>
 
 <span class="sd">Protocol choice: the block size the residency landscapes were recorded</span>
 <span class="sd">at, so the cut points are validated at this granularity.</span>
@@ -385,7 +385,7 @@
 
 <span class="sd">Empirical: over the instruction cache the largest block won 52/13 of</span>
 <span class="sd">259 equal-residency comparisons on the RTX 2060 SUPER and 30/13 of 179</span>
-<span class="sd">on the RTX 4070 SUPER; the band width is fitted to those records.</span>
+<span class="sd">on the RTX 4070 SUPER. The band width is fitted to those records.</span>
 <span class="sd">"""</span>
 
 
@@ -400,9 +400,9 @@
 <span class="sd">    settings</span>
 <span class="sd">        The candidate's unroll and placement settings.</span>
 <span class="sd">    blocksize</span>
-<span class="sd">        Threads per block; ``None`` for a rejected candidate.</span>
+<span class="sd">        Threads per block, or ``None`` for a rejected candidate.</span>
 <span class="sd">    resident_blocks</span>
-<span class="sd">        Blocks per SM held resident; ``None`` uses the default</span>
+<span class="sd">        Blocks per SM held resident. ``None`` uses the default</span>
 <span class="sd">        residency.</span>
 <span class="sd">    blocks_per_sm</span>
 <span class="sd">        Resident blocks per SM the driver reported.</span>
@@ -607,7 +607,7 @@
 <span class="sd">    blocksize</span>
 <span class="sd">        Threads per block.</span>
 <span class="sd">    runs</span>
-<span class="sd">        Runs in the launch; ``None`` counts every SM.</span>
+<span class="sd">        Runs in the launch. ``None`` counts every SM.</span>
 <span class="sd">    hardware</span>
 <span class="sd">        The device's SM count.</span>
 <span class="sd">    """</span>
@@ -645,7 +645,7 @@
 <span class="sd">    hardware</span>
 <span class="sd">        The device's L2 size, SM count and instruction cache.</span>
 <span class="sd">    runs</span>
-<span class="sd">        Runs in the launch; ``None`` counts every SM as filled.</span>
+<span class="sd">        Runs in the launch. ``None`` counts every SM as filled.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -721,7 +721,7 @@
 <span class="sd">        Block sizes to consider. ``None`` picks the measured set for</span>
 <span class="sd">        shared-memory or local-only kernels.</span>
 <span class="sd">    runs</span>
-<span class="sd">        Runs in the timed launches; ``None`` sizes a full block.</span>
+<span class="sd">        Runs in the timed launches. ``None`` sizes a full block.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -838,9 +838,12 @@
     <span class="n">settling</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
     <span class="n">target_ms</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Double the timed duration from ``start`` while the kernel time</span>
-<span class="sd">    is under ``target_ms`` and the duration under ``given``; return</span>
-<span class="sd">    the last kernel time."""</span>
+<span class="w">    </span><span class="sd">"""Double timed duration toward ``target_ms`` and return last time.</span>
+
+<span class="sd">    Double the timed duration from ``start`` while the kernel time is</span>
+<span class="sd">    under ``target_ms`` and the duration is under ``given``, then</span>
+<span class="sd">    return the last kernel time.</span>
+<span class="sd">    """</span>
     <span class="n">trial</span> <span class="o">=</span> <span class="n">start</span>
     <span class="n">_set_duration</span><span class="p">(</span><span class="n">runner</span><span class="p">,</span> <span class="n">trial</span><span class="p">,</span> <span class="n">given</span><span class="p">,</span> <span class="n">settling</span><span class="p">)</span>
     <span class="n">measured</span> <span class="o">=</span> <span class="n">runner</span><span class="o">.</span><span class="n">solve_ms</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span>
@@ -905,7 +908,7 @@
     <span class="n">compile_only</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
     <span class="n">fix_constant_parameters</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">OptimizeResult</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Time the solver's candidate kernels on itself; apply the fastest.</span>
+<span class="w">    </span><span class="sd">"""Time the solver's candidate kernels and apply the fastest launch.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -936,11 +939,11 @@
 <span class="sd">        Vary the settings given explicitly or applied earlier too.</span>
 <span class="sd">    auto_size</span>
 <span class="sd">        ``True`` optimizes at an automatically selected batch size and</span>
-<span class="sd">        duration to reduce runtime; ``False`` optimizes at your given</span>
+<span class="sd">        duration to reduce runtime. ``False`` optimizes at your given</span>
 <span class="sd">        batch size and duration.</span>
 <span class="sd">    waves</span>
 <span class="sd">        Waves of the launch with the most concurrent runs the</span>
-<span class="sd">        ``auto_size`` batch starts at; the batch then moves to hit</span>
+<span class="sd">        ``auto_size`` batch starts at. The batch then moves to hit</span>
 <span class="sd">        ``target_ms``.</span>
 <span class="sd">    target_ms</span>
 <span class="sd">        Kernel milliseconds per timed solve ``auto_size`` aims for by</span>

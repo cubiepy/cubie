@@ -96,7 +96,7 @@ RTX series, single-precision arithmetic is 32 to 64 times faster than
 double-precision arithmetic. A ``float64`` value is also twice the size
 of a ``float32`` value, so cubie can run fewer systems on the GPU at
 once. If you solve to a tight relative tolerance (about ``5e-7`` or
-below), a ``float64`` solve can be faster than a ``float32`` one. At
+below), a ``float64`` solve can be faster than a ``float32`` solve. At
 looser tolerances, a ``float64`` solve is about 2 to 35 times slower,
 depending on the system and algorithm.
 

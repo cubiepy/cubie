@@ -320,11 +320,11 @@
 
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
-<span class="sd">:class:`~cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager`</span>
+<span class="sd">~cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager</span>
 <span class="sd">    Abstract base providing allocation and transfer infrastructure.</span>
-<span class="sd">:class:`~cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays`</span>
+<span class="sd">~cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays</span>
 <span class="sd">    Counterpart managing output arrays.</span>
-<span class="sd">:class:`~cubie.batchsolving.BatchSolverKernel.BatchSolverKernel`</span>
+<span class="sd">~cubie.batchsolving.BatchSolverKernel.BatchSolverKernel</span>
 <span class="sd">    Solver kernel that owns input array managers.</span>
 <span class="sd">"""</span>
 
@@ -414,7 +414,7 @@
 <span class="sd">        ----------</span>
 <span class="sd">        memory_type</span>
 <span class="sd">            Backing memory label applied to each slot (``"pinned"``,</span>
-<span class="sd">            ``"host"``, or ``"memmap"``); the default is ``"pinned"``.</span>
+<span class="sd">            ``"host"``, or ``"memmap"``). Defaults to ``"pinned"``.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -453,12 +453,13 @@
 <span class="sd">    Not constructed directly. Solvers create one via :meth:`from_solver`</span>
 <span class="sd">    to hold initial values, parameters, and driver coefficients.</span>
 
-<span class="sd">    C-contiguous NumPy arrays matching the solver's expected shape and</span>
-<span class="sd">    precision are read directly without copying. Arrays with a</span>
-<span class="sd">    mismatched dtype, memory layout, or shape are copied or cast before</span>
-<span class="sd">    solving. Because attached input arrays are read when a solve runs,</span>
-<span class="sd">    modifying an already-passed array supplies the updated values on</span>
-<span class="sd">    the next solve.</span>
+<span class="sd">    Host arrays matching the solver's expected shape and precision are</span>
+<span class="sd">    attached directly without copying. Host arrays with a different</span>
+<span class="sd">    dtype are cast once into a new C-contiguous array before upload,</span>
+<span class="sd">    and arrays with a mismatched shape raise ``ValueError``. Because</span>
+<span class="sd">    attached host arrays are read when a solve runs, editing an</span>
+<span class="sd">    attached array in place and passing it again supplies the updated</span>
+<span class="sd">    values on the next solve.</span>
 
 <span class="sd">    CUDA device arrays matching the solver's expected shape and dtype</span>
 <span class="sd">    are used directly on the GPU without copying from the host. Device</span>
@@ -519,7 +520,7 @@
     <span class="n">_device_inputs</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">object</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">factory</span><span class="o">=</span><span class="nb">dict</span><span class="p">,</span> <span class="n">init</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">__attrs_post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Register this manager and initialize memory type labels."""</span>
+<span class="w">        </span><span class="sd">"""Register this manager and initialise memory type labels."""</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">__attrs_post_init__</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">host</span><span class="o">.</span><span class="n">set_memory_type</span><span class="p">(</span><span class="s2">"pinned"</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="o">.</span><span class="n">set_memory_type</span><span class="p">(</span><span class="s2">"device"</span><span class="p">)</span>
@@ -534,6 +535,13 @@
         <span class="n">driver_coefficients</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">NDArray</span><span class="p">],</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Attach input arrays for a solve and queue GPU allocation.</span>
+
+<span class="sd">        Attach a host array whose dtype matches the solver's precision</span>
+<span class="sd">        directly without copying, and cast a host array with a different</span>
+<span class="sd">        dtype once into a new array. Attach a CUDA device array directly</span>
+<span class="sd">        as the kernel input without allocating a managed device buffer</span>
+<span class="sd">        or copying from the host, and leave a slot's own managed device</span>
+<span class="sd">        buffer in place without re-uploading it when passed back.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -557,17 +565,6 @@
 <span class="sd">        TypeError</span>
 <span class="sd">            If a device input array does not match the solver's</span>
 <span class="sd">            precision.</span>
-
-<span class="sd">        Notes</span>
-<span class="sd">        -----</span>
-<span class="sd">        Attach a host array whose dtype matches the solver's precision</span>
-<span class="sd">        directly without copying. Cast a host array with a different</span>
-<span class="sd">        dtype once into a new array.</span>
-
-<span class="sd">        Attach a CUDA device array directly as the kernel input without</span>
-<span class="sd">        allocating a managed device buffer or copying from the host.</span>
-<span class="sd">        When a slot's own managed device buffer is passed back, leave</span>
-<span class="sd">        it in place without re-uploading it.</span>
 <span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">update_from_solver</span><span class="p">(</span><span class="n">solver_instance</span><span class="p">)</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_fast_path_update</span><span class="p">(</span>
@@ -693,15 +690,15 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">has_device_inputs</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return ``True`` if any input is a caller device array."""</span>
+<span class="w">        </span><span class="sd">"""Whether any slot holds a caller-supplied device array."""</span>
         <span class="k">return</span> <span class="nb">bool</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_device_inputs</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">initial_values</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArrayTypes</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the initial-value array used in the last run.</span>
+<span class="w">        </span><span class="sd">"""Initial-value array used in the last run.</span>
 
-<span class="sd">        Returns the CUDA device array when initial values were passed</span>
-<span class="sd">        on the device, or the host array otherwise.</span>
+<span class="sd">        CUDA device array when initial values were passed on the</span>
+<span class="sd">        device, or the host array otherwise.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_device_inputs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
             <span class="s2">"initial_values"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">host</span><span class="o">.</span><span class="n">initial_values</span><span class="o">.</span><span class="n">array</span>
@@ -709,10 +706,10 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">parameters</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArrayTypes</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the parameter array used in the last run.</span>
+<span class="w">        </span><span class="sd">"""Parameter array used in the last run.</span>
 
-<span class="sd">        Returns the CUDA device array when parameters were passed on</span>
-<span class="sd">        the device, or the host array otherwise.</span>
+<span class="sd">        CUDA device array when parameters were passed on the device, or</span>
+<span class="sd">        the host array otherwise.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_device_inputs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
             <span class="s2">"parameters"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">host</span><span class="o">.</span><span class="n">parameters</span><span class="o">.</span><span class="n">array</span>
@@ -720,23 +717,23 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">driver_coefficients</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArrayTypes</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the attached host driver-coefficients array."""</span>
+<span class="w">        </span><span class="sd">"""Attached host driver-coefficients array."""</span>
 
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">host</span><span class="o">.</span><span class="n">driver_coefficients</span><span class="o">.</span><span class="n">array</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">device_initial_values</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArrayTypes</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the device initial-values array, or ``None``."""</span>
+<span class="w">        </span><span class="sd">"""Device initial-values array, or ``None``."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="o">.</span><span class="n">initial_values</span><span class="o">.</span><span class="n">array</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">device_parameters</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArrayTypes</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the device parameters array, or ``None``."""</span>
+<span class="w">        </span><span class="sd">"""Device parameters array, or ``None``."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="o">.</span><span class="n">parameters</span><span class="o">.</span><span class="n">array</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">device_driver_coefficients</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArrayTypes</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the device driver-coefficients array, or ``None``."""</span>
+<span class="w">        </span><span class="sd">"""Device driver-coefficients array, or ``None``."""</span>
 
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="o">.</span><span class="n">driver_coefficients</span><span class="o">.</span><span class="n">array</span>
 
@@ -825,6 +822,9 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">initialise</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">chunk_index</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">stream</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Copy queued host input arrays for a chunk to the GPU.</span>
 
+<span class="sd">        Skip empty host arrays. Copy only the slice for ``chunk_index``</span>
+<span class="sd">        along the run axis when the batch is split into chunks.</span>
+
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        chunk_index</span>
@@ -832,11 +832,6 @@
 <span class="sd">        stream</span>
 <span class="sd">            CUDA stream for the transfers, or ``None`` to use this</span>
 <span class="sd">            manager's stream.</span>
-
-<span class="sd">        Notes</span>
-<span class="sd">        -----</span>
-<span class="sd">        Skip empty host arrays. When the batch is split into chunks,</span>
-<span class="sd">        copy only the slice for ``chunk_index`` along the run axis.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="n">stream</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">stream</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_memory_manager</span><span class="o">.</span><span class="n">get_stream</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
@@ -934,6 +929,9 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">wait_pending</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">timeout</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Wait for pending background input copies to finish.</span>
 
+<span class="sd">        Wait only for staged background transfers tracked by the</span>
+<span class="sd">        transfer watcher.</span>
+
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        timeout</span>
@@ -941,8 +939,9 @@
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        Wait only for background copies here. Synchronise the CUDA</span>
-<span class="sd">        stream separately to wait for direct GPU stream copies.</span>
+<span class="sd">        Direct pinned host-to-device copies run on the CUDA stream</span>
+<span class="sd">        rather than through the background watcher, so callers</span>
+<span class="sd">        synchronise the CUDA stream separately when waiting for them.</span>
 <span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_transfer_watcher</span><span class="o">.</span><span class="n">wait_all</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="n">timeout</span><span class="p">)</span></div>
 
@@ -950,7 +949,7 @@
 <div class="viewcode-block" id="InputArrays._invalidate_hook">
 <a class="viewcode-back" href="../../../../API_reference/batchsolving/input_arrays.html#cubie.batchsolving.arrays.BatchInputArrays.InputArrays._invalidate_hook">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_invalidate_hook</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Drop device inputs and queue attached host data."""</span>
+<span class="w">        </span><span class="sd">"""Drop device buffers and inputs, and queue host uploads."""</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">_invalidate_hook</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_device_inputs</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_needs_overwrite</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">host</span><span class="o">.</span><span class="n">array_names</span><span class="p">())</span></div>

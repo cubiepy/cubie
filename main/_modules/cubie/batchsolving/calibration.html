@@ -399,7 +399,7 @@
 <span class="sd">    label</span>
 <span class="sd">        Human-readable identifier shown in reports.</span>
 <span class="sd">    family</span>
-<span class="sd">        Algorithm family key (``"erk"``, ``"dirk"``, ``"firk"``, or</span>
+<span class="sd">        Algorithm group key (``"erk"``, ``"dirk"``, ``"firk"``, or</span>
 <span class="sd">        ``"rosenbrock"``).</span>
 <span class="sd">    algorithm</span>
 <span class="sd">        Tableau alias passed to the solver as ``algorithm``.</span>
@@ -630,7 +630,7 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    family</span>
-<span class="sd">        Implicit family key.</span>
+<span class="sd">        Implicit algorithm group key.</span>
 <span class="sd">    representative</span>
 <span class="sd">        Tableau alias the candidates run on.</span>
 <span class="sd">    preconditioner</span>
@@ -640,9 +640,9 @@
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    list of CandidateSpec</span>
-<span class="sd">        One candidate per linear solver for Rosenbrock-W; the</span>
-<span class="sd">        Newton families cross the linear solvers with the Newton</span>
-<span class="sd">        variants each supports.</span>
+<span class="sd">        One candidate per linear solver for Rosenbrock-W, or per</span>
+<span class="sd">        supported linear-solver and Newton-variant pair for DIRK and</span>
+<span class="sd">        FIRK.</span>
 <span class="sd">    """</span>
     <span class="n">p_type</span><span class="p">,</span> <span class="n">p_order</span> <span class="o">=</span> <span class="n">preconditioner</span>
     <span class="n">tag</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">p_type</span><span class="si">}</span><span class="s2">-</span><span class="si">{</span><span class="n">p_order</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="n">p_type</span> <span class="o">!=</span> <span class="s2">"none"</span> <span class="k">else</span> <span class="s2">"none"</span>
@@ -748,7 +748,7 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    family</span>
-<span class="sd">        Implicit family key.</span>
+<span class="sd">        Implicit algorithm group key.</span>
 <span class="sd">    representative</span>
 <span class="sd">        Tableau alias the candidates run on.</span>
 <span class="sd">    base_settings</span>
@@ -761,7 +761,7 @@
 <span class="sd">    -------</span>
 <span class="sd">    list of CandidateSpec</span>
 <span class="sd">        The on/off cross of each error option the representative</span>
-<span class="sd">        tableau can compile; empty when it supports none.</span>
+<span class="sd">        tableau can compile, or an empty list when it supports none.</span>
 <span class="sd">    """</span>
     <span class="n">_</span><span class="p">,</span> <span class="n">tableau</span> <span class="o">=</span> <span class="n">resolve_alias</span><span class="p">(</span><span class="n">representative</span><span class="p">)</span>
     <span class="n">options</span> <span class="o">=</span> <span class="p">[]</span>
@@ -809,10 +809,10 @@
     <span class="n">settings</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="o">...</span><span class="p">],</span>
     <span class="n">incumbent</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">CandidateSpec</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""Return the family's order race under the winning settings.</span>
+<span class="w">    </span><span class="sd">"""Return the group's order race under the winning settings.</span>
 
-<span class="sd">    The incumbent tableau leads; the rest of the family's order</span>
-<span class="sd">    list follows under the same settings.</span>
+<span class="sd">    The incumbent tableau leads, and the rest of the group's order list</span>
+<span class="sd">    follows under the same settings.</span>
 <span class="sd">    """</span>
     <span class="n">aliases</span> <span class="o">=</span> <span class="p">[</span><span class="n">incumbent</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span>
         <span class="n">alias</span>
@@ -831,7 +831,7 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">erk_specs</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">CandidateSpec</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""Return the explicit family's order race."""</span>
+<span class="w">    </span><span class="sd">"""Return the explicit methods' order race."""</span>
     <span class="k">return</span> <span class="p">[</span>
         <span class="n">CandidateSpec</span><span class="p">(</span><span class="n">label</span><span class="o">=</span><span class="n">alias</span><span class="p">,</span> <span class="n">family</span><span class="o">=</span><span class="s2">"erk"</span><span class="p">,</span> <span class="n">algorithm</span><span class="o">=</span><span class="n">alias</span><span class="p">)</span>
         <span class="k">for</span> <span class="n">alias</span> <span class="ow">in</span> <span class="n">FAMILY_ORDERS</span><span class="p">[</span><span class="s2">"erk"</span><span class="p">]</span>
@@ -873,8 +873,8 @@
 <span class="w">    </span><span class="sd">"""Race stages of candidate specs on one comparison runner.</span>
 
 <span class="sd">    Timed configurations are recorded by key and recalled when a later</span>
-<span class="sd">    stage names the same one; with ``sizing`` (``waves``, ``target_ms``)</span>
-<span class="sd">    the first accepted stage sizes the batch.</span>
+<span class="sd">    stage names the same configuration. With ``sizing`` (``waves``,</span>
+<span class="sd">    ``target_ms``), the first accepted stage sizes the batch.</span>
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
@@ -893,7 +893,7 @@
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_runner</span><span class="o">.</span><span class="n">_solver</span><span class="o">.</span><span class="n">precision</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">emit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">message</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Log ``message``; print it when verbose."""</span>
+<span class="w">        </span><span class="sd">"""Log ``message`` and print it when verbose."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_runner</span><span class="o">.</span><span class="n">emit</span><span class="p">(</span><span class="n">message</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_size</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">candidates</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Candidate</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
@@ -1023,8 +1023,8 @@
 <span class="sd">    verbose</span>
 <span class="sd">        Print per-candidate progress lines.</span>
 <span class="sd">    auto_size</span>
-<span class="sd">        Race a batch sized for ``target_ms`` solves at ``duration``;</span>
-<span class="sd">        ``False`` races the given batch.</span>
+<span class="sd">        Whether to race a batch sized for ``target_ms`` solves at</span>
+<span class="sd">        ``duration``. When ``False``, the given batch is used.</span>
 <span class="sd">    waves</span>
 <span class="sd">        Waves of the most concurrent candidate the batch starts at.</span>
 <span class="sd">    target_ms</span>
@@ -1123,7 +1123,7 @@
     <span class="n">family</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
     <span class="n">all_results</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">CandidateResult</span><span class="p">],</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Race one family's stages and reuse recorded candidate times.</span>
+<span class="w">    </span><span class="sd">"""Race one algorithm group's stages and reuse recorded times.</span>
 
 <span class="sd">    Candidates the system cannot build drop individually with their</span>
 <span class="sd">    error message.</span>

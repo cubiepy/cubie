@@ -325,7 +325,7 @@
 <a class="reference internal" href="../integrators/single_integrator_run.html#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun" title="cubie.integrators.SingleIntegratorRun.SingleIntegratorRun"><code class="xref py py-class docutils literal notranslate"><span class="pre">SingleIntegratorRun</span></code></a>.</p></li>
 <li><p><strong>compile_flags</strong> (<a class="reference internal" href="../outputhandling/output_compile_flags.html#cubie.outputhandling.OutputCompileFlags" title="cubie.outputhandling.output_config.OutputCompileFlags"><em>cubie.outputhandling.output_config.OutputCompileFlags</em></a><em> | </em><em>None</em>) – Boolean compile-time controls for output features.</p></li>
 <li><p><strong>max_registers</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> | </em><em>None</em>) – Per-thread register cap passed to <code class="docutils literal notranslate"><span class="pre">cuda.jit</span></code>. When <code class="docutils literal notranslate"><span class="pre">None</span></code>,
-the CUDA compiler chooses register allocation; setting a cap
+the CUDA compiler chooses register allocation. Setting a cap
 trades register spills for higher occupancy.</p></li>
 <li><p><strong>coefficients_shape</strong> (<em>Tuple</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>]</em>) – Driver-coefficient layout <code class="docutils literal notranslate"><span class="pre">(num_segments,</span> <span class="pre">num_drivers,</span>
 <span class="pre">order</span> <span class="pre">+</span> <span class="pre">1)</span></code> compiled into the driver evaluators. Kept aligned
@@ -363,9 +363,9 @@ automatically.</p></li>
 <dt class="field-odd">Variables<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>cache_enabled</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Whether the compiled kernel persists to a disk cache.</p></li>
-<li><p><strong>max_cache_entries</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Entries kept per cache directory before LRU eviction; <code class="docutils literal notranslate"><span class="pre">0</span></code>
+<li><p><strong>max_cache_entries</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Entries kept per cache directory before LRU eviction. <code class="docutils literal notranslate"><span class="pre">0</span></code>
 disables eviction.</p></li>
-<li><p><strong>cache_dir</strong> (<a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><em>pathlib.Path</em></a><em> | </em><em>None</em>) – Cache directory; <code class="docutils literal notranslate"><span class="pre">None</span></code> uses the shared cache root.</p></li>
+<li><p><strong>cache_dir</strong> (<a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><em>pathlib.Path</em></a><em> | </em><em>None</em>) – Cache directory. <code class="docutils literal notranslate"><span class="pre">None</span></code> uses the shared cache root.</p></li>
 </ul>
 </dd>
 </dl>

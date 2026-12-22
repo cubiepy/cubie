@@ -7,7 +7,7 @@ Quick Start with ``solve_ivp``
 The fastest way to get started is
 :func:`~cubie.batchsolving.solver.solve_ivp`. For a simple
 system, you can just write the equations straight into this call as strings.
-Here we solve the Lotka--Volterra system for a batch of parameter values:
+Here you solve the Lotka--Volterra system for a batch of parameter values:
 
 .. code-block:: python
 
@@ -85,7 +85,7 @@ progress in your terminal.
 
 If you want to change a setting in the live solver, you can pass it as a
 keyword argument to the ``solve`` method, or call
-:meth:`~cubie.batchsolving.solver.Solver.update`. Here we tighten ``rtol``
+:meth:`~cubie.batchsolving.solver.Solver.update`. Here you tighten ``rtol``
 with ``update``, then pass a tighter ``atol`` to ``solve``:
 
 .. code-block:: python
@@ -105,5 +105,5 @@ Configuring a solve
 To set the integration time and save cadence, see :doc:`timing`. To
 choose an integration algorithm and its step controller, see
 :doc:`/user_guide/algorithms_and_tuning/choosing_algorithms`. Every other
-setting, from tolerances to output selection, is a keyword argument; see
-:doc:`configuration` for what each one does.
+setting, from tolerances to output selection, is a keyword argument. See
+:doc:`configuration` for what each setting does.

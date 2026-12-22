@@ -322,11 +322,11 @@
 
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
-<span class="sd">:class:`~cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager`</span>
+<span class="sd">~cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager</span>
 <span class="sd">    Abstract base providing allocation and transfer infrastructure.</span>
-<span class="sd">:class:`~cubie.batchsolving.arrays.BatchInputArrays.InputArrays`</span>
+<span class="sd">~cubie.batchsolving.arrays.BatchInputArrays.InputArrays</span>
 <span class="sd">    Counterpart managing input arrays.</span>
-<span class="sd">:class:`~cubie.batchsolving.BatchSolverKernel.BatchSolverKernel`</span>
+<span class="sd">~cubie.batchsolving.BatchSolverKernel.BatchSolverKernel</span>
 <span class="sd">    Solver kernel that owns output array managers.</span>
 <span class="sd">"""</span>
 
@@ -441,7 +441,7 @@
 <span class="sd">        ----------</span>
 <span class="sd">        memory_type</span>
 <span class="sd">            Backing memory label applied to each slot (``"pinned"``,</span>
-<span class="sd">            ``"host"``, or ``"memmap"``); the default is ``"pinned"``.</span>
+<span class="sd">            ``"host"``, or ``"memmap"``). Defaults to ``"pinned"``.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -544,7 +544,7 @@
     <span class="n">_transfer</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">init</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">__attrs_post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Register this manager and initialize memory type labels."""</span>
+<span class="w">        </span><span class="sd">"""Register this manager and initialise memory type labels."""</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">__attrs_post_init__</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">host</span><span class="o">.</span><span class="n">set_memory_type</span><span class="p">(</span><span class="s2">"pinned"</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="o">.</span><span class="n">set_memory_type</span><span class="p">(</span><span class="s2">"device"</span><span class="p">)</span>
@@ -588,62 +588,62 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">state</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArrayTypes</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the host state trajectory array, or ``None``."""</span>
+<span class="w">        </span><span class="sd">"""Host state trajectory array, or ``None``."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">host</span><span class="o">.</span><span class="n">state</span><span class="o">.</span><span class="n">array</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">observables</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArrayTypes</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the host observables array, or ``None``."""</span>
+<span class="w">        </span><span class="sd">"""Host observables array, or ``None``."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">host</span><span class="o">.</span><span class="n">observables</span><span class="o">.</span><span class="n">array</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">state_summaries</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArrayTypes</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the host state summary array, or ``None``."""</span>
+<span class="w">        </span><span class="sd">"""Host state summary array, or ``None``."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">host</span><span class="o">.</span><span class="n">state_summaries</span><span class="o">.</span><span class="n">array</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">observable_summaries</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArrayTypes</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the host observable summary array, or ``None``."""</span>
+<span class="w">        </span><span class="sd">"""Host observable summary array, or ``None``."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">host</span><span class="o">.</span><span class="n">observable_summaries</span><span class="o">.</span><span class="n">array</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">device_state</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArrayTypes</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the device state trajectory array, or ``None``."""</span>
+<span class="w">        </span><span class="sd">"""Device state trajectory array, or ``None``."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="o">.</span><span class="n">state</span><span class="o">.</span><span class="n">array</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">device_observables</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArrayTypes</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the device observables array, or ``None``."""</span>
+<span class="w">        </span><span class="sd">"""Device observables array, or ``None``."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="o">.</span><span class="n">observables</span><span class="o">.</span><span class="n">array</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">device_state_summaries</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArrayTypes</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the device state summary array, or ``None``."""</span>
+<span class="w">        </span><span class="sd">"""Device state summary array, or ``None``."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="o">.</span><span class="n">state_summaries</span><span class="o">.</span><span class="n">array</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">device_observable_summaries</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArrayTypes</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the device observable summary array, or ``None``."""</span>
+<span class="w">        </span><span class="sd">"""Device observable summary array, or ``None``."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="o">.</span><span class="n">observable_summaries</span><span class="o">.</span><span class="n">array</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">status_codes</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArrayTypes</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the host status code array, or ``None``."""</span>
+<span class="w">        </span><span class="sd">"""Host status code array, or ``None``."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">host</span><span class="o">.</span><span class="n">status_codes</span><span class="o">.</span><span class="n">array</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">device_status_codes</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArrayTypes</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the device status code array, or ``None``."""</span>
+<span class="w">        </span><span class="sd">"""Device status code array, or ``None``."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="o">.</span><span class="n">status_codes</span><span class="o">.</span><span class="n">array</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">iteration_counters</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArrayTypes</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the host iteration counter array, or ``None``."""</span>
+<span class="w">        </span><span class="sd">"""Host iteration counter array, or ``None``."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">host</span><span class="o">.</span><span class="n">iteration_counters</span><span class="o">.</span><span class="n">array</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">device_iteration_counters</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArrayTypes</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the device iteration counter array, or ``None``."""</span>
+<span class="w">        </span><span class="sd">"""Device iteration counter array, or ``None``."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="o">.</span><span class="n">iteration_counters</span><span class="o">.</span><span class="n">array</span>
 
 <div class="viewcode-block" id="OutputArrays.from_solver">
@@ -814,6 +814,11 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">finalise</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">chunk_index</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">stream</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Copy active device outputs for a chunk back to the host.</span>
 
+<span class="sd">        Ensure host output buffers exist on chunk 0 before copying, and</span>
+<span class="sd">        transfer only the outputs active for the current solve. Write</span>
+<span class="sd">        the slice for ``chunk_index`` along the run axis when the batch</span>
+<span class="sd">        is split into chunks.</span>
+
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        chunk_index</span>
@@ -821,13 +826,6 @@
 <span class="sd">        stream</span>
 <span class="sd">            CUDA stream for the transfers, or ``None`` to use this</span>
 <span class="sd">            manager's stream.</span>
-
-<span class="sd">        Notes</span>
-<span class="sd">        -----</span>
-<span class="sd">        Ensure host output buffers exist on chunk 0 before copying.</span>
-<span class="sd">        Transfer only the outputs active for the current solve. When</span>
-<span class="sd">        the batch is split into chunks, write the slice for</span>
-<span class="sd">        ``chunk_index`` along the run axis.</span>
 <span class="sd">        """</span>
         <span class="n">from_</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="n">to_</span> <span class="o">=</span> <span class="p">[]</span>
@@ -917,6 +915,9 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">wait_pending</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">timeout</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Wait for pending background host output copies to finish.</span>
 
+<span class="sd">        Wait only for staged background writebacks tracked by the</span>
+<span class="sd">        writeback watcher.</span>
+
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        timeout</span>
@@ -924,8 +925,9 @@
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        Wait only for background host copies here. Synchronise the CUDA</span>
-<span class="sd">        stream separately to wait for direct GPU stream copies.</span>
+<span class="sd">        Direct pinned device-to-host copies run on the CUDA stream</span>
+<span class="sd">        rather than through the background watcher, so callers</span>
+<span class="sd">        synchronise the CUDA stream separately when waiting for them.</span>
 <span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_watcher</span><span class="o">.</span><span class="n">wait_all</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="n">timeout</span><span class="p">)</span></div>
 

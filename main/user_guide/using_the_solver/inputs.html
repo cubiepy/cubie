@@ -407,7 +407,7 @@ a single parameter, you can pass its values as a 1D array:</p></li>
 <p>You can also pre-build input arrays from dicts with
 <a class="reference internal" href="../../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.prepare_grid_arrays" title="cubie.batchsolving.solver.Solver.prepare_grid_arrays"><code class="xref py py-meth docutils literal notranslate"><span class="pre">prepare_grid_arrays()</span></code></a> so cubie
 doesn’t rebuild the grid on every solve. Cubie sets the swept parameters
-to the keys in your dict and gives each one a row; if you give a
+to the keys in your dict and gives each parameter a row. If you give a
 parameter a single value, cubie fills its entire row with that value. To
 compile a value into the code instead, set it as the parameter’s default
 and leave it out of the dict:</p>

@@ -427,9 +427,9 @@
 
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
-<span class="sd">:class:`~cubie.batchsolving.SystemInterface.SystemInterface`</span>
+<span class="sd">~cubie.batchsolving.SystemInterface.SystemInterface</span>
 <span class="sd">    Label-to-index resolution used by the handler.</span>
-<span class="sd">:class:`~cubie.batchsolving.solver.Solver`</span>
+<span class="sd">~cubie.batchsolving.solver.Solver</span>
 <span class="sd">    Primary consumer that delegates input processing here.</span>
 <span class="sd">"""</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">itertools</span><span class="w"> </span><span class="kn">import</span> <span class="n">product</span>
@@ -912,7 +912,7 @@
 <span class="sd">            array with a row per state of the compiled system.</span>
 <span class="sd">        parameters</span>
 <span class="sd">            ``None``, a dict of parameter values, or a host or device</span>
-<span class="sd">            array; see :meth:`set_swept_parameters`.</span>
+<span class="sd">            array. See :meth:`set_swept_parameters`.</span>
 <span class="sd">        kind</span>
 <span class="sd">            Grid strategy for dict inputs: ``"combinatorial"`` builds</span>
 <span class="sd">            every combination of dict values, while ``"verbatim"``</span>
@@ -942,11 +942,11 @@
 <span class="sd">        ``kind="combinatorial"``.</span>
 
 <span class="sd">        Device arrays are used as prebuilt (variable, run) grids with</span>
-<span class="sd">        no processing; they must already match the system precision</span>
-<span class="sd">        and variable count. A host-side counterpart is paired</span>
-<span class="sd">        verbatim: ``None`` or a single-column input is broadcast to the</span>
-<span class="sd">        device array's run count, and a multi-column input must match</span>
-<span class="sd">        it exactly.</span>
+<span class="sd">        no processing, and must already match the system precision and</span>
+<span class="sd">        variable count. A host-side counterpart is paired verbatim:</span>
+<span class="sd">        ``None`` or a single-column input is broadcast to the device</span>
+<span class="sd">        array's run count, and a multi-column input must match it</span>
+<span class="sd">        exactly.</span>
 <span class="sd">        """</span>
         <span class="n">values</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">set_swept_parameters</span><span class="p">(</span>
             <span class="n">parameters</span><span class="p">,</span> <span class="n">fix_constant_parameters</span>
@@ -1272,8 +1272,8 @@
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        Device arrays are always treated as prebuilt verbatim grids;</span>
-<span class="sd">        combinatorial expansion of device-resident values is not</span>
+<span class="sd">        Device arrays are always treated as prebuilt verbatim grids.</span>
+<span class="sd">        Combinatorial expansion of device-resident values is not</span>
 <span class="sd">        supported.</span>
 <span class="sd">        """</span>
         <span class="n">states_is_device</span> <span class="o">=</span> <span class="n">is_device_array</span><span class="p">(</span><span class="n">states</span><span class="p">)</span>

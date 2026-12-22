@@ -321,11 +321,11 @@
 
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
-<span class="sd">:class:`~cubie.CUDAFactory.CUDAFactory`</span>
+<span class="sd">~cubie.CUDAFactory.CUDAFactory</span>
 <span class="sd">    Parent factory class for compilation and caching.</span>
-<span class="sd">:class:`~cubie.odesystems.ODEData.ODEData`</span>
+<span class="sd">~cubie.odesystems.ODEData.ODEData</span>
 <span class="sd">    Compile settings container used with :class:`BaseODE`.</span>
-<span class="sd">:class:`~cubie.odesystems.SymbolicODE`</span>
+<span class="sd">~cubie.odesystems.SymbolicODE</span>
 <span class="sd">    Symbolic ODE and DAE system built on :class:`BaseODE`.</span>
 <span class="sd">"""</span>
 
@@ -593,7 +593,7 @@
 <div class="viewcode-block" id="BaseODE.set_default_parameters">
 <a class="viewcode-back" href="../../../API_reference/odesystems/base_ode.html#cubie.odesystems.BaseODE.set_default_parameters">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">set_default_parameters</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">values</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Replace default parameter values and re-fix non-swept ones.</span>
+<span class="w">        </span><span class="sd">"""Replace default values and re-fix non-swept parameters.</span>
 
 <span class="sd">        Every parameter that is not currently swept is compiled at its</span>
 <span class="sd">        updated default value.</span>
@@ -639,17 +639,17 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">swept_parameters</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return swept parameter names in parameter-array row order."""</span>
+<span class="w">        </span><span class="sd">"""Swept parameter names in parameter-array row order."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_specialiser</span><span class="o">.</span><span class="n">swept_parameters</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">fixed_parameter_values</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return fixed parameter values compiled into the GPU code."""</span>
+<span class="w">        </span><span class="sd">"""Fixed parameter values compiled into the GPU code."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_specialiser</span><span class="o">.</span><span class="n">fixed_parameter_values</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">parameters</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ValuedSet</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return every declared parameter with its default value."""</span>
+<span class="w">        </span><span class="sd">"""Every declared parameter with its default value."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_parameters</span>
 
     <span class="nd">@property</span>
@@ -665,7 +665,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">swept_set</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ValuedSet</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return swept parameters and their defaults in row order."""</span>
+<span class="w">        </span><span class="sd">"""Swept parameters and their defaults in row order."""</span>
         <span class="n">compiled</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">compiled_parameters</span>
         <span class="n">parameters</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_parameters</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_derived</span><span class="p">(</span>
@@ -676,7 +676,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">states</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ValuedSet</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return every state with its default initial value.</span>
+<span class="w">        </span><span class="sd">"""Every state with its default initial value.</span>
 
 <span class="sd">        States without an explicit initial value default to ``0.0``.</span>
 <span class="sd">        """</span>
@@ -699,7 +699,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">initial_values</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ValuedSet</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return every state with its default initial value.</span>
+<span class="w">        </span><span class="sd">"""Every state with its default initial value.</span>
 
 <span class="sd">        Alias for :attr:`states`.</span>
 <span class="sd">        """</span>
@@ -729,27 +729,27 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">num_states</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the number of state variables."""</span>
+<span class="w">        </span><span class="sd">"""Number of state variables."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">layout</span><span class="o">.</span><span class="n">states</span><span class="o">.</span><span class="n">n</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">num_observables</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the number of observable variables."""</span>
+<span class="w">        </span><span class="sd">"""Number of observable variables."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">layout</span><span class="o">.</span><span class="n">observables</span><span class="o">.</span><span class="n">n</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">num_parameters</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the total number of declared parameters."""</span>
+<span class="w">        </span><span class="sd">"""Total number of declared parameters."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_parameters</span><span class="o">.</span><span class="n">n</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">num_drivers</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return drivers-buffer length (drivers plus derivatives)."""</span>
+<span class="w">        </span><span class="sd">"""Drivers-buffer length (drivers plus derivatives)."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">layout</span><span class="o">.</span><span class="n">num_drivers</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">driver_derivatives</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span> <span class="o">...</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return ``(driver_index, order)`` driver-derivative pairs.</span>
+<span class="w">        </span><span class="sd">"""``(driver_index, order)`` driver-derivative pairs.</span>
 
 <span class="sd">        Derivatives are stored in this order after the driver values in</span>
 <span class="sd">        the drivers buffer.</span>
@@ -758,7 +758,10 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">sizes</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SystemSizes</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the :class:`SystemSizes` counts for this build."""</span>
+<span class="w">        </span><span class="sd">"""Variable and buffer counts for this build.</span>
+
+<span class="sd">        See :class:`~cubie.odesystems.ODEData.SystemSizes`.</span>
+<span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_specialiser</span><span class="o">.</span><span class="n">sizes</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">__getstate__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
@@ -777,7 +780,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">dxdt_fn</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the compiled right-hand-side device function.</span>
+<span class="w">        </span><span class="sd">"""Compiled right-hand-side device function.</span>
 
 <span class="sd">        Signature: ``dxdt(state, parameters, drivers, observables, out,</span>
 <span class="sd">        t)``.</span>
@@ -786,7 +789,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">observables_fn</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the compiled observables device function.</span>
+<span class="w">        </span><span class="sd">"""Compiled observables device function.</span>
 
 <span class="sd">        Signature: ``get_observables(state, parameters, drivers,</span>
 <span class="sd">        observables, t)``.</span>
@@ -795,7 +798,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">operation_count</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return binary-operator count of ``dxdt`` and observables."""</span>
+<span class="w">        </span><span class="sd">"""Binary-operator count of ``dxdt`` and observables."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_cached_output</span><span class="p">(</span><span class="s2">"operation_counts"</span><span class="p">)</span><span class="o">.</span><span class="n">total</span><span class="p">(</span>
             <span class="p">(</span><span class="s2">"dxdt"</span><span class="p">,</span> <span class="s2">"observables"</span><span class="p">)</span>
         <span class="p">)</span>

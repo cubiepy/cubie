@@ -1,9 +1,9 @@
 Tutorial 1: Your First Parameter Sweep
 ======================================
 
-This tutorial walks from an ODE definition to a heatmap showing how
-the system's behaviour varies across a grid of parameter values.  The
-whole workflow is about 30 lines of code.
+In this tutorial, you go from an ODE definition to a heatmap showing
+how the system's behaviour varies across a grid of parameter values.
+The whole workflow takes about 30 lines of code.
 
 The example system is the Lotka--Volterra predator--prey model, in
 which prey ``x`` grows and gets eaten while predators ``y`` eat and
@@ -162,5 +162,5 @@ Where to go next
   parameters (:doc:`/user_guide/using_the_solver/inputs`).
 - Record statistics (mean, peaks, ...) instead of full trajectories
   to save memory: :doc:`extracting_summaries`.
-- :doc:`stiff_systems` covers implicit methods for systems that
-  mix fast and slow dynamics.
+- Solve stiff systems that mix fast and slow dynamics with implicit
+  methods: :doc:`stiff_systems`.

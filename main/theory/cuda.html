@@ -325,7 +325,7 @@ Multiprocessors</em> (SMs), each with a pool of fast on-chip <em>shared memory</
 <h2>What is CUDA?<a class="headerlink" href="#what-is-cuda" title="Link to this heading"></a></h2>
 <p>CUDA is NVIDIA’s framework for running general-purpose code on their GPUs.
 A program (called a <em>kernel</em>) is launched across a grid of <em>threads</em>.
-Threads are grouped into <em>blocks</em>; threads within a block share the SM’s
+Threads are grouped into <em>blocks</em>. Threads within a block share the SM’s
 shared memory and can synchronize with each other.</p>
 <p>CuBIE uses <a class="reference external" href="https://numba.pydata.org/">Numba</a> to JIT-compile Python
 functions into CUDA kernels, so you never need to write CUDA or C++ code

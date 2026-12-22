@@ -474,7 +474,8 @@ footprint fits, and dynamic shared bytes.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.batchsolving.BatchSolverKernel.BatchSolverKernel._resident_input">
 <span class="sig-name descname"><span class="pre">_resident_input</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/BatchSolverKernel.html#BatchSolverKernel._resident_input"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel._resident_input" title="Link to this definition"></a></dt>
-<dd><p>Device input <code class="docutils literal notranslate"><span class="pre">name</span></code>; raises ValueError after a chunked run.</p>
+<dd><p>Return device input <code class="docutils literal notranslate"><span class="pre">name</span></code> from the last single-chunk run.</p>
+<p>Raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> after a chunked run.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -796,9 +797,9 @@ characters replaced.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>blocksize</strong> – Requested CUDA block size; <code class="docutils literal notranslate"><span class="pre">None</span></code> uses the <code class="docutils literal notranslate"><span class="pre">blocksize</span></code>
+<li><p><strong>blocksize</strong> – Requested CUDA block size. <code class="docutils literal notranslate"><span class="pre">None</span></code> uses the <code class="docutils literal notranslate"><span class="pre">blocksize</span></code>
 setting, or the automatic launch when that is unset.</p></li>
-<li><p><strong>runs</strong> – Runs in the launch; <code class="docutils literal notranslate"><span class="pre">None</span></code> sizes a full block.</p></li>
+<li><p><strong>runs</strong> – Runs in the launch. <code class="docutils literal notranslate"><span class="pre">None</span></code> sizes a full block.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -819,7 +820,7 @@ resident block count.</p>
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>blocksizes</strong> – Block sizes to consider.</p></li>
-<li><p><strong>runs</strong> – Runs in the launch; <code class="docutils literal notranslate"><span class="pre">None</span></code> sizes a full block.</p></li>
+<li><p><strong>runs</strong> – Runs in the launch. <code class="docutils literal notranslate"><span class="pre">None</span></code> sizes a full block.</p></li>
 </ul>
 </dd>
 </dl>
@@ -1237,7 +1238,7 @@ When num_chunks&gt;1, chunk_length represents the standard chunk size.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.BatchSolverKernel.RunParams.time_scalars">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">time_scalars</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.floating" title="(in NumPy v2.5)"><span class="pre">floating</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.floating" title="(in NumPy v2.5)"><span class="pre">floating</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.floating" title="(in NumPy v2.5)"><span class="pre">floating</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cubie.batchsolving.BatchSolverKernel.RunParams.time_scalars" title="Link to this definition"></a></dt>
-<dd><p>Return duration, warmup, and t0 cast to the run precision.</p>
+<dd><p>Duration, warmup, and t0 cast to the run precision.</p>
 </dd></dl>
 
 <dl class="py method">

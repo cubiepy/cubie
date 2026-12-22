@@ -393,11 +393,11 @@ with the <code class="docutils literal notranslate"><span class="pre">STEP_TOO_S
 in <code class="docutils literal notranslate"><span class="pre">result.status_messages</span></code>.</p>
 <p>You have two levers to fix a <code class="docutils literal notranslate"><span class="pre">STEP_TOO_SMALL</span></code> exit:</p>
 <ol class="arabic simple">
-<li><p>Loosen <code class="docutils literal notranslate"><span class="pre">atol</span></code> and <code class="docutils literal notranslate"><span class="pre">rtol</span></code> to values that the precision and your
-problem can deliver. If your states span different magnitude scales,
+<li><p>Loosen <code class="docutils literal notranslate"><span class="pre">atol</span></code> and <code class="docutils literal notranslate"><span class="pre">rtol</span></code> to values that fit your problem and
+chosen precision. If your states span different magnitude scales,
 pass a vector-valued <code class="docutils literal notranslate"><span class="pre">atol</span></code> with one entry per state
 (<code class="docutils literal notranslate"><span class="pre">atol=np.array([1e-6,</span> <span class="pre">1e-2])</span></code>) rather than tightening every state
-to suit the smallest one.</p></li>
+to suit the smallest state.</p></li>
 <li><p>Lower <code class="docutils literal notranslate"><span class="pre">dt_min</span></code> when your system genuinely needs smaller steps, for
 example to resolve a sharp spike at high <code class="docutils literal notranslate"><span class="pre">mu</span></code>.</p></li>
 </ol>
@@ -410,9 +410,10 @@ need attention.</p>
 <h2>Step 4: Add a forcing signal (driver)<a class="headerlink" href="#step-4-add-a-forcing-signal-driver" title="Link to this heading"></a></h2>
 <p>In many models you need a time-dependent forcing signal, which cubie
 calls a <em>driver</em>. Here you drive the oscillator with a sampled signal,
-as if replaying a measurement. You pass the sampled values in a
-<a class="reference internal" href="../API_reference/array_interpolator.html#cubie.array_interpolator.DriverSamples" title="cubie.array_interpolator.DriverSamples"><code class="xref py py-class docutils literal notranslate"><span class="pre">DriverSamples</span></code></a> dict keyed by driver
-name, together with the matching sample timestamps in <code class="docutils literal notranslate"><span class="pre">time</span></code>:</p>
+as if replaying a measurement. You package the sampled values in a
+<a class="reference internal" href="../API_reference/array_interpolator.html#cubie.array_interpolator.DriverSamples" title="cubie.array_interpolator.DriverSamples"><code class="xref py py-class docutils literal notranslate"><span class="pre">DriverSamples</span></code></a> object, passing a dict
+keyed by driver name together with the matching sample timestamps in
+<code class="docutils literal notranslate"><span class="pre">time</span></code>:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">forced</span> <span class="o">=</span> <span class="n">create_ODE_system</span><span class="p">(</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    dx = v</span>
