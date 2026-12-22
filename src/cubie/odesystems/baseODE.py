@@ -13,11 +13,11 @@ Published Classes
 
 See Also
 --------
-:class:`~cubie.CUDAFactory.CUDAFactory`
+~cubie.CUDAFactory.CUDAFactory
     Parent factory class for compilation and caching.
-:class:`~cubie.odesystems.ODEData.ODEData`
+~cubie.odesystems.ODEData.ODEData
     Compile settings container used with :class:`BaseODE`.
-:class:`~cubie.odesystems.SymbolicODE`
+~cubie.odesystems.SymbolicODE
     Symbolic ODE and DAE system built on :class:`BaseODE`.
 """
 
@@ -266,7 +266,7 @@ class BaseODE(CUDAFactory):
         self.update(compiled_parameters=compiled)
 
     def set_default_parameters(self, values: Mapping[str, float]) -> None:
-        """Replace default parameter values and re-fix non-swept ones.
+        """Replace default values and re-fix non-swept parameters.
 
         Every parameter that is not currently swept is compiled at its
         updated default value.
@@ -308,17 +308,17 @@ class BaseODE(CUDAFactory):
 
     @property
     def swept_parameters(self) -> Tuple[str, ...]:
-        """Return swept parameter names in parameter-array row order."""
+        """Swept parameter names in parameter-array row order."""
         return self._specialiser.swept_parameters
 
     @property
     def fixed_parameter_values(self) -> Dict[str, float]:
-        """Return fixed parameter values compiled into the GPU code."""
+        """Fixed parameter values compiled into the GPU code."""
         return self._specialiser.fixed_parameter_values
 
     @property
     def parameters(self) -> ValuedSet:
-        """Return every declared parameter with its default value."""
+        """Every declared parameter with its default value."""
         return self._parameters
 
     @property
@@ -334,7 +334,7 @@ class BaseODE(CUDAFactory):
 
     @property
     def swept_set(self) -> ValuedSet:
-        """Return swept parameters and their defaults in row order."""
+        """Swept parameters and their defaults in row order."""
         compiled = self.compiled_parameters
         parameters = self._parameters
         return self._derived(
@@ -345,7 +345,7 @@ class BaseODE(CUDAFactory):
 
     @property
     def states(self) -> ValuedSet:
-        """Return every state with its default initial value.
+        """Every state with its default initial value.
 
         States without an explicit initial value default to ``0.0``.
         """
@@ -368,7 +368,7 @@ class BaseODE(CUDAFactory):
 
     @property
     def initial_values(self) -> ValuedSet:
-        """Return every state with its default initial value.
+        """Every state with its default initial value.
 
         Alias for :attr:`states`.
         """
@@ -398,27 +398,27 @@ class BaseODE(CUDAFactory):
 
     @property
     def num_states(self) -> int:
-        """Return the number of state variables."""
+        """Number of state variables."""
         return self.layout.states.n
 
     @property
     def num_observables(self) -> int:
-        """Return the number of observable variables."""
+        """Number of observable variables."""
         return self.layout.observables.n
 
     @property
     def num_parameters(self) -> int:
-        """Return the total number of declared parameters."""
+        """Total number of declared parameters."""
         return self._parameters.n
 
     @property
     def num_drivers(self) -> int:
-        """Return drivers-buffer length (drivers plus derivatives)."""
+        """Drivers-buffer length (drivers plus derivatives)."""
         return self.layout.num_drivers
 
     @property
     def driver_derivatives(self) -> Tuple[Tuple[int, int], ...]:
-        """Return ``(driver_index, order)`` driver-derivative pairs.
+        """``(driver_index, order)`` driver-derivative pairs.
 
         Derivatives are stored in this order after the driver values in
         the drivers buffer.
@@ -427,7 +427,10 @@ class BaseODE(CUDAFactory):
 
     @property
     def sizes(self) -> SystemSizes:
-        """Return the :class:`SystemSizes` counts for this build."""
+        """Variable and buffer counts for this build.
+
+        See :class:`~cubie.odesystems.ODEData.SystemSizes`.
+        """
         return self._specialiser.sizes
 
     def __getstate__(self) -> dict:
@@ -443,7 +446,7 @@ class BaseODE(CUDAFactory):
 
     @property
     def dxdt_fn(self) -> Callable:
-        """Return the compiled right-hand-side device function.
+        """Compiled right-hand-side device function.
 
         Signature: ``dxdt(state, parameters, drivers, observables, out,
         t)``.
@@ -452,7 +455,7 @@ class BaseODE(CUDAFactory):
 
     @property
     def observables_fn(self) -> Callable:
-        """Return the compiled observables device function.
+        """Compiled observables device function.
 
         Signature: ``get_observables(state, parameters, drivers,
         observables, t)``.
@@ -461,7 +464,7 @@ class BaseODE(CUDAFactory):
 
     @property
     def operation_count(self) -> int:
-        """Return binary-operator count of ``dxdt`` and observables."""
+        """Binary-operator count of ``dxdt`` and observables."""
         return self.get_cached_output("operation_counts").total(
             ("dxdt", "observables")
         )

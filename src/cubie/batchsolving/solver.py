@@ -20,11 +20,11 @@ automatically along the run axis.
 
 See Also
 --------
-:class:`~cubie.batchsolving.solveresult.SolveResult`
+~cubie.batchsolving.solveresult.SolveResult
     Result container returned by :meth:`Solver.solve`.
-:class:`~cubie.batchsolving.BatchSolverKernel.BatchSolverKernel`
+~cubie.batchsolving.BatchSolverKernel.BatchSolverKernel
     Kernel factory used internally by the solver.
-:class:`~cubie.batchsolving.BatchInputHandler.BatchInputHandler`
+~cubie.batchsolving.BatchInputHandler.BatchInputHandler
     Grid builder used for dict-based inputs.
 """
 

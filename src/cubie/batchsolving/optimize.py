@@ -62,11 +62,11 @@ RESIDENCY_CUT_MIN_FRAME_BYTES = 2048
 """Local memory per thread below which residency is never cut.
 
 Empirical: on the RTX 4070 SUPER and RTX 2060 SUPER landscapes a cut
-paid only from 2 KiB up; smaller frames ran 10 to 50% slower when cut.
+paid only from 2 KiB up. Smaller frames ran 10 to 50% slower when cut.
 """
 
 BUDGET_BLOCKSIZE = 64
-"""Block size the L2 rule counts resident threads at; the shape follows.
+"""Block size at which the L2 rule counts resident threads.
 
 Protocol choice: the block size the residency landscapes were recorded
 at, so the cut points are validated at this granularity.
@@ -77,7 +77,7 @@ LAUNCH_OCCUPANCY_TIE = 0.9
 
 Empirical: over the instruction cache the largest block won 52/13 of
 259 equal-residency comparisons on the RTX 2060 SUPER and 30/13 of 179
-on the RTX 4070 SUPER; the band width is fitted to those records.
+on the RTX 4070 SUPER. The band width is fitted to those records.
 """
 
 
@@ -90,9 +90,9 @@ class LaunchResult:
     settings
         The candidate's unroll and placement settings.
     blocksize
-        Threads per block; ``None`` for a rejected candidate.
+        Threads per block, or ``None`` for a rejected candidate.
     resident_blocks
-        Blocks per SM held resident; ``None`` uses the default
+        Blocks per SM held resident. ``None`` uses the default
         residency.
     blocks_per_sm
         Resident blocks per SM the driver reported.
@@ -284,7 +284,7 @@ def _multiprocessors_filled(
     blocksize
         Threads per block.
     runs
-        Runs in the launch; ``None`` counts every SM.
+        Runs in the launch. ``None`` counts every SM.
     hardware
         The device's SM count.
     """
@@ -320,7 +320,7 @@ def default_launch(
     hardware
         The device's L2 size, SM count and instruction cache.
     runs
-        Runs in the launch; ``None`` counts every SM as filled.
+        Runs in the launch. ``None`` counts every SM as filled.
 
     Returns
     -------
@@ -393,7 +393,7 @@ def launch_candidates(
         Block sizes to consider. ``None`` picks the measured set for
         shared-memory or local-only kernels.
     runs
-        Runs in the timed launches; ``None`` sizes a full block.
+        Runs in the timed launches. ``None`` sizes a full block.
 
     Returns
     -------
@@ -503,9 +503,12 @@ def _ramp_duration(
     settling: float,
     target_ms: float,
 ) -> float:
-    """Double the timed duration from ``start`` while the kernel time
-    is under ``target_ms`` and the duration under ``given``; return
-    the last kernel time."""
+    """Double timed duration toward ``target_ms`` and return last time.
+
+    Double the timed duration from ``start`` while the kernel time is
+    under ``target_ms`` and the duration is under ``given``, then
+    return the last kernel time.
+    """
     trial = start
     _set_duration(runner, trial, given, settling)
     measured = runner.solve_ms(None)
@@ -568,7 +571,7 @@ def run_optimization(
     compile_only: bool = False,
     fix_constant_parameters: bool = True,
 ) -> OptimizeResult:
-    """Time the solver's candidate kernels on itself; apply the fastest.
+    """Time the solver's candidate kernels and apply the fastest launch.
 
     Parameters
     ----------
@@ -599,11 +602,11 @@ def run_optimization(
         Vary the settings given explicitly or applied earlier too.
     auto_size
         ``True`` optimizes at an automatically selected batch size and
-        duration to reduce runtime; ``False`` optimizes at your given
+        duration to reduce runtime. ``False`` optimizes at your given
         batch size and duration.
     waves
         Waves of the launch with the most concurrent runs the
-        ``auto_size`` batch starts at; the batch then moves to hit
+        ``auto_size`` batch starts at. The batch then moves to hit
         ``target_ms``.
     target_ms
         Kernel milliseconds per timed solve ``auto_size`` aims for by

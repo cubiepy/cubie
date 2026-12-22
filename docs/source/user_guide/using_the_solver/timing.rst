@@ -308,7 +308,7 @@ Update Behaviour
 
 When you call :meth:`~cubie.batchsolving.solver.Solver.update` to change step parameters
 mid-session, cubie remembers which values you set explicitly and which
-ones it derived for you. Cubie never overrides a value you set, and
+values it derived for you. Cubie never overrides a value you set, and
 recalculates only derived values if they become inconsistent with your
 changes. For example, if you set only ``dt=0.01`` and later update
 ``dt=0.001``, cubie recalculates both bounds around the new ``dt``. If

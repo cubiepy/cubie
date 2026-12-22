@@ -89,7 +89,7 @@ class CandidateSpec:
     label
         Human-readable identifier shown in reports.
     family
-        Algorithm family key (``"erk"``, ``"dirk"``, ``"firk"``, or
+        Algorithm group key (``"erk"``, ``"dirk"``, ``"firk"``, or
         ``"rosenbrock"``).
     algorithm
         Tableau alias passed to the solver as ``algorithm``.
@@ -307,7 +307,7 @@ def linear_solver_specs(
     Parameters
     ----------
     family
-        Implicit family key.
+        Implicit algorithm group key.
     representative
         Tableau alias the candidates run on.
     preconditioner
@@ -317,9 +317,9 @@ def linear_solver_specs(
     Returns
     -------
     list of CandidateSpec
-        One candidate per linear solver for Rosenbrock-W; the
-        Newton families cross the linear solvers with the Newton
-        variants each supports.
+        One candidate per linear solver for Rosenbrock-W, or per
+        supported linear-solver and Newton-variant pair for DIRK and
+        FIRK.
     """
     p_type, p_order = preconditioner
     tag = f"{p_type}-{p_order}" if p_type != "none" else "none"
@@ -425,7 +425,7 @@ def error_option_specs(
     Parameters
     ----------
     family
-        Implicit family key.
+        Implicit algorithm group key.
     representative
         Tableau alias the candidates run on.
     base_settings
@@ -438,7 +438,7 @@ def error_option_specs(
     -------
     list of CandidateSpec
         The on/off cross of each error option the representative
-        tableau can compile; empty when it supports none.
+        tableau can compile, or an empty list when it supports none.
     """
     _, tableau = resolve_alias(representative)
     options = []
@@ -486,10 +486,10 @@ def order_specs(
     settings: Tuple[Tuple[str, Any], ...],
     incumbent: str,
 ) -> List[CandidateSpec]:
-    """Return the family's order race under the winning settings.
+    """Return the group's order race under the winning settings.
 
-    The incumbent tableau leads; the rest of the family's order
-    list follows under the same settings.
+    The incumbent tableau leads, and the rest of the group's order list
+    follows under the same settings.
     """
     aliases = [incumbent] + [
         alias
@@ -508,7 +508,7 @@ def order_specs(
 
 
 def erk_specs() -> List[CandidateSpec]:
-    """Return the explicit family's order race."""
+    """Return the explicit methods' order race."""
     return [
         CandidateSpec(label=alias, family="erk", algorithm=alias)
         for alias in FAMILY_ORDERS["erk"]
@@ -550,8 +550,8 @@ class _CalibrationRace:
     """Race stages of candidate specs on one comparison runner.
 
     Timed configurations are recorded by key and recalled when a later
-    stage names the same one; with ``sizing`` (``waves``, ``target_ms``)
-    the first accepted stage sizes the batch.
+    stage names the same configuration. With ``sizing`` (``waves``,
+    ``target_ms``), the first accepted stage sizes the batch.
     """
 
     def __init__(
@@ -570,7 +570,7 @@ class _CalibrationRace:
         return self._runner._solver.precision
 
     def emit(self, message: str) -> None:
-        """Log ``message``; print it when verbose."""
+        """Log ``message`` and print it when verbose."""
         self._runner.emit(message)
 
     def _size(self, candidates: Sequence[Candidate]) -> None:
@@ -698,8 +698,8 @@ def run_calibration(
     verbose
         Print per-candidate progress lines.
     auto_size
-        Race a batch sized for ``target_ms`` solves at ``duration``;
-        ``False`` races the given batch.
+        Whether to race a batch sized for ``target_ms`` solves at
+        ``duration``. When ``False``, the given batch is used.
     waves
         Waves of the most concurrent candidate the batch starts at.
     target_ms
@@ -797,7 +797,7 @@ def _run_family(
     family: str,
     all_results: List[CandidateResult],
 ) -> None:
-    """Race one family's stages and reuse recorded candidate times.
+    """Race one algorithm group's stages and reuse recorded times.
 
     Candidates the system cannot build drop individually with their
     error message.

@@ -75,7 +75,7 @@ def given_or(given: Any, name: str, default: Any) -> Any:
 
 
 def _optional_index_array(value: Any) -> Optional[ndarray]:
-    """Return ``value`` as an int32 index array; ``None`` stays ``None``."""
+    """Return ``value`` as an int32 index array, or ``None``."""
     if value is None:
         return None
     return asarray(value, dtype=np_int32).reshape(-1)
@@ -83,7 +83,7 @@ def _optional_index_array(value: Any) -> Optional[ndarray]:
 
 @frozen
 class VariableSelection:
-    """Variables chosen by label and by index; ``None`` means unselected.
+    """Variables chosen by label and index, with ``None`` unselected.
 
     Attributes
     ----------
@@ -120,7 +120,7 @@ class VariableSelection:
     def resolve(self, interface: Any) -> "VariableSelection":
         """Return the selection as index arrays.
 
-        Labels resolve through ``interface``; ``None`` selects every
+        Labels resolve through ``interface``, and ``None`` selects every
         variable.
 
         Raises
@@ -223,15 +223,15 @@ def resolve_step_bounds(
     Parameters
     ----------
     dt, dt_min, dt_max
-        The given step and bounds; ``None`` when not given.
+        The given step and bounds, or ``None`` when not given.
     is_adaptive
         Whether the controller adapts the step.
 
     Returns
     -------
     dict
-        ``dt`` for a fixed step; ``dt``, ``dt_min`` and ``dt_max``
-        for an adaptive one.
+        ``dt`` for a fixed step, or ``dt``, ``dt_min`` and ``dt_max``
+        for an adaptive step.
     """
     if not is_adaptive:
         # Fixed: dt, else the bounds' geometric mean, else a lone bound.
@@ -266,7 +266,7 @@ def resolve_step_bounds(
 def resolve_step_defaults(
     given: Any, facts: Any, has_mass: bool
 ) -> Dict[str, Any]:
-    """Fill unset step settings from the family, tableau and DAE defaults.
+    """Fill step settings from algorithm, tableau and DAE defaults.
 
     Parameters
     ----------
@@ -480,7 +480,7 @@ def resolve_loop_timing(
     Parameters
     ----------
     save_every, summarise_every, sample_summaries_every
-        The given intervals; ``None`` when not given.
+        The given intervals, or ``None`` when not given.
     has_time_domain_outputs, has_summary_outputs
         Which output arrays are produced.
 

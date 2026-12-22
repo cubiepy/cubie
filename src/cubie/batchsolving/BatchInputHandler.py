@@ -119,9 +119,9 @@ Module-Level Functions
 
 See Also
 --------
-:class:`~cubie.batchsolving.SystemInterface.SystemInterface`
+~cubie.batchsolving.SystemInterface.SystemInterface
     Label-to-index resolution used by the handler.
-:class:`~cubie.batchsolving.solver.Solver`
+~cubie.batchsolving.solver.Solver
     Primary consumer that delegates input processing here.
 """
 from itertools import product
@@ -578,7 +578,7 @@ class BatchInputHandler:
             array with a row per state of the compiled system.
         parameters
             ``None``, a dict of parameter values, or a host or device
-            array; see :meth:`set_swept_parameters`.
+            array. See :meth:`set_swept_parameters`.
         kind
             Grid strategy for dict inputs: ``"combinatorial"`` builds
             every combination of dict values, while ``"verbatim"``
@@ -608,11 +608,11 @@ class BatchInputHandler:
         ``kind="combinatorial"``.
 
         Device arrays are used as prebuilt (variable, run) grids with
-        no processing; they must already match the system precision
-        and variable count. A host-side counterpart is paired
-        verbatim: ``None`` or a single-column input is broadcast to the
-        device array's run count, and a multi-column input must match
-        it exactly.
+        no processing, and must already match the system precision and
+        variable count. A host-side counterpart is paired verbatim:
+        ``None`` or a single-column input is broadcast to the device
+        array's run count, and a multi-column input must match it
+        exactly.
         """
         values = self.set_swept_parameters(
             parameters, fix_constant_parameters
@@ -918,8 +918,8 @@ class BatchInputHandler:
 
         Notes
         -----
-        Device arrays are always treated as prebuilt verbatim grids;
-        combinatorial expansion of device-resident values is not
+        Device arrays are always treated as prebuilt verbatim grids.
+        Combinatorial expansion of device-resident values is not
         supported.
         """
         states_is_device = is_device_array(states)

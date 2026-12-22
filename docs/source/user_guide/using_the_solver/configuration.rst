@@ -43,7 +43,7 @@ because the solver doesn't keep them for later solves.
    * - ``grid_type``
      - ``"combinatorial"``
      - With ``"combinatorial"``, cubie solves every combination of the
-       values in dict inputs; with ``"verbatim"``, cubie pairs them
+       values in dict inputs. With ``"verbatim"``, cubie pairs them
        run-for-run (see :doc:`inputs`).
    * - ``fix_constant_parameters``
      - ``True``
@@ -116,14 +116,14 @@ Controlling the step size
 -------------------------
 
 See :doc:`timing` for how ``dt``, ``dt_min`` and ``dt_max`` work
-together, and how cubie fills in the ones you leave out.
+together, and how cubie fills in the values you leave out.
 
 **dt** — the fixed step, or the first step of an adaptive algorithm.
     If you give an adaptive algorithm no ``dt``, cubie estimates a
     starting step for each run.
 
-    - Default: ``1e-3`` for fixed-step algorithms; estimated per run for
-      adaptive algorithms
+    - Default: ``1e-3`` for fixed-step algorithms, or estimated per run
+      for adaptive algorithms
 
 **dt_min** / **dt_max** — bounds on the adaptive step size.
     If the error is still too large at ``dt_min``, cubie stops the run
@@ -242,7 +242,7 @@ Newton options:
     Rosenbrock-W algorithms.
 
     - Default: tuned per algorithm (``True`` for most DIRK and FIRK
-      methods; ``False`` for backward Euler, Crank--Nicolson, and
+      methods, and ``False`` for backward Euler, Crank--Nicolson, and
       tableaus marked as defaulting to exact Newton in
       :doc:`/user_guide/algorithms_and_tuning/choosing_algorithms`)
 
@@ -269,7 +269,8 @@ Linear solver options:
 
 **linear_correction_type** — the linear solver.
     With ``"lu"``, cubie factorises the matrix and solves it directly,
-    which is usually faster for stiff problems and slower for easy ones.
+    which is usually faster for stiff problems and slower for easy
+    problems.
     The iterative solvers are ``"minimal_residual"``,
     ``"steepest_descent"`` and ``"bicgstab"``. ``"minimal_residual"`` is
     usually the fastest iterative solver, but the least robust. With
@@ -277,7 +278,7 @@ Linear solver options:
     instead of once.
 
     - Default: tuned per algorithm (``"lu"`` for DIRK, FIRK,
-      Rosenbrock-W and all DAEs; ``"minimal_residual"`` for backward
+      Rosenbrock-W and all DAEs, and ``"minimal_residual"`` for backward
       Euler and Crank--Nicolson)
 
 **krylov_atol** / **krylov_rtol** — the tolerances cubie uses to weight the iterative linear solver's stopping test.
@@ -296,14 +297,15 @@ Linear solver options:
 
     - Defaults: ``krylov_residual_reduction`` matches the smallest
       ``rtol`` for an adaptive controller (or machine epsilon for a
-      fixed controller); ``krylov_residual_floor`` is the square root of
-      machine epsilon
+      fixed controller), and ``krylov_residual_floor`` is the square
+      root of machine epsilon
 
 **preconditioner_type** — the preconditioner.
     You can choose ``"jacobi"``, ``"neumann"`` or ``"none"``. With no
     preconditioner, cubie is fastest on easy systems. Between
-    ``"jacobi"`` and ``"neumann"``, the faster one depends on your
-    system and algorithm. Cubie rejects ``"neumann"`` on DAE systems.
+    ``"jacobi"`` and ``"neumann"``, the faster preconditioner depends on
+    your system and algorithm. Cubie rejects ``"neumann"`` on DAE
+    systems.
 
     - Default: ``"jacobi"``
 
@@ -365,14 +367,14 @@ See :doc:`results` for each of these options.
     ``saved_state_indices``, ``saved_observable_indices``,
     ``summarised_state_indices`` and ``summarised_observable_indices``.
 
-    - Default: every state and observable; if you leave
+    - Default: every state and observable. If you leave
       ``summarise_variables`` out, cubie summarises the saved variables
 
 **save_every** / **summarise_every** / **sample_summaries_every** — how often to save, summarise and sample.
     See :doc:`timing` for each interval.
 
     - Defaults: without ``save_every``, cubie saves the first and last
-      points; without ``summarise_every``, cubie summarises once at the
+      points. Without ``summarise_every``, cubie summarises once at the
       end. You must pass ``sample_summaries_every`` if you request any
       summary.
 
@@ -427,16 +429,16 @@ Precision and compilation
     lets it regroup chains of additions and multiplications, and ``ftz``
     lets it flush subnormal numbers to zero.
 
-    - Defaults: ``reassoc=False``; every other flag ``True``
+    - Defaults: ``reassoc=False``, and every other flag ``True``
 
 **lto** — optimise across device functions when cubie links the kernel.
 
     - Default: ``True``
 
 **kernel_name** — the name of the compiled kernel in profiler output.
+    Cubie appends ``_ltoon`` or ``_ltooff`` to custom and default names.
 
-    - Default: the algorithm name followed by the system name; cubie
-      appends ``_ltoon`` or ``_ltooff`` to either
+    - Default: the algorithm name followed by the system name
 
 Performance
 -----------
@@ -469,16 +471,16 @@ Performance
     elements, norms, small fills/saves/counters, Newton iterations, and
     linear-solver iterations.
 
-    - Default: chosen by cubie under ``auto_performance``; otherwise
-      ``True``, except ``UnrollChoice.ROLLED`` for
-      ``unroll_krylov_exits``
+    - Default: chosen by cubie under ``auto_performance``, and otherwise
+      ``True`` (except ``UnrollChoice.ROLLED`` for
+      ``unroll_krylov_exits``)
 
 **\*_location** options (``state_location``, ``timestep_memory_location`` and about forty more) — where each working buffer lives.
     You can pass ``"local"`` for per-thread memory or ``"shared"`` for
     per-block memory. Cubie computes the same results with either
     location.
 
-    - Default: chosen by cubie under ``auto_performance``; otherwise
+    - Default: chosen by cubie under ``auto_performance``, and otherwise
       ``"local"``
 
 Memory and caching
@@ -506,7 +508,7 @@ See :doc:`/user_guide/advanced/memory` and
 
     - Default: ``cubie.default_memmgr``
 
-**cache_enabled** — read compiled kernels from the disk cache and save new ones to it.
+**cache_enabled** — read compiled kernels from the disk cache and save new kernels to it.
 
     - Default: ``True``
 
@@ -515,7 +517,7 @@ See :doc:`/user_guide/advanced/memory` and
     - Default: the ``CUBIE_KERNEL_CACHE_DIR`` environment variable, or
       the shared cache root if you haven't set it
 
-**max_cache_entries** — the number of compiled kernels cubie keeps in each cache directory before it removes the least recently used one.
+**max_cache_entries** — the number of compiled kernels cubie keeps in each cache directory before it removes the least recently used kernel.
     When set to ``0``, cubie keeps every kernel.
 
     - Default: the ``CUBIE_MAX_CACHE_ENTRIES`` environment variable, or
