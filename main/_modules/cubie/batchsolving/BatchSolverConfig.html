@@ -520,10 +520,10 @@
 <span class="sd">        against supplied coefficient arrays. The zero default marks</span>
 <span class="sd">        kernels with no driver data.</span>
 <span class="sd">    kernel_name</span>
-<span class="sd">        Name of the compiled kernel function shown in profiler and</span>
-<span class="sd">        disassembly output. When ``None``, derived as</span>
-<span class="sd">        ``{algorithm}_{system name}`` with ``_ltoon`` or ``_ltooff``</span>
-<span class="sd">        appended.</span>
+<span class="sd">        Base name of the compiled kernel function shown in profiler and</span>
+<span class="sd">        disassembly output, or ``None`` for</span>
+<span class="sd">        ``{algorithm}_{system name}``. ``_ltoon`` or ``_ltooff`` is</span>
+<span class="sd">        appended to both custom and default names.</span>
 <span class="sd">    cache</span>
 <span class="sd">        :class:`CacheSettings` updated through the ``cache_enabled``,</span>
 <span class="sd">        ``max_cache_entries`` and ``cache_dir`` settings.</span>

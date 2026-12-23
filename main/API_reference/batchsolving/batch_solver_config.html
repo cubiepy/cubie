@@ -332,10 +332,10 @@ trades register spills for higher occupancy.</p></li>
 with <code class="docutils literal notranslate"><span class="pre">ArrayInterpolator.coefficients_shape</span></code> and validated
 against supplied coefficient arrays. The zero default marks
 kernels with no driver data.</p></li>
-<li><p><strong>kernel_name</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> | </em><em>None</em>) – Name of the compiled kernel function shown in profiler and
-disassembly output. When <code class="docutils literal notranslate"><span class="pre">None</span></code>, derived as
-<code class="docutils literal notranslate"><span class="pre">{algorithm}_{system</span> <span class="pre">name}</span></code> with <code class="docutils literal notranslate"><span class="pre">_ltoon</span></code> or <code class="docutils literal notranslate"><span class="pre">_ltooff</span></code>
-appended.</p></li>
+<li><p><strong>kernel_name</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> | </em><em>None</em>) – Base name of the compiled kernel function shown in profiler and
+disassembly output, or <code class="docutils literal notranslate"><span class="pre">None</span></code> for
+<code class="docutils literal notranslate"><span class="pre">{algorithm}_{system</span> <span class="pre">name}</span></code>. <code class="docutils literal notranslate"><span class="pre">_ltoon</span></code> or <code class="docutils literal notranslate"><span class="pre">_ltooff</span></code> is
+appended to both custom and default names.</p></li>
 <li><p><strong>cache</strong> (<a class="reference internal" href="#cubie.batchsolving.BatchSolverConfig.CacheSettings" title="cubie.batchsolving.BatchSolverConfig.CacheSettings"><em>cubie.batchsolving.BatchSolverConfig.CacheSettings</em></a>) – <a class="reference internal" href="#cubie.batchsolving.BatchSolverConfig.CacheSettings" title="cubie.batchsolving.BatchSolverConfig.CacheSettings"><code class="xref py py-class docutils literal notranslate"><span class="pre">CacheSettings</span></code></a> updated through the <code class="docutils literal notranslate"><span class="pre">cache_enabled</span></code>,
 <code class="docutils literal notranslate"><span class="pre">max_cache_entries</span></code> and <code class="docutils literal notranslate"><span class="pre">cache_dir</span></code> settings.</p></li>
 <li><p><strong>blocksize</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> | </em><em>None</em>) – Threads per CUDA block. When <code class="docutils literal notranslate"><span class="pre">None</span></code>, chosen automatically

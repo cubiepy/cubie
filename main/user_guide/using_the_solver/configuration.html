@@ -815,9 +815,10 @@ compiler spills more values to memory.</p>
 </ul>
 </dd>
 <dt><strong>unroll_stage</strong> / <strong>unroll_step_element</strong> / <strong>unroll_accumulator</strong> / <strong>unroll_solver_element</strong> / <strong>unroll_norms</strong> / <strong>unroll_other_small</strong> / <strong>unroll_newton_exits</strong> / <strong>unroll_krylov_exits</strong> — loop unrolling for each group of loops.</dt><dd><p>You can pass <code class="docutils literal notranslate"><span class="pre">True</span></code> to unroll the loops fully, <code class="docutils literal notranslate"><span class="pre">False</span></code> to leave
-them to the compiler, <code class="docutils literal notranslate"><span class="pre">UnrollChoice.ROLLED</span></code> (from
-<code class="docutils literal notranslate"><span class="pre">cubie.CUDAFactory</span></code>) to keep them rolled, or <code class="docutils literal notranslate"><span class="pre">(True,</span> <span class="pre">k)</span></code> to
-unroll them <code class="docutils literal notranslate"><span class="pre">k</span></code> times. The groups cover the loops over tableau
+them to the compiler, <code class="docutils literal notranslate"><span class="pre">UnrollChoice.ROLLED</span></code> (import
+<a class="reference internal" href="../../API_reference/cuda_factory.html#cubie.CUDAFactory.UnrollChoice" title="cubie.CUDAFactory.UnrollChoice"><code class="xref py py-class docutils literal notranslate"><span class="pre">UnrollChoice</span></code></a> from <code class="docutils literal notranslate"><span class="pre">cubie.CUDAFactory</span></code>)
+to keep them rolled, or <code class="docutils literal notranslate"><span class="pre">(True,</span> <span class="pre">k)</span></code> to unroll them <code class="docutils literal notranslate"><span class="pre">k</span></code> times.
+The groups cover the loops over tableau
 stages, state elements in each step, the stage accumulator, solver
 elements, norms, small fills/saves/counters, Newton iterations, and
 linear-solver iterations.</p>

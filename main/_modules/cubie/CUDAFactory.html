@@ -333,6 +333,9 @@
 <span class="sd">:class:`MultipleInstanceCUDAFactory`</span>
 <span class="sd">    Factory subclass that maps prefixed configuration keys.</span>
 
+<span class="sd">:class:`UnrollChoice`</span>
+<span class="sd">    Named ``(unroll, count)`` loop-unrolling choices.</span>
+
 <span class="sd">Notes</span>
 <span class="sd">-----</span>
 <span class="sd">Compile-settings objects are immutable snapshots. The only write path</span>
@@ -348,11 +351,11 @@
 
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
-<span class="sd">:mod:`cubie._serialize`</span>
+<span class="sd">cubie._serialize</span>
 <span class="sd">    Canonical serialization used for all configuration hashing.</span>
-<span class="sd">:mod:`cubie.buffer_registry`</span>
+<span class="sd">cubie.buffer_registry</span>
 <span class="sd">    Buffer registry used by factories for memory management.</span>
-<span class="sd">:mod:`cubie._utils`</span>
+<span class="sd">cubie._utils</span>
 <span class="sd">    Validator and converter helpers used by config classes.</span>
 <span class="sd">"""</span>
 
@@ -797,11 +800,14 @@
 
 
 
+<div class="viewcode-block" id="UnrollChoice">
+<a class="viewcode-back" href="../../API_reference/cuda_factory.html#cubie.CUDAFactory.UnrollChoice">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">UnrollChoice</span><span class="p">(</span><span class="n">Enum</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Named ``(unroll, count)`` flags: fully unrolled or rolled."""</span>
 
     <span class="n">FULL</span> <span class="o">=</span> <span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-    <span class="n">ROLLED</span> <span class="o">=</span> <span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">ROLLED</span> <span class="o">=</span> <span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span></div>
+
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">unroll_flag_converter</span><span class="p">(</span>

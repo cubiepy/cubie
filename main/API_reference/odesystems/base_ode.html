@@ -484,15 +484,15 @@ keyword arguments.</p></li>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.odesystems.BaseODE.mass">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">mass</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span><a class="headerlink" href="#cubie.odesystems.BaseODE.mass" title="Link to this definition"></a></dt>
-<dd><p>Return the system’s mass matrix, or <code class="docutils literal notranslate"><span class="pre">None</span></code> for identity.</p>
-<p>For a DAE, holds the diagonal 0/1 mass matrix produced during
-structural simplification.</p>
+<dd><p>System mass matrix, or <code class="docutils literal notranslate"><span class="pre">None</span></code> for an identity mass matrix.</p>
+<p>For a DAE, this is the diagonal 0/1 mass matrix from structural
+simplification.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.odesystems.BaseODE.mass_diagonal_flags">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">mass_diagonal_flags</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a></span><a class="headerlink" href="#cubie.odesystems.BaseODE.mass_diagonal_flags" title="Link to this definition"></a></dt>
-<dd><p>Return per-state flags for the mass matrix.</p>
+<dd><p>Per-state flags for the mass matrix.</p>
 <p>Each entry is <code class="docutils literal notranslate"><span class="pre">True</span></code> for a differential state and <code class="docutils literal notranslate"><span class="pre">False</span></code>
 for an algebraic state.</p>
 </dd></dl>
@@ -552,7 +552,7 @@ for an algebraic state.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.odesystems.BaseODE.operation_ordering">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">operation_ordering</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#cubie.odesystems.BaseODE.operation_ordering" title="Link to this definition"></a></dt>
-<dd><p>Return the operation-ordering policy for generated code.</p>
+<dd><p>Operation-ordering policy for generated code.</p>
 </dd></dl>
 
 <dl class="py property">
@@ -623,7 +623,7 @@ their defaults. Any parameter neither in <code class="docutils literal notransla
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.odesystems.BaseODE.specialiser">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">specialiser</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="../cuda_factory.html#cubie.CUDAFactory.CUDAFactory" title="cubie.CUDAFactory.CUDAFactory"><span class="pre">CUDAFactory</span></a></span><a class="headerlink" href="#cubie.odesystems.BaseODE.specialiser" title="Link to this definition"></a></dt>
-<dd><p>Return the child specialiser factory for this system.</p>
+<dd><p>Child specialiser factory for this system.</p>
 </dd></dl>
 
 <dl class="py property">

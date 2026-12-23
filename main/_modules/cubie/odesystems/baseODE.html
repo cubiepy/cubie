@@ -460,22 +460,22 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">specialiser</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CUDAFactory</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the child specialiser factory for this system."""</span>
+<span class="w">        </span><span class="sd">"""Child specialiser factory for this system."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_specialiser</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">mass</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the system's mass matrix, or ``None`` for identity.</span>
+<span class="w">        </span><span class="sd">"""System mass matrix, or ``None`` for an identity mass matrix.</span>
 
-<span class="sd">        For a DAE, holds the diagonal 0/1 mass matrix produced during</span>
-<span class="sd">        structural simplification.</span>
+<span class="sd">        For a DAE, this is the diagonal 0/1 mass matrix from structural</span>
+<span class="sd">        simplification.</span>
 <span class="sd">        """</span>
 
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_specialiser</span><span class="o">.</span><span class="n">mass</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">mass_diagonal_flags</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return per-state flags for the mass matrix.</span>
+<span class="w">        </span><span class="sd">"""Per-state flags for the mass matrix.</span>
 
 <span class="sd">        Each entry is ``True`` for a differential state and ``False``</span>
 <span class="sd">        for an algebraic state.</span>
@@ -485,7 +485,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">operation_ordering</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the operation-ordering policy for generated code."""</span>
+<span class="w">        </span><span class="sd">"""Operation-ordering policy for generated code."""</span>
 
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">operation_ordering</span>
 

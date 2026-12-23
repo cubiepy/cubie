@@ -464,9 +464,10 @@ Performance
 
 **unroll_stage** / **unroll_step_element** / **unroll_accumulator** / **unroll_solver_element** / **unroll_norms** / **unroll_other_small** / **unroll_newton_exits** / **unroll_krylov_exits** — loop unrolling for each group of loops.
     You can pass ``True`` to unroll the loops fully, ``False`` to leave
-    them to the compiler, ``UnrollChoice.ROLLED`` (from
-    ``cubie.CUDAFactory``) to keep them rolled, or ``(True, k)`` to
-    unroll them ``k`` times. The groups cover the loops over tableau
+    them to the compiler, ``UnrollChoice.ROLLED`` (import
+    :class:`~cubie.CUDAFactory.UnrollChoice` from ``cubie.CUDAFactory``)
+    to keep them rolled, or ``(True, k)`` to unroll them ``k`` times.
+    The groups cover the loops over tableau
     stages, state elements in each step, the stage accumulator, solver
     elements, norms, small fills/saves/counters, Newton iterations, and
     linear-solver iterations.
