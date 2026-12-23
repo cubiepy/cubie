@@ -1,5 +1,48 @@
 # Changelog
 
+## [0.19.4](https://github.com/cubiepy/cubie/compare/v0.19.3...v0.19.4) (2026-12-23)
+
+
+### Bug Fixes
+
+* **backend:** device-array readonly shortcut moved to backend utils and limited to Numba's own array interface ([#1206](https://github.com/cubiepy/cubie/issues/1206)) ([0c0d32a](https://github.com/cubiepy/cubie/commit/0c0d32abffebb1dd9238d288598fed9025bdca42))
+* **backend:** inlined-callee-ast-transforms-pr shim section matches numba-cuda-mlir 292 at 700a9d8e merged onto v0.7.0 ([#1216](https://github.com/cubiepy/cubie/issues/1216)) ([92baa1a](https://github.com/cubiepy/cubie/commit/92baa1a62cae48a27b29b82273045f541f497941))
+* **ci:** AMI bake reads the CUDA version from both nvidia-smi header formats ([#1203](https://github.com/cubiepy/cubie/issues/1203)) ([4a8d8a0](https://github.com/cubiepy/cubie/commit/4a8d8a04095044b19c38e2ff1941dd4499651341))
+* explicit operation ordering choice no longer overridden by the environment variable ([d8d0acf](https://github.com/cubiepy/cubie/commit/d8d0acf166ca8e796bbc8427785f529f9644ce18))
+* operation-ordering cost model names corrected ([a518cde](https://github.com/cubiepy/cubie/commit/a518cde39e5c1a74363295cce38419c83a60d525))
+* **tests:** busy-kernel test fixture race finished; no one one ([#1193](https://github.com/cubiepy/cubie/issues/1193)) ([b7d9720](https://github.com/cubiepy/cubie/commit/b7d97205dfd4a1fdd595e3e4505f6974bf1a2471))
+
+
+### Documentation
+
+* add API reference pages for backend, driver_memory, time_logger, and top-level exports ([#1191](https://github.com/cubiepy/cubie/issues/1191)) ([a66ee70](https://github.com/cubiepy/cubie/commit/a66ee70bffd56ae89662addcc131700d35aaf7ae))
+* **api:** list-table formatting applied to API_reference index, arrays, gui, memory, outputhandling, and summarymetrics pages ([#1177](https://github.com/cubiepy/cubie/issues/1177)) ([fddd249](https://github.com/cubiepy/cubie/commit/fddd2496764370eaa6141b1a352c118633477c0f))
+* author voice restored in readme.md ([#1172](https://github.com/cubiepy/cubie/issues/1172)) ([4ed2f36](https://github.com/cubiepy/cubie/commit/4ed2f3610a1ac17ba9d062a04e313993a8358824))
+* **backend:** jit API page, utils/scheduler docstrings, and backend AGENTS.md updated ([#1214](https://github.com/cubiepy/cubie/issues/1214)) ([39e68c0](https://github.com/cubiepy/cubie/commit/39e68c0c2e1d99772b98ea89e37cdc4b21a42b9f))
+* **batchsolving:** arrays AGENTS.md, memory guide, arrays API page, and array manager docstrings updated ([#1222](https://github.com/cubiepy/cubie/issues/1222)) ([f645701](https://github.com/cubiepy/cubie/commit/f645701acebb4278df9732307b18669142159efc))
+* **batchsolving:** tutorials, stiff failure example, AGENTS.md, and API xrefs and property docstrings updated ([#1217](https://github.com/cubiepy/cubie/issues/1217)) ([e4a93e6](https://github.com/cubiepy/cubie/commit/e4a93e6ef2d780b6a3e40cf085e179a7b789d79a))
+* ButcherTableau algorithm docs updated, Sphinx class links qualified, and solver and comparison docstrings cleaned up ([#1164](https://github.com/cubiepy/cubie/issues/1164)) ([c2f7a4a](https://github.com/cubiepy/cubie/commit/c2f7a4a8aab64ee0c560d99313fb3f1d7a242425))
+* **ci:** Sphinx -W warning gate and post-build __all__ API export check added ([#1179](https://github.com/cubiepy/cubie/issues/1179)) ([458523a](https://github.com/cubiepy/cubie/commit/458523a7bfb95b0e70166c31f37dd748fe66a025))
+* **codegen:** Codegen API ref, developer guide, docstrings modified in style and content sweep. ([#1180](https://github.com/cubiepy/cubie/issues/1180)) ([d3a664b](https://github.com/cubiepy/cubie/commit/d3a664bbc1921b3113f060e32591f996e940f458))
+* CUDA theory guide, caching recompilation list, UnrollChoice API reference, and BaseODE and CUDAFactory docstrings updated ([#1228](https://github.com/cubiepy/cubie/issues/1228)) ([5aef14c](https://github.com/cubiepy/cubie/commit/5aef14c343bc95d0f7797a310fb644ad6d16d026))
+* driver plotting, developer guides, AGENTS.md, and root docstrings updated ([#1213](https://github.com/cubiepy/cubie/issues/1213)) ([cb218ae](https://github.com/cubiepy/cubie/commit/cb218ae5c0bb28f61bfc6a41944be0f0753229cf))
+* drivers, developer guides, root API pages, AGENTS.md, and root docstrings updated ([#1200](https://github.com/cubiepy/cubie/issues/1200)) ([1a204bb](https://github.com/cubiepy/cubie/commit/1a204bbd6ddc653b7c01f4bf4116081f308dddef))
+* format code blocks consistently ([#1198](https://github.com/cubiepy/cubie/issues/1198)) ([a1161bb](https://github.com/cubiepy/cubie/commit/a1161bbdb72f93429bc0c10f1eb887af78ee5dbc))
+* GUI and root cross-references, driver plotting guide, ArrayInterpolator API page, and qtpy notes corrected ([#1215](https://github.com/cubiepy/cubie/issues/1215)) ([8709250](https://github.com/cubiepy/cubie/commit/8709250c794e580e092b95dadafbf6bca9b4baaf))
+* **gui:** GUI API pages, editor docstrings, systems guide, and AGENTS.md updated ([#1212](https://github.com/cubiepy/cubie/issues/1212)) ([5a3bc1e](https://github.com/cubiepy/cubie/commit/5a3bc1e24df6c9f4370d89b8eaac1269ea764dad))
+* **memory:** memory user guide, API index, AGENTS.md, and docstrings rewritten ([#1195](https://github.com/cubiepy/cubie/issues/1195)) ([eb1b988](https://github.com/cubiepy/cubie/commit/eb1b9885f934af8eb0e8ae4831c00df238aad758))
+* module directives, Solver/CellML cross-references, driver boundary guide, and backend/interpolator docstrings updated ([#1218](https://github.com/cubiepy/cubie/issues/1218)) ([0356a94](https://github.com/cubiepy/cubie/commit/0356a9485bd3547e77d1231f608b772a72f44e8d))
+* **odesystems/symbolic/parsing:** cellml.rst and parsing AGENTS.md rewritten, load_cellml_model linked on symbolic.rst, and stale parsing docstrings fixed ([#1162](https://github.com/cubiepy/cubie/issues/1162)) ([5ad287a](https://github.com/cubiepy/cubie/commit/5ad287a8cfcd6f0d0eb5ee82a0369f7ce260569e))
+* **odesystems/symbolic/structural:** structural API page added, structural AGENTS.md and docstrings rewritten, and DAE guidance updated in codegen, systems and readme ([#1170](https://github.com/cubiepy/cubie/issues/1170)) ([4242aff](https://github.com/cubiepy/cubie/commit/4242affa6a5c7c898ff763ca76f5b97c63fa84ea))
+* **odesystems:** API reference, dev guide and docstrings updated in codegen directory. ([#1175](https://github.com/cubiepy/cubie/issues/1175)) ([cc44461](https://github.com/cubiepy/cubie/commit/cc444616b6172e240005372be4dfa6de88c217c3))
+* **outputhandling:** API reference, guides, and docstrings updated in outputhandling directory ([#1181](https://github.com/cubiepy/cubie/issues/1181)) ([58f9bfd](https://github.com/cubiepy/cubie/commit/58f9bfd59c152ddd8a30cc6668eff8dd60b45570))
+* parsing and integrator AGENTS.md voices unified, API index tables converted, and CellML and algorithm docstrings qualified ([#1171](https://github.com/cubiepy/cubie/issues/1171)) ([0780a63](https://github.com/cubiepy/cubie/commit/0780a63c95526ebc0a9823b98225a14db09161bf))
+* relative Sphinx links qualified, implicit defaults corrected, and docstrings cleaned ([#1176](https://github.com/cubiepy/cubie/issues/1176)) ([cf83606](https://github.com/cubiepy/cubie/commit/cf836066aa37fd3a8981541a419befab2234ebae))
+* solver guides, tutorial phrasing, batchsolving AGENTS.md, and See Also and BaseODE property docstrings refined ([#1223](https://github.com/cubiepy/cubie/issues/1223)) ([817c61b](https://github.com/cubiepy/cubie/commit/817c61b62ea9b7df3a87210abb68c3f6a3cc60ee))
+* Sphinx nitpicky cross-reference and module target warnings resolved ([#1221](https://github.com/cubiepy/cubie/issues/1221)) ([1facf2f](https://github.com/cubiepy/cubie/commit/1facf2f89abfe768416c006ecae8d89fd40de146))
+* TimeLogger and backend docstrings, API index prose, and AGENTS.md updated ([#1197](https://github.com/cubiepy/cubie/issues/1197)) ([ee5ed95](https://github.com/cubiepy/cubie/commit/ee5ed95f9ee8ef3761b4606d5e8ed52eeaad48c4))
+* TimeLogger docstrings, memory API and AGENTS.md facts, and BatchInputHandler import corrected ([#1201](https://github.com/cubiepy/cubie/issues/1201)) ([5556e13](https://github.com/cubiepy/cubie/commit/5556e13faf8625a30826b2ec68e2d3c9740314d2))
+
 ## [0.19.3](https://github.com/cubiepy/cubie/compare/v0.19.2...v0.19.3) (2026-12-07)
 
 
