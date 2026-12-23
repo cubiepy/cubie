@@ -1057,7 +1057,7 @@ def run_device_loop(
     persistent_required = max(1, singleintegratorrun.persistent_local_elements)
 
     numba_precision = from_dtype(precision)
-    save_count = np.int32(singleintegratorrun.save_event_count(duration))
+    save_count = precision(singleintegratorrun.save_event_count(duration))
     summary_count = np.int32(
         singleintegratorrun.summary_sample_count(duration)
     )
@@ -2375,16 +2375,16 @@ DENSE_PREDICTION_ITERATION_CASES = [
         },
         id="dirk-fixed",
     ),
-    # These tableaus' float32 ceilings sit below the fixed
-    # controller's nominal ratio of 1; prediction applies on the
-    # tiny clamped steps float32 save-boundary rounding inserts,
-    # which is enough for the strict iteration guard.
+    # This tableau's float32 ceiling sits below the fixed
+    # controller's nominal ratio of 1. The step does not divide the
+    # test's save interval, so prediction applies on the clamped step
+    # before each save.
     pytest.param(
         {
             **LORENZ_ITERATION_BASE,
             "algorithm": "trapezoidal_dirk",
             "step_controller": "fixed",
-            "dt": 0.005,
+            "dt": 0.004,
         },
         id="dirk-explicit-first-stage",
     ),
@@ -2794,11 +2794,13 @@ WARMUP_SAVE_BOUNDARY = {
     "save_every": 0.1,
 }
 
-# Final save and one summary at the end on a grid exact in float32.
+# Final save and one summary at the end, after a settling period, on a
+# grid exact in float32. The max and min start from their reset values.
 MIXED_OUTPUTS_LAST = {
     "precision": np.float32,
     "duration": 1.0,
-    "output_types": ["state", "time", "mean"],
+    "warmup": 0.25,
+    "output_types": ["state", "time", "mean", "max", "min"],
     "algorithm": "euler",
     "dt": 0.125,
     "save_every": None,
@@ -2809,18 +2811,37 @@ MIXED_OUTPUTS_LAST = {
 # Final save and four summary windows on the same exact grid.
 MIXED_OUTPUTS_WINDOWED = {
     **MIXED_OUTPUTS_LAST,
+    "warmup": 0.0,
     "summarise_every": 0.25,
+}
+
+# Saves one float32 ulp apart and summary samples every second save,
+# with a step that spans two saves. Unique: the test needs a start time
+# whose float32 spacing equals the save interval.
+TWO_CADENCES_LARGE_T0 = {
+    "precision": np.float32,
+    "algorithm": "euler",
+    "step_controller": "fixed",
+    "dt": 0.25,
+    "t0": 1048576.0,
+    "duration": 2.0,
+    "save_every": 0.125,
+    "sample_summaries_every": 0.25,
+    "summarise_every": 1.0,
+    "output_types": ["state", "time", "mean"],
 }
 
 # Sample schedule ends two steps short of t_end.
 MIXED_OUTPUTS_LAST_SHORT_SCHEDULE = {
     **MIXED_OUTPUTS_LAST,
+    "warmup": 0.0,
     "sample_summaries_every": 0.75,
 }
 
 # Two windows whose sample schedule ends two steps short of t_end.
 MIXED_OUTPUTS_WINDOWED_SHORT_SCHEDULE = {
     **MIXED_OUTPUTS_LAST,
+    "warmup": 0.0,
     "duration": 1.125,
     "dt": 0.0625,
     "summarise_every": 0.5,

@@ -2164,6 +2164,33 @@ def test_save_last_written_when_duration_is_step_multiple(
 
 @pytest.mark.parametrize(
     "solver_settings_override",
+    [{**FIXED_EULER_TIMED_STATE, "save_every": None, "dt": 0.0625}],
+    indirect=True,
+)
+def test_save_last_rows_after_settling(
+    solver, simple_initial_values, simple_parameters, driver_settings
+):
+    """The two rows hold the end of the settling period and of the run."""
+    result = solver.solve(
+        initial_values=simple_initial_values,
+        parameters=simple_parameters,
+        drivers=driver_settings,
+        duration=0.25,
+        settling_time=0.25,
+        grid_type="verbatim",
+        nan_error_trajectories=False,
+    )
+    times = np.asarray(result.time)
+    times = times.reshape(times.shape[0], -1)[:, 0]
+    assert np.all(np.asarray(result.status_codes) == 0)
+    np.testing.assert_array_equal(times, [0.25, 0.5])
+    states = np.asarray(result.time_domain_array)
+    assert np.all(np.isfinite(states))
+    assert np.any(states[0] != states[1])
+
+
+@pytest.mark.parametrize(
+    "solver_settings_override",
     # The three cadences divide the 0.2 duration exactly, inexactly
     # below, and inexactly above a row boundary in float32.
     [

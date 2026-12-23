@@ -16,6 +16,7 @@ from tests._utils import (
     MIXED_OUTPUTS_LAST_SHORT_SCHEDULE,
     MIXED_OUTPUTS_WINDOWED,
     MIXED_OUTPUTS_WINDOWED_SHORT_SCHEDULE,
+    TWO_CADENCES_LARGE_T0,
     LARGE_T0_SMALL_STEPS_F32,
     LARGE_T0_SMALL_STEPS_F64,
     TINY_DT_ADAPTIVE_CN,
@@ -267,20 +268,16 @@ def test_save_at_settling_time_boundary(
     continues through the saved window.
 
     The run spans t0 + warmup + duration = 1.3, with saves at 1.1
-    (the warmup boundary), 1.2, and the run end. Save stamps are
-    ``precision(t)`` where ``t`` accumulates in float64, so the
-    final stamp is the float32 view of the committed end-of-run
-    time: on hardware it equals ``precision(t0 + warmup +
-    duration)``, one float32 ulp below the accumulated float32
-    schedule value (1.3000001) that the third ``next_save``
-    overshoots to. Marked nocudasim: the last-ulp outcome of the
-    boundary-straddling truncation decisions differs between the
-    simulator's Python arithmetic and compiled device arithmetic
-    (the simulator stamps 1.3000001 here); the hardware value is
-    the specification.
+    (the warmup boundary), 1.2, and the run end. Each save sits a
+    whole number of save intervals after the warmup boundary, and the
+    last one is capped at ``precision(t0 + warmup + duration)``.
+    Marked nocudasim: the simulator's float32 sum of the three times
+    rounds one ulp above that end time.
     """
-    step = precision(0.1)
-    boundary = precision(precision(1.0) + step)
+    step = float(solver_settings["save_every"])
+    boundary = float(precision(solver_settings["warmup"])) + float(
+        precision(solver_settings["t0"])
+    )
     second_save = precision(boundary + step)
     end_time = precision(
         float(solver_settings["t0"])
@@ -299,11 +296,28 @@ def test_save_at_settling_time_boundary(
 def test_final_summary(
     device_loop_outputs,
     cpu_loop_outputs,
+    precision,
+    solver_settings,
     tolerance,
 ):
-    """No window: one summary of every sample, written at the end."""
-    state_summaries = device_loop_outputs.state_summaries
+    """No window: one summary of every sample, written at the end.
 
+    The first row holds the state at the end of the settling period
+    and the second the state at the end of the run.
+    """
+    state_summaries = device_loop_outputs.state_summaries
+    start = precision(
+        float(solver_settings["t0"]) + float(solver_settings["warmup"])
+    )
+    end_time = precision(
+        float(solver_settings["t0"])
+        + float(solver_settings["warmup"])
+        + float(solver_settings["duration"])
+    )
+
+    assert device_loop_outputs.status == 0
+    assert device_loop_outputs.state[0, -1] == start
+    assert device_loop_outputs.state[1, -1] == end_time
     assert state_summaries.shape[0] == 1
     np.testing.assert_allclose(
         state_summaries,
@@ -388,6 +402,35 @@ def test_end_step_after_the_sample_schedule(
     np.testing.assert_allclose(
         device_loop_outputs.state_summaries,
         cpu_loop_outputs["state_summaries"],
+        rtol=tolerance.rel_loose,
+        atol=tolerance.abs_loose,
+    )
+
+
+@pytest.mark.parametrize(
+    "solver_settings_override",
+    [TWO_CADENCES_LARGE_T0],
+    indirect=True,
+)
+def test_saves_and_samples_keep_their_own_grids(
+    device_loop_outputs,
+    cpu_loop_outputs,
+    output_functions,
+    precision,
+    solver_settings,
+    tolerance,
+):
+    """Saves one ulp apart each land on their own time."""
+    t0 = float(solver_settings["t0"])
+    save_every = float(solver_settings["save_every"])
+    saved_times = device_loop_outputs.state[:, -1]
+    expected = (t0 + np.arange(17) * save_every).astype(precision)
+    assert device_loop_outputs.status == 0
+    np.testing.assert_array_equal(saved_times, expected)
+    assert_integration_outputs(
+        cpu_loop_outputs,
+        device_loop_outputs,
+        output_functions,
         rtol=tolerance.rel_loose,
         atol=tolerance.abs_loose,
     )
