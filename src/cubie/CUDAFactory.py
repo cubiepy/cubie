@@ -25,6 +25,9 @@ Published Classes
 :class:`MultipleInstanceCUDAFactory`
     Factory subclass that maps prefixed configuration keys.
 
+:class:`UnrollChoice`
+    Named ``(unroll, count)`` loop-unrolling choices.
+
 Notes
 -----
 Compile-settings objects are immutable snapshots. The only write path
@@ -40,11 +43,11 @@ factory's ``config_hash`` captures its semantic identity.
 
 See Also
 --------
-:mod:`cubie._serialize`
+cubie._serialize
     Canonical serialization used for all configuration hashing.
-:mod:`cubie.buffer_registry`
+cubie.buffer_registry
     Buffer registry used by factories for memory management.
-:mod:`cubie._utils`
+cubie._utils
     Validator and converter helpers used by config classes.
 """
 

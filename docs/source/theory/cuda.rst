@@ -1,88 +1,93 @@
 CUDA and GPU Computing
 ======================
 
-CuBIE runs on NVIDIA GPUs via the CUDA programming model.  This page
-explains why GPUs are a natural fit for batch ODE solving and where the
-performance bottlenecks lie.
+Cubie runs on NVIDIA GPUs through the CUDA programming model. Here you
+will find why GPUs fit batch ODE solving and where the main performance
+limits lie.
 
 What is a GPU?
 --------------
 
-A Graphics Processing Unit (GPU) contains thousands of small processors
-that can execute the same instruction in parallel.  A modern NVIDIA GPU
-has tens of thousands of *CUDA cores* grouped into *Streaming
-Multiprocessors* (SMs), each with a pool of fast on-chip *shared memory*
-(typically 48--100 KB) and access to several gigabytes of slower
-*global memory* (VRAM).
+A Graphics Processing Unit (GPU) packs thousands of small processors
+that execute the same instruction across many inputs at once. On a
+modern NVIDIA GPU, those *CUDA cores* sit in *Streaming
+Multiprocessors* (SMs). Each SM has a small pool of fast on-chip
+*shared memory* and access to several gigabytes of slower *global
+memory* (VRAM).
 
 What is CUDA?
 -------------
 
-CUDA is NVIDIA's framework for running general-purpose code on their GPUs.
-A program (called a *kernel*) is launched across a grid of *threads*.
-Threads are grouped into *blocks*. Threads within a block share the SM's
-shared memory and can synchronize with each other.
+CUDA is NVIDIA's programming model for running general-purpose
+numerical code on NVIDIA GPUs. When you run a solve, cubie launches a
+GPU program (a *kernel*) across a grid of *threads* grouped into
+*blocks*. Threads in the same block share an SM's shared memory and
+can synchronise with each other.
 
-CuBIE uses `Numba <https://numba.pydata.org/>`__ to JIT-compile Python
-functions into CUDA kernels, so you never need to write CUDA or C++ code
-directly.
+Cubie uses `Numba <https://numba.pydata.org/>`__ to compile your Python
+equations and solver settings into CUDA kernels on the fly, so you
+never write CUDA or C++ yourself.
 
 Why Batch ODE Solving Maps to CUDA
-------------------------------------
+----------------------------------
 
-Each initial value problem in a batch is independent: it has its own
-states, parameters, and time-stepping loop.  CuBIE assigns one CUDA
-thread per IVP.  Because there is no data dependency between threads, the
-GPU can run thousands of IVPs simultaneously with near-perfect parallel
-efficiency.
+Each run in your batch solves an independent initial value problem with
+its own states, parameters and time-stepping loop. Cubie gives each run
+its own CUDA thread so it can integrate thousands of runs in parallel.
 
-A single IVP runs roughly 10x slower on a GPU thread than on a modern CPU
-core.  However, adding another thread is essentially free, so as few as
-a few dozen IVPs already break even.  At the scale CuBIE targets
-(thousands to hundreds of thousands of IVPs), the GPU is orders of
-magnitude faster than serial CPU execution.
+A single GPU thread runs roughly ten times slower than a modern CPU
+core, but cubie can run thousands of threads at once with little extra
+overhead. You break even at a few dozen runs, and when you solve
+thousands to hundreds of thousands of runs at once, cubie finishes
+orders of magnitude faster than solving them one by one on a CPU.
 
 Memory Hierarchy and Bottlenecks
----------------------------------
+--------------------------------
 
-The dominant bottleneck in GPU ODE solving is *memory bandwidth*.  When
-32,000 threads all try to write a state sample at the same time, the bus
-between the SMs and VRAM becomes saturated.
+The main limit in GPU ODE solving is *memory bandwidth*. When you save
+states frequently across tens of thousands of runs, cubie has to write
+all of those values out to VRAM at once, which can saturate the GPU's
+memory bus.
 
-CuBIE mitigates this in several ways:
+Cubie cuts down memory traffic in four ways:
 
 **Fixed parameters.**
-   Parameters that hold one value across a batch are compiled into
-   the kernel as numbers, so they are never loaded from memory and
-   take up no per-thread memory.
+   When a parameter holds one value across your batch, cubie compiles
+   that number directly into the GPU code instead of reading it from
+   memory during every step.
 
-**Matrix-free Jacobians.**
-   Storing an :math:`n \times n` Jacobian per thread would consume huge
-   amounts of shared memory.  CuBIE uses symbolic code generation to
-   produce a JVP function instead, trading memory for compute (see
-   :doc:`jacobians`).
+**Compact Jacobians.**
+   Storing a dense :math:`n \times n` Jacobian per run would use too
+   much memory on the GPU. For iterative linear solvers, cubie
+   generates a symbolic Jacobian--vector product so it stores only a
+   few working vectors per run. For direct solves, cubie builds a
+   sparse LU factorisation tailored to the non-zero entries of your
+   equations (see :doc:`jacobians` and :doc:`solvers`).
 
 **Selective saving.**
-   Only the state variables and observables you request are written back
-   to global memory.  Everything else stays in registers and shared
-   memory.
+   Cubie writes only the states and observables you request back to
+   VRAM, and keeps intermediate states in fast on-chip memory.
 
 **On-GPU summaries.**
-   Summary metrics (mean, max, peaks, etc.) are accumulated on-chip
-   during the integration.  The full time-domain trajectory need never be
-   written to VRAM.
+   When you request summary metrics (mean, max, peaks and so on), cubie
+   accumulates them on the GPU while integrating, so you do not need to
+   save full trajectories just to compute summary statistics.
 
-Shared Memory Constraints
--------------------------
+Shared Memory and Occupancy
+---------------------------
 
-Each SM has a limited pool of shared memory (typically 48 KB by default).
-CuBIE packs per-thread working arrays into this pool.  The more memory
-each thread requires, the fewer threads can run concurrently on the same
-SM, reducing *occupancy*.
+Each SM has a fixed pool of shared memory. Cubie stores per-thread
+working arrays in either local memory (registers and thread-local
+storage) or shared memory. When each run uses more shared memory or
+more registers, cubie can keep fewer threads active on an SM at once,
+which lowers *occupancy*.
 
-You can inspect buffer allocations through the
-:doc:`/developer_guide/buffer_registry` and tune buffer locations
-(shared vs local) with the ``*_location`` options in
-:doc:`/user_guide/using_the_solver/configuration`.  CuBIE also reports
-occupancy and memory usage through the
+By default (``auto_performance=True``), cubie chooses buffer locations,
+loop unrolling and launch block size for your system and GPU. You can
+benchmark alternative choices on your own batch with
+:meth:`~cubie.batchsolving.solver.Solver.optimize`, or override any
+buffer's placement directly with its ``*_location`` setting (see
+:doc:`/user_guide/using_the_solver/configuration`). To see how much
+time cubie spends compiling, transferring data and running the GPU
+kernel, set ``time_logging_level`` or inspect
 :class:`~cubie.time_logger.TimeLogger`.

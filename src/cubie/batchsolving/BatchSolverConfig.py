@@ -201,10 +201,10 @@ class BatchSolverConfig(CUDAFactoryConfig):
         against supplied coefficient arrays. The zero default marks
         kernels with no driver data.
     kernel_name
-        Name of the compiled kernel function shown in profiler and
-        disassembly output. When ``None``, derived as
-        ``{algorithm}_{system name}`` with ``_ltoon`` or ``_ltooff``
-        appended.
+        Base name of the compiled kernel function shown in profiler and
+        disassembly output, or ``None`` for
+        ``{algorithm}_{system name}``. ``_ltoon`` or ``_ltooff`` is
+        appended to both custom and default names.
     cache
         :class:`CacheSettings` updated through the ``cache_enabled``,
         ``max_cache_entries`` and ``cache_dir`` settings.

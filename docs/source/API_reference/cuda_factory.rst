@@ -45,4 +45,8 @@ and invalidate them when compile settings change.
    :members:
    :show-inheritance:
 
+.. autoclass:: UnrollChoice
+   :members:
+   :show-inheritance:
+
 .. autofunction:: build_config
