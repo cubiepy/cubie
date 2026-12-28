@@ -1,7 +1,12 @@
 [
   {
+    "name": "v0.19.4",
+    "label": "v0.19.4 (latest)",
+    "url": "/cubie/v0.19.4/"
+  },
+  {
     "name": "v0.19.2",
-    "label": "v0.19.2 (latest)",
+    "label": "v0.19.2",
     "url": "/cubie/v0.19.2/"
   },
   {
