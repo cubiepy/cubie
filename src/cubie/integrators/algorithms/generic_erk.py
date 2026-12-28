@@ -16,8 +16,8 @@ Published Classes
 Module-Level Constants
 ----------------------
 :data:`ERK_ADAPTIVE_DEFAULTS`
-    Default PI controller settings applied when the tableau
-    provides an embedded error estimate.
+    Default PI controller settings for tableaus with an embedded
+    error estimate.
 
 :data:`ERK_FIXED_DEFAULTS`
     Default fixed-step settings applied when the tableau has no error
