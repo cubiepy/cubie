@@ -73,7 +73,7 @@ ERK_ADAPTIVE_DEFAULTS = AlgorithmDefaults(
         "safety": 0.9,
     }
 )
-"""Default settings for ERK tableaus with an error estimate."""
+"""Default PI controller settings for adaptive ERK tableaus."""
 
 ERK_FIXED_DEFAULTS = AlgorithmDefaults(
     settings={
@@ -111,7 +111,7 @@ class ERKStepConfig(ExplicitStepConfig):
 
     @property
     def first_same_as_last(self) -> bool:
-        """Return ``True`` when the tableau shares the first and last stage."""
+        """Whether the tableau shares its first and last stage."""
 
         return self.tableau.first_same_as_last
 
@@ -144,10 +144,10 @@ class ERKStep(ODEExplicitStep):
     ) -> None:
         """Initialise the explicit Runge--Kutta step configuration.
 
-        Select adaptive step-control defaults
-        (``ERK_ADAPTIVE_DEFAULTS``) when ``tableau`` has an embedded
-        error estimate. Otherwise select fixed-step defaults
-        (``ERK_FIXED_DEFAULTS``).
+        Select ``ERK_ADAPTIVE_DEFAULTS`` (proportional--integral
+        control) when ``tableau`` has an embedded error estimate, and
+        ``ERK_FIXED_DEFAULTS`` otherwise. Any defaults set on
+        ``tableau`` override these in ``algorithm_defaults``.
 
         Parameters
         ----------
@@ -534,7 +534,7 @@ class ERKStep(ODEExplicitStep):
 
     @property
     def is_multistage(self) -> bool:
-        """Return ``True`` when the method has more than one stage."""
+        """Whether the method has more than one stage."""
         return self.tableau.stage_count > 1
 
     def performance_defaults(self, hardware: Any = None) -> Dict[str, Any]:
@@ -548,7 +548,7 @@ class ERKStep(ODEExplicitStep):
 
     @property
     def optimisation_candidates(self) -> Tuple[Dict[str, Any], ...]:
-        """Return unrolling and placement combinations to benchmark."""
+        """Unrolling and placement combinations to benchmark."""
         cross = [
             {"unroll_other_small": unroll, "state_location": location}
             for unroll in (UnrollChoice.FULL, UnrollChoice.ROLLED)
@@ -563,17 +563,17 @@ class ERKStep(ODEExplicitStep):
 
     @property
     def has_error_estimate(self) -> bool:
-        """Return ``True`` when the tableau has an error estimate."""
+        """Whether the tableau has an error estimate."""
         return self.tableau.has_error_estimate
 
     @property
     def order(self) -> int:
-        """Return the classical order of accuracy."""
+        """Classical order of accuracy of the tableau."""
 
         return self.tableau.order
 
     @property
     def threads_per_step(self) -> int:
-        """Return the number of CUDA threads used per state."""
+        """Number of CUDA threads used per integration step."""
 
         return 1

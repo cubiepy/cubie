@@ -184,8 +184,10 @@ change them.
 **integral_gain** / **proportional_gain** / **derivative_gain** — the gains of the ``i``, ``pi`` and ``pid`` controllers.
     See :ref:`choosing-a-controller` for what each gain does. Cubie
     divides each gain by ``order + 1``. If you pass a gain without
-    setting ``step_controller``, cubie picks the simplest of ``i``,
-    ``pi`` and ``pid`` that uses it.
+    setting ``step_controller``, cubie keeps the algorithm's default
+    controller if it already supports that gain, and otherwise picks the
+    simplest of ``"i"``, ``"pi"`` and ``"pid"`` that uses every nonzero
+    gain you gave.
 
     - Defaults: cubie chooses gains tuned for your algorithm and
       controller (typically ``integral_gain=1.0`` for ``"i"``, and
