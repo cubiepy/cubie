@@ -16,7 +16,7 @@ Published Classes
 Module-Level Constants
 ----------------------
 :data:`ERK_ADAPTIVE_DEFAULTS`
-    Default integral controller settings applied when the tableau
+    Default PI controller settings applied when the tableau
     provides an embedded error estimate.
 
 :data:`ERK_FIXED_DEFAULTS`
@@ -63,8 +63,9 @@ from cubie.integrators.algorithms.generic_erk_tableaus import (
 
 ERK_ADAPTIVE_DEFAULTS = AlgorithmDefaults(
     settings={
-        "step_controller": "i",
-        "integral_gain": 1.2,
+        "step_controller": "pi",
+        "integral_gain": 0.3,
+        "proportional_gain": 0.4,
         "deadband_min": 1.0,
         "deadband_max": 1.0,
         "min_step_shrink": 0.2,
@@ -180,7 +181,7 @@ class ERKStep(ODEExplicitStep):
         >>> from cubie.integrators.algorithms.generic_erk import ERKStep
         >>> step = ERKStep(precision=np.float32, n_states=3)
         >>> step.algorithm_defaults["step_controller"]
-        'i'
+        'pi'
         """
         config = build_config(
             ERKStepConfig,

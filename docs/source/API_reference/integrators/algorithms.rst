@@ -84,7 +84,8 @@ instance, cubie uses that tableau with the matching step class.
    * - ``erk``
      - ``tsit5`` (explicit, seven stages)
      - 5(4)
-     - Integral: ``integral_gain=1.2``, step-ratio clamp 0.2--10.0
+     - Proportional--integral: ``integral_gain=0.3``,
+       ``proportional_gain=0.4``, step-ratio clamp 0.2--10.0
    * - ``dirk``
      - ``l_stable_dirk_3`` (diagonally implicit, three stages)
      - 3
