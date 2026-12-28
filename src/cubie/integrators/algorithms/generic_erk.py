@@ -1,9 +1,9 @@
 """Explicit Runge--Kutta integration step factory.
 
-This module provides :class:`ERKStep`, a configurable explicit
-Runge--Kutta integrator. It selects adaptive step-control defaults when
-the tableau provides an embedded error estimate, and fixed-step
-defaults otherwise.
+Build configurable explicit Runge--Kutta integration steps with
+:class:`ERKStep`. Select adaptive step-control defaults when the
+tableau has an embedded error estimate, and fixed-step defaults
+otherwise.
 
 Published Classes
 -----------------
@@ -25,11 +25,11 @@ Module-Level Constants
 
 See Also
 --------
-:class:`~cubie.integrators.algorithms.ode_explicitstep.ODEExplicitStep`
+~cubie.integrators.algorithms.ode_explicitstep.ODEExplicitStep
     Abstract base class for explicit integration steps.
-:class:`~cubie.integrators.algorithms.generic_erk_tableaus.ERKTableau`
+~cubie.integrators.algorithms.generic_erk_tableaus.ERKTableau
     Butcher tableau subclass accepted by this step.
-:data:`~cubie.integrators.algorithms.generic_erk_tableaus.ERK_TABLEAU_REGISTRY`
+~cubie.integrators.algorithms.generic_erk_tableaus.ERK_TABLEAU_REGISTRY
     Name-based lookup of built-in ERK tableaus.
 """
 
@@ -146,8 +146,9 @@ class ERKStep(ODEExplicitStep):
 
         Select ``ERK_ADAPTIVE_DEFAULTS`` (proportional--integral
         control) when ``tableau`` has an embedded error estimate, and
-        ``ERK_FIXED_DEFAULTS`` otherwise. Any defaults set on
-        ``tableau`` override these in ``algorithm_defaults``.
+        ``ERK_FIXED_DEFAULTS`` otherwise. Override those settings in
+        ``algorithm_defaults`` with any defaults defined on
+        ``tableau``.
 
         Parameters
         ----------
