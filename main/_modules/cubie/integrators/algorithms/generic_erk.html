@@ -325,8 +325,8 @@
 <span class="sd">Module-Level Constants</span>
 <span class="sd">----------------------</span>
 <span class="sd">:data:`ERK_ADAPTIVE_DEFAULTS`</span>
-<span class="sd">    Default integral controller settings applied when the tableau</span>
-<span class="sd">    provides an embedded error estimate.</span>
+<span class="sd">    Default PI controller settings for tableaus with an embedded</span>
+<span class="sd">    error estimate.</span>
 
 <span class="sd">:data:`ERK_FIXED_DEFAULTS`</span>
 <span class="sd">    Default fixed-step settings applied when the tableau has no error</span>
@@ -372,8 +372,9 @@
 
 <span class="n">ERK_ADAPTIVE_DEFAULTS</span> <span class="o">=</span> <span class="n">AlgorithmDefaults</span><span class="p">(</span>
     <span class="n">settings</span><span class="o">=</span><span class="p">{</span>
-        <span class="s2">"step_controller"</span><span class="p">:</span> <span class="s2">"i"</span><span class="p">,</span>
-        <span class="s2">"integral_gain"</span><span class="p">:</span> <span class="mf">1.2</span><span class="p">,</span>
+        <span class="s2">"step_controller"</span><span class="p">:</span> <span class="s2">"pi"</span><span class="p">,</span>
+        <span class="s2">"integral_gain"</span><span class="p">:</span> <span class="mf">0.3</span><span class="p">,</span>
+        <span class="s2">"proportional_gain"</span><span class="p">:</span> <span class="mf">0.4</span><span class="p">,</span>
         <span class="s2">"deadband_min"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">,</span>
         <span class="s2">"deadband_max"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">,</span>
         <span class="s2">"min_step_shrink"</span><span class="p">:</span> <span class="mf">0.2</span><span class="p">,</span>
@@ -499,7 +500,7 @@
 <span class="sd">        &gt;&gt;&gt; from cubie.integrators.algorithms.generic_erk import ERKStep</span>
 <span class="sd">        &gt;&gt;&gt; step = ERKStep(precision=np.float32, n_states=3)</span>
 <span class="sd">        &gt;&gt;&gt; step.algorithm_defaults["step_controller"]</span>
-<span class="sd">        'i'</span>
+<span class="sd">        'pi'</span>
 <span class="sd">        """</span>
         <span class="n">config</span> <span class="o">=</span> <span class="n">build_config</span><span class="p">(</span>
             <span class="n">ERKStepConfig</span><span class="p">,</span>

@@ -320,10 +320,10 @@ function for any
 <h2>Defaults<a class="headerlink" href="#defaults" title="Link to this heading"></a></h2>
 <p>When you pass <code class="docutils literal notranslate"><span class="pre">algorithm=&quot;erk&quot;</span></code>, cubie uses the <code class="docutils literal notranslate"><span class="pre">tsit5</span></code> tableau —
 Tsitouras 5(4), with an embedded fourth-order error estimate — under
-adaptive integral control (<code class="docutils literal notranslate"><span class="pre">integral_gain=1.2</span></code>, <code class="docutils literal notranslate"><span class="pre">safety=0.9</span></code>,
-step-size ratio clamped to 0.2–10.0). Cubie uses this step class for
-every method on the <a class="reference internal" href="generic_erk_tableaus.html"><span class="doc">ERK tableau registry</span></a>
-page. If you select a tableau without an error estimate, cubie runs it
+adaptive proportional–integral control (<code class="docutils literal notranslate"><span class="pre">integral_gain=0.3</span></code>,
+<code class="docutils literal notranslate"><span class="pre">proportional_gain=0.4</span></code>, <code class="docutils literal notranslate"><span class="pre">safety=0.9</span></code>, step-size ratio clamped to
+0.2–10.0). Cubie uses this step class for every method on the
+<a class="reference internal" href="generic_erk_tableaus.html"><span class="doc">ERK tableau registry</span></a> page. If you select a tableau without an error estimate, cubie runs it
 with fixed steps (<a class="reference internal" href="../algorithms.html#algorithm-defaults"><span class="std std-ref">Default settings</span></a>). Because explicit methods
 require no nonlinear or linear solve, cubie ignores implicit solver
 options.</p>
@@ -365,7 +365,7 @@ ignored.</p></li>
 <span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">cubie.integrators.algorithms.generic_erk</span><span class="w"> </span><span class="kn">import</span> <span class="n">ERKStep</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">step</span> <span class="o">=</span> <span class="n">ERKStep</span><span class="p">(</span><span class="n">precision</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">,</span> <span class="n">n_states</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">step</span><span class="o">.</span><span class="n">algorithm_defaults</span><span class="p">[</span><span class="s2">"step_controller"</span><span class="p">]</span>
-<span class="go">'i'</span>
+<span class="go">'pi'</span>
 </pre></div>
 </div>
 </dd></dl>
