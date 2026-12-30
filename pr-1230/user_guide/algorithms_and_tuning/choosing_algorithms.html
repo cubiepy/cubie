@@ -15,7 +15,7 @@
     <link rel="shortcut icon" href="../../_static/favicon.svg"/>
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=378a2bf7"></script>
+      <script src="../../_static/documentation_options.js?v=93f2afee"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/js/theme.js"></script>
@@ -829,10 +829,11 @@ to how much that ratio changed since the previous step.</p></li>
 the ratio is changing over two steps.</p></li>
 </ul>
 <p>If you pass gain arguments without naming a <code class="docutils literal notranslate"><span class="pre">step_controller</span></code>,
-cubie applies them to the algorithm’s default controller when
-possible, or chooses the simplest of <code class="docutils literal notranslate"><span class="pre">&quot;i&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;pi&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;pid&quot;</span></code>
-for the nonzero gains you gave. You can also choose a published
-controller by name with <code class="docutils literal notranslate"><span class="pre">filter_coefficients</span></code>.</p>
+cubie keeps the algorithm’s default controller if it already
+supports those gains, and otherwise chooses the simplest of <code class="docutils literal notranslate"><span class="pre">&quot;i&quot;</span></code>,
+<code class="docutils literal notranslate"><span class="pre">&quot;pi&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;pid&quot;</span></code> that uses every nonzero gain you gave. You
+can also choose a published controller by name with
+<code class="docutils literal notranslate"><span class="pre">filter_coefficients</span></code>.</p>
 </dd>
 <dt><strong>gustafsson</strong></dt><dd><p>Cubie predicts the next step size using the previous step size and
 both the current and previous error ratios, and scales down the step

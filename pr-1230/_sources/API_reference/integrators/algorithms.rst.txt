@@ -112,9 +112,9 @@ fixed steps unless you pick a tableau that has one (such as
 method that has no error estimate, cubie warns with a ``UserWarning``
 and switches to fixed stepping. When you pass controller gains or
 ``filter_coefficients`` without setting ``step_controller``, cubie
-applies them to the algorithm's default controller when possible, or
-switches to the simplest of ``"i"``, ``"pi"`` and ``"pid"`` for the
-nonzero gains you gave.
+keeps the algorithm's default controller if it already supports those
+gains, and otherwise switches to the simplest of ``"i"``, ``"pi"`` and
+``"pid"`` that uses every nonzero gain you gave.
 
 By default, cubie does not enable a step-freeze deadband. You can pass
 ``deadband_min`` and ``deadband_max`` so cubie holds ``dt`` unchanged
