@@ -124,7 +124,7 @@ def test_sass_bytes_rejects_a_non_elf_image():
 
 
 class _InterfaceArray:
-    """Device array that counts the reads of its array interface."""
+    """Fake device array that counts how often it is read."""
 
     def __init__(self, dtype, shape, strides, pointer, readonly):
         self.dtype = np.dtype(dtype)
@@ -168,8 +168,16 @@ class _InterfaceArray:
 def test_array_cache_key_equals_the_stock_key(
     dtype, shape, strides, pointer, readonly
 ):
-    """Match Numba's key after reading the interface once."""
+    """Return the same answer as Numba from a single read."""
     array = _InterfaceArray(dtype, shape, strides, pointer, readonly)
     key = _array_cache_key(array, None)
     assert array.reads == 1
     assert key == _stock_array_cache_key(array, None)
+
+
+def test_array_cache_key_returns_the_stored_key():
+    """Return ``launch_key`` without reading the array."""
+    array = _InterfaceArray(np.float32, (3, 8), (32, 4), 4096, False)
+    array.launch_key = (np.dtype(np.float32), 2, "C", False, True)
+    assert _array_cache_key(array, None) is array.launch_key
+    assert array.reads == 0

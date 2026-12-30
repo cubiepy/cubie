@@ -382,7 +382,7 @@ class TestMemoryManager:
     def test_device_array_stores_the_stock_launch_key(
         self, mgr, shape, dtype
     ):
-        """Store the key that Numba computes for the same array."""
+        """Store the same answer that Numba would work out."""
         array = mgr.allocate(shape=shape, dtype=dtype, memory_type="device")
         assert array.launch_key == _stock_array_cache_key(array, None)
 
