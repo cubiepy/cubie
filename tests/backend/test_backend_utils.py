@@ -2,11 +2,14 @@
 
 from struct import pack
 
+import numpy as np
 import pytest
 
 from cubie.backend.utils import (
     DeviceHardware,
     MAX_REGISTERS_PER_THREAD,
+    _array_cache_key,
+    _stock_array_cache_key,
     register_limited_threads,
     sass_bytes_from_cubin,
     shared_keeps_occupancy,
@@ -119,3 +122,54 @@ def test_sass_bytes_rejects_a_non_elf_image():
     with pytest.raises(ValueError, match="ELF"):
         sass_bytes_from_cubin(b"not a cubin")
 
+
+class _InterfaceArray:
+    """Device array that counts the reads of its array interface."""
+
+    def __init__(self, dtype, shape, strides, pointer, readonly):
+        self.dtype = np.dtype(dtype)
+        self.shape = shape
+        self.ndim = len(shape)
+        self.strides = strides
+        self.data = (pointer, readonly)
+        self.reads = 0
+
+    @property
+    def __cuda_array_interface__(self):
+        self.reads += 1
+        return {
+            "shape": self.shape,
+            "strides": self.strides,
+            "data": self.data,
+            "typestr": self.dtype.str,
+            "version": 3,
+        }
+
+
+@pytest.mark.parametrize(
+    "dtype, shape, strides, pointer, readonly",
+    [
+        (np.float32, (3, 8), (32, 4), 4096, False),
+        (np.float32, (3, 8), None, 4096, False),
+        (np.int32, (3, 8), (32, 4), 4096, False),
+        (np.float32, (3, 8), (4, 12), 4096, False),
+        (np.float32, (3, 8), (64, 8), 4096, False),
+        (np.float32, (3, 8), (32, 4), 4097, False),
+        (np.float32, (3, 8), (34, 4), 4096, False),
+        (np.float32, (3, 8), (32, 4), 4096, True),
+        (np.float32, (1, 1, 1), (4, 4, 4), 4096, False),
+        (np.float32, (), (), 4096, False),
+    ],
+    ids=[
+        "c", "no-strides", "int32", "f", "strided", "misaligned-pointer",
+        "misaligned-stride", "readonly", "unit", "scalar",
+    ],
+)
+def test_array_cache_key_equals_the_stock_key(
+    dtype, shape, strides, pointer, readonly
+):
+    """Return the stock key after reading the interface once."""
+    array = _InterfaceArray(dtype, shape, strides, pointer, readonly)
+    key = _array_cache_key(array, None)
+    assert array.reads == 1
+    assert key == _stock_array_cache_key(array, None)

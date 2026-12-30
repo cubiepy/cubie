@@ -5,6 +5,7 @@ import weakref
 import pytest
 from cuda.bindings import driver as cuda_driver
 
+from cubie.backend.utils import _stock_array_cache_key
 from cubie._cudasim_extensions import (
     cuda,
     CudaSupportError,
@@ -374,6 +375,16 @@ class TestMemoryManager:
             assert arr.shape == requests[key].shape
             assert arr.dtype == requests[key].dtype
             assert key in mgr.registry[id(instance)].allocations
+
+    @pytest.mark.nocudasim
+    @pytest.mark.parametrize("dtype", [np.float32, np.int32])
+    @pytest.mark.parametrize("shape", [(8,), (3, 8), (1, 3, 8), (1, 1, 1)])
+    def test_device_array_stores_the_stock_launch_key(
+        self, mgr, shape, dtype
+    ):
+        """Store the key that Numba computes for the same array."""
+        array = mgr.allocate(shape=shape, dtype=dtype, memory_type="device")
+        assert array.launch_key == _stock_array_cache_key(array, None)
 
     @pytest.mark.nocudasim
     def test_allocate(self, mgr):
