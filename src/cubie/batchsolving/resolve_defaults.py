@@ -64,7 +64,7 @@ DEFAULT_TOLERANCE = float(
 STEP_BOUND_DECADES = 3
 """How many decades from a bound or dt to set a missing step bound."""
 
-DT_MIN_DECADES = 6
+DT_MIN_DECADES = 4
 """How many decades below a given dt to set a missing minimum step."""
 
 
