@@ -573,7 +573,7 @@ def _contiguous(extents: Any, strides: Any, itemsize: int) -> bool:
 def _array_cache_key(
     arg: Any, ty: Any, *, runtime_type: Any = None
 ) -> Tuple:
-    """Return the array properties used to select a compiled kernel.
+    """Return the array properties that Numba compiles a kernel for.
 
     Parameters
     ----------
@@ -593,7 +593,7 @@ def _array_cache_key(
     key = getattr(arg, "launch_key", None)
     if key is not None:
         return key
-    # Read the interface once, because Numba rebuilds it on each access.
+    # Read this once, because Numba rebuilds it on every access.
     interface = getattr(arg, "__cuda_array_interface__", None)
     if interface is None:
         return _stock_array_cache_key(arg, ty, runtime_type=runtime_type)

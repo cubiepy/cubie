@@ -168,7 +168,7 @@ class _InterfaceArray:
 def test_array_cache_key_equals_the_stock_key(
     dtype, shape, strides, pointer, readonly
 ):
-    """Return the stock key after reading the interface once."""
+    """Match Numba's key after reading the interface once."""
     array = _InterfaceArray(dtype, shape, strides, pointer, readonly)
     key = _array_cache_key(array, None)
     assert array.reads == 1

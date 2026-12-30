@@ -236,7 +236,7 @@ def c_contiguous_view(
         stream=buffer.stream,
         gpu_data=buffer.gpu_data,
     )
-    # Store the key here so that we do not compute it at every launch.
+    # Store this so that we do not work it out at every launch.
     view.launch_key = (dtype, len(shape), "C", False, True)
     return view
 
