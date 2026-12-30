@@ -29,6 +29,10 @@ from typing import Any, Optional, Tuple
 
 from attrs import frozen
 from numba_cuda_mlir import descriptor as _descriptor
+from numba_cuda_mlir.array_storage import array_is_aligned
+from numba_cuda_mlir.numba_cuda.api_util import (
+    resolve_cuda_array_interface_dtype,
+)
 
 from cubie._cudasim_extensions import cuda, cuda_driver
 
@@ -553,41 +557,70 @@ def compile_kernel_specialization(dispatcher: Any, args: Tuple) -> Tuple:
     return signature
 
 
-_stock_array_readonly = _descriptor._array_readonly
-_device_array_interface = (
-    _descriptor.DeviceNDArrayBase.__cuda_array_interface__
-)
+_stock_array_cache_key = _descriptor._array_cache_key
 
 
-def _array_readonly(arg: Any, ty: Any = None) -> bool:
-    """Return whether a launch argument is a read-only array.
+def _contiguous(extents: Any, strides: Any, itemsize: int) -> bool:
+    """Return ``True`` if the array has no gaps between elements."""
+    step = itemsize
+    for extent, stride in zip(extents, strides):
+        if stride != step:
+            return False
+        step *= extent
+    return True
+
+
+def _array_cache_key(
+    arg: Any, ty: Any, *, runtime_type: Any = None
+) -> Tuple:
+    """Describe an array so that Numba knows whether to recompile.
 
     Parameters
     ----------
     arg
-        Launch argument.
-    ty
-        Numba type of ``arg``, if known.
+        Array passed to the kernel.
+    ty, runtime_type
+        Extra arguments for Numba's own version of this function. We
+        call that version for arrays such as PyTorch tensors.
 
     Returns
     -------
-    bool
-        ``False`` for a device array with Numba's default array
-        interface, otherwise the stock ``numba-cuda-mlir`` answer.
+    tuple
+        The array's dtype, its number of dimensions, its memory order
+        (``"C"``, ``"F"`` or ``"A"`` for neither), whether it is
+        read-only, and whether it is aligned in memory.
     """
-    # Numba hard-codes writable data in its own device-array
-    # interface, so skip building that dict on every launch. Use the
-    # stock check for a class that overrides the interface, because
-    # its author can mark the data read-only.
-    if (
-        getattr(type(arg), "__cuda_array_interface__", None)
-        is _device_array_interface
+    key = getattr(arg, "launch_key", None)
+    if key is not None:
+        return key
+    # Read this once, because each read is slow.
+    interface = getattr(arg, "__cuda_array_interface__", None)
+    if interface is None:
+        return _stock_array_cache_key(arg, ty, runtime_type=runtime_type)
+    dtype = resolve_cuda_array_interface_dtype(
+        interface["typestr"], getattr(arg, "dtype", None)
+    )
+    shape = getattr(arg, "shape", None)
+    if shape is None:
+        shape = interface["shape"]
+    strides = getattr(arg, "strides", None)
+    if strides is None:
+        strides = interface.get("strides")
+    itemsize = dtype.itemsize
+    if strides is None or _contiguous(
+        reversed(shape), reversed(strides), itemsize
     ):
-        return False
-    return _stock_array_readonly(arg, ty)
+        layout = "C"
+    elif _contiguous(shape, strides, itemsize):
+        layout = "F"
+    else:
+        layout = "A"
+    pointer, readonly = interface["data"]
+    aligned = array_is_aligned(dtype, pointer, strides)
+    return (dtype, len(shape), layout, bool(readonly), aligned)
 
 
-_descriptor._array_readonly = _array_readonly
+_descriptor._array_cache_key = _array_cache_key
 
 
 __all__ = [

@@ -223,19 +223,22 @@ def c_contiguous_view(
     buffer: Any, shape: Tuple[int, ...], dtype: DTypeLike
 ) -> Any:
     """View the start of a flat byte device buffer as a C array."""
-    itemsize = np_dtype(dtype).itemsize
+    dtype = np_dtype(dtype)
     strides = []
-    step = itemsize
+    step = dtype.itemsize
     for extent in reversed(shape):
         strides.append(step)
         step *= extent
-    return DeviceNDArray(
+    view = DeviceNDArray(
         tuple(shape),
         tuple(reversed(strides)),
-        np_dtype(dtype),
+        dtype,
         stream=buffer.stream,
         gpu_data=buffer.gpu_data,
     )
+    # Describe the array once here, because Numba asks at every launch.
+    view.launch_key = (dtype, len(shape), "C", False, True)
+    return view
 
 
 def placeholder_invalidate() -> None:
