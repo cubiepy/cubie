@@ -337,6 +337,10 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">attrs</span><span class="w"> </span><span class="kn">import</span> <span class="n">frozen</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">numba_cuda_mlir</span><span class="w"> </span><span class="kn">import</span> <span class="n">descriptor</span> <span class="k">as</span> <span class="n">_descriptor</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">numba_cuda_mlir.array_storage</span><span class="w"> </span><span class="kn">import</span> <span class="n">array_is_aligned</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">numba_cuda_mlir.numba_cuda.api_util</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">resolve_cuda_array_interface_dtype</span><span class="p">,</span>
+<span class="p">)</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">cubie._cudasim_extensions</span><span class="w"> </span><span class="kn">import</span> <span class="n">cuda</span><span class="p">,</span> <span class="n">cuda_driver</span>
 
@@ -897,41 +901,70 @@
 
 
 
-<span class="n">_stock_array_readonly</span> <span class="o">=</span> <span class="n">_descriptor</span><span class="o">.</span><span class="n">_array_readonly</span>
-<span class="n">_device_array_interface</span> <span class="o">=</span> <span class="p">(</span>
-    <span class="n">_descriptor</span><span class="o">.</span><span class="n">DeviceNDArrayBase</span><span class="o">.</span><span class="n">__cuda_array_interface__</span>
-<span class="p">)</span>
+<span class="n">_stock_array_cache_key</span> <span class="o">=</span> <span class="n">_descriptor</span><span class="o">.</span><span class="n">_array_cache_key</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_array_readonly</span><span class="p">(</span><span class="n">arg</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">ty</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Return whether a launch argument is a read-only array.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_contiguous</span><span class="p">(</span><span class="n">extents</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">strides</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">itemsize</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return ``True`` if the array has no gaps between elements."""</span>
+    <span class="n">step</span> <span class="o">=</span> <span class="n">itemsize</span>
+    <span class="k">for</span> <span class="n">extent</span><span class="p">,</span> <span class="n">stride</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">extents</span><span class="p">,</span> <span class="n">strides</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">stride</span> <span class="o">!=</span> <span class="n">step</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">False</span>
+        <span class="n">step</span> <span class="o">*=</span> <span class="n">extent</span>
+    <span class="k">return</span> <span class="kc">True</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_array_cache_key</span><span class="p">(</span>
+    <span class="n">arg</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">ty</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">runtime_type</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Describe an array so that Numba knows whether to recompile.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    arg</span>
-<span class="sd">        Launch argument.</span>
-<span class="sd">    ty</span>
-<span class="sd">        Numba type of ``arg``, if known.</span>
+<span class="sd">        Array passed to the kernel.</span>
+<span class="sd">    ty, runtime_type</span>
+<span class="sd">        Extra arguments for Numba's own version of this function. We</span>
+<span class="sd">        call that version for arrays such as PyTorch tensors.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
-<span class="sd">    bool</span>
-<span class="sd">        ``False`` for a device array with Numba's default array</span>
-<span class="sd">        interface, otherwise the stock ``numba-cuda-mlir`` answer.</span>
+<span class="sd">    tuple</span>
+<span class="sd">        The array's dtype, its number of dimensions, its memory order</span>
+<span class="sd">        (``"C"``, ``"F"`` or ``"A"`` for neither), whether it is</span>
+<span class="sd">        read-only, and whether it is aligned in memory.</span>
 <span class="sd">    """</span>
-    <span class="c1"># Numba hard-codes writable data in its own device-array</span>
-    <span class="c1"># interface, so skip building that dict on every launch. Use the</span>
-    <span class="c1"># stock check for a class that overrides the interface, because</span>
-    <span class="c1"># its author can mark the data read-only.</span>
-    <span class="k">if</span> <span class="p">(</span>
-        <span class="nb">getattr</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">arg</span><span class="p">),</span> <span class="s2">"__cuda_array_interface__"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-        <span class="ow">is</span> <span class="n">_device_array_interface</span>
+    <span class="n">key</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">arg</span><span class="p">,</span> <span class="s2">"launch_key"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">key</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">key</span>
+    <span class="c1"># Read this once, because each read is slow.</span>
+    <span class="n">interface</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">arg</span><span class="p">,</span> <span class="s2">"__cuda_array_interface__"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">interface</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">_stock_array_cache_key</span><span class="p">(</span><span class="n">arg</span><span class="p">,</span> <span class="n">ty</span><span class="p">,</span> <span class="n">runtime_type</span><span class="o">=</span><span class="n">runtime_type</span><span class="p">)</span>
+    <span class="n">dtype</span> <span class="o">=</span> <span class="n">resolve_cuda_array_interface_dtype</span><span class="p">(</span>
+        <span class="n">interface</span><span class="p">[</span><span class="s2">"typestr"</span><span class="p">],</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">arg</span><span class="p">,</span> <span class="s2">"dtype"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="p">)</span>
+    <span class="n">shape</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">arg</span><span class="p">,</span> <span class="s2">"shape"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">shape</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">shape</span> <span class="o">=</span> <span class="n">interface</span><span class="p">[</span><span class="s2">"shape"</span><span class="p">]</span>
+    <span class="n">strides</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">arg</span><span class="p">,</span> <span class="s2">"strides"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">strides</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">strides</span> <span class="o">=</span> <span class="n">interface</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"strides"</span><span class="p">)</span>
+    <span class="n">itemsize</span> <span class="o">=</span> <span class="n">dtype</span><span class="o">.</span><span class="n">itemsize</span>
+    <span class="k">if</span> <span class="n">strides</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">_contiguous</span><span class="p">(</span>
+        <span class="nb">reversed</span><span class="p">(</span><span class="n">shape</span><span class="p">),</span> <span class="nb">reversed</span><span class="p">(</span><span class="n">strides</span><span class="p">),</span> <span class="n">itemsize</span>
     <span class="p">):</span>
-        <span class="k">return</span> <span class="kc">False</span>
-    <span class="k">return</span> <span class="n">_stock_array_readonly</span><span class="p">(</span><span class="n">arg</span><span class="p">,</span> <span class="n">ty</span><span class="p">)</span>
+        <span class="n">layout</span> <span class="o">=</span> <span class="s2">"C"</span>
+    <span class="k">elif</span> <span class="n">_contiguous</span><span class="p">(</span><span class="n">shape</span><span class="p">,</span> <span class="n">strides</span><span class="p">,</span> <span class="n">itemsize</span><span class="p">):</span>
+        <span class="n">layout</span> <span class="o">=</span> <span class="s2">"F"</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">layout</span> <span class="o">=</span> <span class="s2">"A"</span>
+    <span class="n">pointer</span><span class="p">,</span> <span class="n">readonly</span> <span class="o">=</span> <span class="n">interface</span><span class="p">[</span><span class="s2">"data"</span><span class="p">]</span>
+    <span class="n">aligned</span> <span class="o">=</span> <span class="n">array_is_aligned</span><span class="p">(</span><span class="n">dtype</span><span class="p">,</span> <span class="n">pointer</span><span class="p">,</span> <span class="n">strides</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">dtype</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">shape</span><span class="p">),</span> <span class="n">layout</span><span class="p">,</span> <span class="nb">bool</span><span class="p">(</span><span class="n">readonly</span><span class="p">),</span> <span class="n">aligned</span><span class="p">)</span>
 
 
-<span class="n">_descriptor</span><span class="o">.</span><span class="n">_array_readonly</span> <span class="o">=</span> <span class="n">_array_readonly</span>
+<span class="n">_descriptor</span><span class="o">.</span><span class="n">_array_cache_key</span> <span class="o">=</span> <span class="n">_array_cache_key</span>
 
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
