@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.19.5](https://github.com/cubiepy/cubie/compare/v0.19.4...v0.19.5) (2026-12-30)
+
+
+### Bug Fixes
+
+* dt_min defaults to dt / 1e4 when dt is given ([#1233](https://github.com/cubiepy/cubie/issues/1233)) ([014f21a](https://github.com/cubiepy/cubie/commit/014f21aa59a17c7044c4f7b75a1bba5a692ad96f))
+
+
+### Performance Improvements
+
+* **backend:** array checks slimmed and cached for launch ([#1231](https://github.com/cubiepy/cubie/issues/1231)) ([926061d](https://github.com/cubiepy/cubie/commit/926061d668bd979a6adbe721f3718bf9c53d6068))
+
 ## [0.19.4](https://github.com/cubiepy/cubie/compare/v0.19.3...v0.19.4) (2026-12-28)
 
 
