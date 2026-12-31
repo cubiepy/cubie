@@ -513,8 +513,10 @@ keeps the current step. Setting both to <code class="docutils literal notranslat
 </dd>
 <dt><strong>integral_gain</strong> / <strong>proportional_gain</strong> / <strong>derivative_gain</strong> — the gains of the <code class="docutils literal notranslate"><span class="pre">i</span></code>, <code class="docutils literal notranslate"><span class="pre">pi</span></code> and <code class="docutils literal notranslate"><span class="pre">pid</span></code> controllers.</dt><dd><p>See <a class="reference internal" href="../algorithms_and_tuning/choosing_algorithms.html#choosing-a-controller"><span class="std std-ref">Choosing a Controller</span></a> for what each gain does. Cubie
 divides each gain by <code class="docutils literal notranslate"><span class="pre">order</span> <span class="pre">+</span> <span class="pre">1</span></code>. If you pass a gain without
-setting <code class="docutils literal notranslate"><span class="pre">step_controller</span></code>, cubie picks the simplest of <code class="docutils literal notranslate"><span class="pre">i</span></code>,
-<code class="docutils literal notranslate"><span class="pre">pi</span></code> and <code class="docutils literal notranslate"><span class="pre">pid</span></code> that uses it.</p>
+setting <code class="docutils literal notranslate"><span class="pre">step_controller</span></code>, cubie keeps the algorithm’s default
+controller if it already supports that gain, and otherwise picks the
+simplest of <code class="docutils literal notranslate"><span class="pre">&quot;i&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;pi&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;pid&quot;</span></code> that uses every nonzero
+gain you gave.</p>
 <ul class="simple">
 <li><p>Defaults: cubie chooses gains tuned for your algorithm and
 controller (typically <code class="docutils literal notranslate"><span class="pre">integral_gain=1.0</span></code> for <code class="docutils literal notranslate"><span class="pre">&quot;i&quot;</span></code>, and

@@ -829,9 +829,11 @@ to how much that ratio changed since the previous step.</p></li>
 the ratio is changing over two steps.</p></li>
 </ul>
 <p>If you pass gain arguments without naming a <code class="docutils literal notranslate"><span class="pre">step_controller</span></code>,
-cubie chooses the simplest of <code class="docutils literal notranslate"><span class="pre">&quot;i&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;pi&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;pid&quot;</span></code> that
-uses every gain you gave. You can also choose a published controller
-by name with <code class="docutils literal notranslate"><span class="pre">filter_coefficients</span></code>.</p>
+cubie keeps the algorithm’s default controller if it already
+supports those gains, and otherwise chooses the simplest of <code class="docutils literal notranslate"><span class="pre">&quot;i&quot;</span></code>,
+<code class="docutils literal notranslate"><span class="pre">&quot;pi&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;pid&quot;</span></code> that uses every nonzero gain you gave. You
+can also choose a published controller by name with
+<code class="docutils literal notranslate"><span class="pre">filter_coefficients</span></code>.</p>
 </dd>
 <dt><strong>gustafsson</strong></dt><dd><p>Cubie predicts the next step size using the previous step size and
 both the current and previous error ratios, and scales down the step

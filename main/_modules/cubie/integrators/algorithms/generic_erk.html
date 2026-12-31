@@ -309,10 +309,10 @@
   <h1>Source code for cubie.integrators.algorithms.generic_erk</h1><div class="highlight"><pre>
 <span></span><span class="sd">"""Explicit Runge--Kutta integration step factory.</span>
 
-<span class="sd">This module provides :class:`ERKStep`, a configurable explicit</span>
-<span class="sd">Runge--Kutta integrator. It selects adaptive step-control defaults when</span>
-<span class="sd">the tableau provides an embedded error estimate, and fixed-step</span>
-<span class="sd">defaults otherwise.</span>
+<span class="sd">Build configurable explicit Runge--Kutta integration steps with</span>
+<span class="sd">:class:`ERKStep`. Select adaptive step-control defaults when the</span>
+<span class="sd">tableau has an embedded error estimate, and fixed-step defaults</span>
+<span class="sd">otherwise.</span>
 
 <span class="sd">Published Classes</span>
 <span class="sd">-----------------</span>
@@ -334,11 +334,11 @@
 
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
-<span class="sd">:class:`~cubie.integrators.algorithms.ode_explicitstep.ODEExplicitStep`</span>
+<span class="sd">~cubie.integrators.algorithms.ode_explicitstep.ODEExplicitStep</span>
 <span class="sd">    Abstract base class for explicit integration steps.</span>
-<span class="sd">:class:`~cubie.integrators.algorithms.generic_erk_tableaus.ERKTableau`</span>
+<span class="sd">~cubie.integrators.algorithms.generic_erk_tableaus.ERKTableau</span>
 <span class="sd">    Butcher tableau subclass accepted by this step.</span>
-<span class="sd">:data:`~cubie.integrators.algorithms.generic_erk_tableaus.ERK_TABLEAU_REGISTRY`</span>
+<span class="sd">~cubie.integrators.algorithms.generic_erk_tableaus.ERK_TABLEAU_REGISTRY</span>
 <span class="sd">    Name-based lookup of built-in ERK tableaus.</span>
 <span class="sd">"""</span>
 
@@ -382,7 +382,7 @@
         <span class="s2">"safety"</span><span class="p">:</span> <span class="mf">0.9</span><span class="p">,</span>
     <span class="p">}</span>
 <span class="p">)</span>
-<span class="sd">"""Default settings for ERK tableaus with an error estimate."""</span>
+<span class="sd">"""Default PI controller settings for adaptive ERK tableaus."""</span>
 
 <span class="n">ERK_FIXED_DEFAULTS</span> <span class="o">=</span> <span class="n">AlgorithmDefaults</span><span class="p">(</span>
     <span class="n">settings</span><span class="o">=</span><span class="p">{</span>
@@ -422,7 +422,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">first_same_as_last</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return ``True`` when the tableau shares the first and last stage."""</span>
+<span class="w">        </span><span class="sd">"""Whether the tableau shares its first and last stage."""</span>
 
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">tableau</span><span class="o">.</span><span class="n">first_same_as_last</span></div>
 
@@ -463,10 +463,11 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Initialise the explicit Runge--Kutta step configuration.</span>
 
-<span class="sd">        Select adaptive step-control defaults</span>
-<span class="sd">        (``ERK_ADAPTIVE_DEFAULTS``) when ``tableau`` has an embedded</span>
-<span class="sd">        error estimate. Otherwise select fixed-step defaults</span>
-<span class="sd">        (``ERK_FIXED_DEFAULTS``).</span>
+<span class="sd">        Select ``ERK_ADAPTIVE_DEFAULTS`` (proportional--integral</span>
+<span class="sd">        control) when ``tableau`` has an embedded error estimate, and</span>
+<span class="sd">        ``ERK_FIXED_DEFAULTS`` otherwise. Override those settings in</span>
+<span class="sd">        ``algorithm_defaults`` with any defaults defined on</span>
+<span class="sd">        ``tableau``.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -860,7 +861,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">is_multistage</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return ``True`` when the method has more than one stage."""</span>
+<span class="w">        </span><span class="sd">"""Whether the method has more than one stage."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">tableau</span><span class="o">.</span><span class="n">stage_count</span> <span class="o">&gt;</span> <span class="mi">1</span>
 
 <div class="viewcode-block" id="ERKStep.performance_defaults">
@@ -877,7 +878,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">optimisation_candidates</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="o">...</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return unrolling and placement combinations to benchmark."""</span>
+<span class="w">        </span><span class="sd">"""Unrolling and placement combinations to benchmark."""</span>
         <span class="n">cross</span> <span class="o">=</span> <span class="p">[</span>
             <span class="p">{</span><span class="s2">"unroll_other_small"</span><span class="p">:</span> <span class="n">unroll</span><span class="p">,</span> <span class="s2">"state_location"</span><span class="p">:</span> <span class="n">location</span><span class="p">}</span>
             <span class="k">for</span> <span class="n">unroll</span> <span class="ow">in</span> <span class="p">(</span><span class="n">UnrollChoice</span><span class="o">.</span><span class="n">FULL</span><span class="p">,</span> <span class="n">UnrollChoice</span><span class="o">.</span><span class="n">ROLLED</span><span class="p">)</span>
@@ -892,18 +893,18 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">has_error_estimate</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return ``True`` when the tableau has an error estimate."""</span>
+<span class="w">        </span><span class="sd">"""Whether the tableau has an error estimate."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">tableau</span><span class="o">.</span><span class="n">has_error_estimate</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">order</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the classical order of accuracy."""</span>
+<span class="w">        </span><span class="sd">"""Classical order of accuracy of the tableau."""</span>
 
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">tableau</span><span class="o">.</span><span class="n">order</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">threads_per_step</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the number of CUDA threads used per state."""</span>
+<span class="w">        </span><span class="sd">"""Number of CUDA threads used per integration step."""</span>
 
         <span class="k">return</span> <span class="mi">1</span></div>
 

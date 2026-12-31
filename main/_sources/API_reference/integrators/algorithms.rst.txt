@@ -110,10 +110,11 @@ fixed-step controller if it does not. Because the default tableaus for
 fixed steps unless you pick a tableau that has one (such as
 ``kvaerno3`` or ``radau``). If you pair an adaptive controller with a
 method that has no error estimate, cubie warns with a ``UserWarning``
-and switches to fixed stepping. If you pass controller gains or
+and switches to fixed stepping. When you pass controller gains or
 ``filter_coefficients`` without setting ``step_controller``, cubie
-picks the simplest of ``"i"``, ``"pi"`` and ``"pid"`` that uses every
-nonzero gain you gave.
+keeps the algorithm's default controller if it already supports those
+gains, and otherwise switches to the simplest of ``"i"``, ``"pi"`` and
+``"pid"`` that uses every nonzero gain you gave.
 
 By default, cubie does not enable a step-freeze deadband. You can pass
 ``deadband_min`` and ``deadband_max`` so cubie holds ``dt`` unchanged

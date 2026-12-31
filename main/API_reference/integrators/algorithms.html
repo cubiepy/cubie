@@ -401,10 +401,11 @@ fixed-step controller if it does not. Because the default tableaus for
 fixed steps unless you pick a tableau that has one (such as
 <code class="docutils literal notranslate"><span class="pre">kvaerno3</span></code> or <code class="docutils literal notranslate"><span class="pre">radau</span></code>). If you pair an adaptive controller with a
 method that has no error estimate, cubie warns with a <code class="docutils literal notranslate"><span class="pre">UserWarning</span></code>
-and switches to fixed stepping. If you pass controller gains or
+and switches to fixed stepping. When you pass controller gains or
 <code class="docutils literal notranslate"><span class="pre">filter_coefficients</span></code> without setting <code class="docutils literal notranslate"><span class="pre">step_controller</span></code>, cubie
-picks the simplest of <code class="docutils literal notranslate"><span class="pre">&quot;i&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;pi&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;pid&quot;</span></code> that uses every
-nonzero gain you gave.</p>
+keeps the algorithm’s default controller if it already supports those
+gains, and otherwise switches to the simplest of <code class="docutils literal notranslate"><span class="pre">&quot;i&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;pi&quot;</span></code> and
+<code class="docutils literal notranslate"><span class="pre">&quot;pid&quot;</span></code> that uses every nonzero gain you gave.</p>
 <p>By default, cubie does not enable a step-freeze deadband. You can pass
 <code class="docutils literal notranslate"><span class="pre">deadband_min</span></code> and <code class="docutils literal notranslate"><span class="pre">deadband_max</span></code> so cubie holds <code class="docutils literal notranslate"><span class="pre">dt</span></code> unchanged
 whenever it proposes a step-size ratio inside that band. You can

@@ -415,9 +415,11 @@ step size after each step. You can choose one by passing
      the ratio is changing over two steps.
 
    If you pass gain arguments without naming a ``step_controller``,
-   cubie chooses the simplest of ``"i"``, ``"pi"`` and ``"pid"`` that
-   uses every gain you gave. You can also choose a published controller
-   by name with ``filter_coefficients``.
+   cubie keeps the algorithm's default controller if it already
+   supports those gains, and otherwise chooses the simplest of ``"i"``,
+   ``"pi"`` and ``"pid"`` that uses every nonzero gain you gave. You
+   can also choose a published controller by name with
+   ``filter_coefficients``.
 
 **gustafsson**
    Cubie predicts the next step size using the previous step size and
