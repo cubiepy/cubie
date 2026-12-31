@@ -356,11 +356,11 @@ again when <code class="docutils literal notranslate"><span class="pre">totalmem
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
 <dl class="simple">
-<dt><a class="reference internal" href="array_request.html#cubie.memory.array_requests.ArrayRequest" title="cubie.memory.array_requests.ArrayRequest"><code class="xref py py-class docutils literal notranslate"><span class="pre">ArrayRequest</span></code></a></dt><dd><p>Describe a single allocation request.</p>
+<dt><a class="reference internal" href="array_request.html#cubie.memory.array_requests.ArrayRequest" title="cubie.memory.array_requests.ArrayRequest"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ArrayRequest</span></code></a></dt><dd><p>Describe a single allocation request.</p>
 </dd>
-<dt><a class="reference internal" href="array_response.html#cubie.memory.array_requests.ArrayResponse" title="cubie.memory.array_requests.ArrayResponse"><code class="xref py py-class docutils literal notranslate"><span class="pre">ArrayResponse</span></code></a></dt><dd><p>Report allocation outcomes.</p>
+<dt><a class="reference internal" href="array_response.html#cubie.memory.array_requests.ArrayResponse" title="cubie.memory.array_requests.ArrayResponse"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ArrayResponse</span></code></a></dt><dd><p>Report allocation outcomes.</p>
 </dd>
-<dt><a class="reference internal" href="stream_groups.html#cubie.memory.stream_groups.StreamGroups" title="cubie.memory.stream_groups.StreamGroups"><code class="xref py py-class docutils literal notranslate"><span class="pre">StreamGroups</span></code></a></dt><dd><p>Manage CUDA stream groups.</p>
+<dt><a class="reference internal" href="stream_groups.html#cubie.memory.stream_groups.StreamGroups" title="cubie.memory.stream_groups.StreamGroups"><code class="xref py py-obj docutils literal notranslate"><span class="pre">StreamGroups</span></code></a></dt><dd><p>Manage CUDA stream groups.</p>
 </dd>
 </dl>
 </div>
@@ -453,7 +453,7 @@ auto pool while enforcing <code class="docutils literal notranslate"><span class
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.memory.mem_manager.MemoryManager._device_view">
 <span class="sig-name descname"><span class="pre">_device_view</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">settings</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">InstanceMemorySettings</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">key</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">request</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="array_request.html#cubie.memory.array_requests.ArrayRequest" title="cubie.memory.array_requests.ArrayRequest"><span class="pre">ArrayRequest</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">stream</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">stream</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><span class="pre">object</span></a></span></span><a class="reference internal" href="../../_modules/cubie/memory/mem_manager.html#MemoryManager._device_view"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.memory.mem_manager.MemoryManager._device_view" title="Link to this definition"></a></dt>
-<dd><p>View the label’s buffer, replaced when small or off-stream.</p>
+<dd><p>Return a device view for <code class="docutils literal notranslate"><span class="pre">key</span></code>, reallocating if needed.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -485,7 +485,7 @@ released, and return the number of bytes released.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.memory.mem_manager.MemoryManager._owned_by">
 <span class="sig-name descname"><span class="pre">_owned_by</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">instance_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">owner_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></span><a class="reference internal" href="../../_modules/cubie/memory/mem_manager.html#MemoryManager._owned_by"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.memory.mem_manager.MemoryManager._owned_by" title="Link to this definition"></a></dt>
-<dd><p>Return whether a registered instance belongs to <code class="docutils literal notranslate"><span class="pre">owner_id</span></code>.</p>
+<dd><p>Return whether <code class="docutils literal notranslate"><span class="pre">instance_id</span></code> belongs to <code class="docutils literal notranslate"><span class="pre">owner_id</span></code>.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -528,7 +528,7 @@ equally among all auto-pool instances and update both
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.memory.mem_manager.MemoryManager._reserve_pinned_bytes">
 <span class="sig-name descname"><span class="pre">_reserve_pinned_bytes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">nbytes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">force</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></span><a class="reference internal" href="../../_modules/cubie/memory/mem_manager.html#MemoryManager._reserve_pinned_bytes"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.memory.mem_manager.MemoryManager._reserve_pinned_bytes" title="Link to this definition"></a></dt>
-<dd><p>Reserve <code class="docutils literal notranslate"><span class="pre">nbytes</span></code> against the pinned budget unless forced.</p>
+<dd><p>Reserve <code class="docutils literal notranslate"><span class="pre">nbytes</span></code> from the pinned budget unless forced.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -645,7 +645,7 @@ when the owner has no queued requests.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.memory.mem_manager.MemoryManager.auto_pool_proportion">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">auto_pool_proportion</span></span><a class="headerlink" href="#cubie.memory.mem_manager.MemoryManager.auto_pool_proportion" title="Link to this definition"></a></dt>
-<dd><p>Total proportion of VRAM currently distributed automatically.</p>
+<dd><p>Total fraction of VRAM assigned to the automatic pool.</p>
 </dd></dl>
 
 <dl class="py method">

@@ -352,11 +352,11 @@
 
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
-<span class="sd">:class:`~cubie.memory.array_requests.ArrayRequest`</span>
+<span class="sd">~cubie.memory.array_requests.ArrayRequest</span>
 <span class="sd">    Describe a single allocation request.</span>
-<span class="sd">:class:`~cubie.memory.array_requests.ArrayResponse`</span>
+<span class="sd">~cubie.memory.array_requests.ArrayResponse</span>
 <span class="sd">    Report allocation outcomes including chunking metadata.</span>
-<span class="sd">:class:`~cubie.memory.stream_groups.StreamGroups`</span>
+<span class="sd">~cubie.memory.stream_groups.StreamGroups</span>
 <span class="sd">    Manage CUDA stream groups used by the memory manager.</span>
 <span class="sd">"""</span>
 
@@ -533,7 +533,26 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">c_contiguous_view</span><span class="p">(</span>
     <span class="n">buffer</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">shape</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span> <span class="n">dtype</span><span class="p">:</span> <span class="n">DTypeLike</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""View the start of a flat byte device buffer as a C array."""</span>
+<span class="w">    </span><span class="sd">"""View the start of a flat device buffer as a C-contiguous array.</span>
+
+<span class="sd">    Attach ``launch_key`` to the returned view so kernel launches skip</span>
+<span class="sd">    rebuilding its Numba array cache key.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    buffer</span>
+<span class="sd">        Flat byte device buffer providing ``stream`` and ``gpu_data``.</span>
+<span class="sd">    shape</span>
+<span class="sd">        Dimensions of the returned view.</span>
+<span class="sd">    dtype</span>
+<span class="sd">        Element dtype of the returned view.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    DeviceNDArray</span>
+<span class="sd">        C-contiguous device view over ``buffer`` with ``launch_key``</span>
+<span class="sd">        set.</span>
+<span class="sd">    """</span>
     <span class="n">dtype</span> <span class="o">=</span> <span class="n">np_dtype</span><span class="p">(</span><span class="n">dtype</span><span class="p">)</span>
     <span class="n">strides</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="n">step</span> <span class="o">=</span> <span class="n">dtype</span><span class="o">.</span><span class="n">itemsize</span>
@@ -861,11 +880,11 @@
 
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
-<span class="sd">    :class:`~cubie.memory.array_requests.ArrayRequest`</span>
+<span class="sd">    ~cubie.memory.array_requests.ArrayRequest</span>
 <span class="sd">        Describe a single allocation request.</span>
-<span class="sd">    :class:`~cubie.memory.array_requests.ArrayResponse`</span>
+<span class="sd">    ~cubie.memory.array_requests.ArrayResponse</span>
 <span class="sd">        Report allocation outcomes.</span>
-<span class="sd">    :class:`~cubie.memory.stream_groups.StreamGroups`</span>
+<span class="sd">    ~cubie.memory.stream_groups.StreamGroups</span>
 <span class="sd">        Manage CUDA stream groups.</span>
 <span class="sd">    """</span>
 
@@ -1414,7 +1433,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">auto_pool_proportion</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Total proportion of VRAM currently distributed automatically."""</span>
+<span class="w">        </span><span class="sd">"""Total fraction of VRAM assigned to the automatic pool."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_purge_dead_instances</span><span class="p">()</span>
         <span class="n">auto_settings</span> <span class="o">=</span> <span class="p">[</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">registry</span><span class="p">[</span><span class="n">instance_id</span><span class="p">]</span> <span class="k">for</span> <span class="n">instance_id</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_auto_pool</span>
@@ -1834,7 +1853,7 @@
 <div class="viewcode-block" id="MemoryManager._reserve_pinned_bytes">
 <a class="viewcode-back" href="../../../API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager._reserve_pinned_bytes">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_reserve_pinned_bytes</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">nbytes</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">force</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Reserve ``nbytes`` against the pinned budget unless forced."""</span>
+<span class="w">        </span><span class="sd">"""Reserve ``nbytes`` from the pinned budget unless forced."""</span>
         <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_pinned_lock</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_apply_pinned_releases</span><span class="p">()</span>
             <span class="n">budget</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">pinned_budget_bytes</span>
@@ -2256,7 +2275,7 @@
         <span class="n">request</span><span class="p">:</span> <span class="n">ArrayRequest</span><span class="p">,</span>
         <span class="n">stream</span><span class="p">:</span> <span class="n">Stream</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">object</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""View the label's buffer, replaced when small or off-stream."""</span>
+<span class="w">        </span><span class="sd">"""Return a device view for ``key``, reallocating if needed."""</span>
         <span class="n">_ensure_cuda_context</span><span class="p">()</span>
         <span class="n">nbytes</span> <span class="o">=</span> <span class="n">prod</span><span class="p">(</span><span class="n">request</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span> <span class="o">*</span> <span class="n">np_dtype</span><span class="p">(</span><span class="n">request</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span><span class="o">.</span><span class="n">itemsize</span>
         <span class="n">buffer</span> <span class="o">=</span> <span class="n">settings</span><span class="o">.</span><span class="n">buffers</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
@@ -2619,7 +2638,7 @@
 <div class="viewcode-block" id="MemoryManager._owned_by">
 <a class="viewcode-back" href="../../../API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager._owned_by">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_owned_by</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">instance_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">owner_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return whether a registered instance belongs to ``owner_id``."""</span>
+<span class="w">        </span><span class="sd">"""Return whether ``instance_id`` belongs to ``owner_id``."""</span>
         <span class="n">settings</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">registry</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">instance_id</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">settings</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">settings</span><span class="o">.</span><span class="n">owner_id</span> <span class="o">==</span> <span class="n">owner_id</span></div>
 
@@ -2818,7 +2837,7 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">partition_covers</span><span class="p">(</span>
     <span class="n">partition</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span> <span class="n">num_runs</span><span class="p">:</span> <span class="nb">int</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Return whether the even chunks of ``partition`` hold ``num_runs``."""</span>
+<span class="w">    </span><span class="sd">"""Return whether ``partition`` covers ``num_runs`` evenly."""</span>
     <span class="n">chunk_length</span><span class="p">,</span> <span class="n">num_chunks</span> <span class="o">=</span> <span class="n">partition</span>
     <span class="k">if</span> <span class="n">chunk_length</span> <span class="o">&lt;</span> <span class="mi">1</span> <span class="ow">or</span> <span class="n">num_chunks</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
         <span class="k">return</span> <span class="kc">False</span>

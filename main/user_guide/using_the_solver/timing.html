@@ -597,11 +597,11 @@ case cubie widens the other bound to stay clear of yours.</p></li>
 <p>When you call <a class="reference internal" href="../../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.update" title="cubie.batchsolving.solver.Solver.update"><code class="xref py py-meth docutils literal notranslate"><span class="pre">update()</span></code></a> to change step parameters
 mid-session, cubie remembers which values you set explicitly and which
 values it derived for you. Cubie never overrides a value you set, and
-recalculates only derived values if they become inconsistent with your
-changes. For example, if you set only <code class="docutils literal notranslate"><span class="pre">dt=0.01</span></code> and later update
-<code class="docutils literal notranslate"><span class="pre">dt=0.001</span></code>, cubie recalculates both bounds around the new <code class="docutils literal notranslate"><span class="pre">dt</span></code>. If
-you had also set <code class="docutils literal notranslate"><span class="pre">dt_min=1e-4</span></code> explicitly, cubie keeps <code class="docutils literal notranslate"><span class="pre">dt_min</span></code> at
-<code class="docutils literal notranslate"><span class="pre">1e-4</span></code> and recalculates only <code class="docutils literal notranslate"><span class="pre">dt_max</span></code>.</p>
+recalculates only the derived values from your updated settings. For
+example, if you set only <code class="docutils literal notranslate"><span class="pre">dt=0.01</span></code> and later update <code class="docutils literal notranslate"><span class="pre">dt=0.001</span></code>,
+cubie recalculates both bounds around the new <code class="docutils literal notranslate"><span class="pre">dt</span></code>. If you had also
+set <code class="docutils literal notranslate"><span class="pre">dt_min=1e-4</span></code> explicitly, cubie keeps <code class="docutils literal notranslate"><span class="pre">dt_min</span></code> at <code class="docutils literal notranslate"><span class="pre">1e-4</span></code> and
+recalculates only <code class="docutils literal notranslate"><span class="pre">dt_max</span></code>.</p>
 </section>
 </section>
 <section id="complete-example">

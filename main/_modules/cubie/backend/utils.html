@@ -905,7 +905,7 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_contiguous</span><span class="p">(</span><span class="n">extents</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">strides</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">itemsize</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Return ``True`` if the array has no gaps between elements."""</span>
+<span class="w">    </span><span class="sd">"""Return whether ``strides`` are contiguous for ``extents``."""</span>
     <span class="n">step</span> <span class="o">=</span> <span class="n">itemsize</span>
     <span class="k">for</span> <span class="n">extent</span><span class="p">,</span> <span class="n">stride</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">extents</span><span class="p">,</span> <span class="n">strides</span><span class="p">):</span>
         <span class="k">if</span> <span class="n">stride</span> <span class="o">!=</span> <span class="n">step</span><span class="p">:</span>
@@ -917,22 +917,26 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">_array_cache_key</span><span class="p">(</span>
     <span class="n">arg</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">ty</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">runtime_type</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Describe an array so that Numba knows whether to recompile.</span>
+<span class="w">    </span><span class="sd">"""Return the launch cache key for a kernel array argument.</span>
+
+<span class="sd">    Return ``arg.launch_key`` directly when present. Otherwise read</span>
+<span class="sd">    ``__cuda_array_interface__`` once to build the cache key, or</span>
+<span class="sd">    delegate to Numba's stock function when ``arg`` has no</span>
+<span class="sd">    ``__cuda_array_interface__``.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    arg</span>
 <span class="sd">        Array passed to the kernel.</span>
 <span class="sd">    ty, runtime_type</span>
-<span class="sd">        Extra arguments for Numba's own version of this function. We</span>
-<span class="sd">        call that version for arrays such as PyTorch tensors.</span>
+<span class="sd">        Type arguments forwarded to Numba's stock cache-key function</span>
+<span class="sd">        when ``arg`` does not expose ``__cuda_array_interface__``.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    tuple</span>
-<span class="sd">        The array's dtype, its number of dimensions, its memory order</span>
-<span class="sd">        (``"C"``, ``"F"`` or ``"A"`` for neither), whether it is</span>
-<span class="sd">        read-only, and whether it is aligned in memory.</span>
+<span class="sd">        ``(dtype, ndim, layout, readonly, aligned)``, where ``layout``</span>
+<span class="sd">        is ``"C"``, ``"F"``, or ``"A"`` for neither.</span>
 <span class="sd">    """</span>
     <span class="n">key</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">arg</span><span class="p">,</span> <span class="s2">"launch_key"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">key</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
