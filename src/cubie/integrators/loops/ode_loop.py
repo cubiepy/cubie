@@ -697,8 +697,8 @@ class IVPLoop(CUDAFactory):
                     if fixed_mode:
                         next_summary64 = float64(next_update_summary)
 
-                # Index rows with an unsigned value so the compiler drops
-                # the negative-index wrap.
+                # Index rows with an unsigned value so the compiler
+                # drops the negative-index wrap.
                 save_state(
                     state_buffer,
                     observables_buffer,
