@@ -1,0 +1,112 @@
+.sig-param::before {
+    display: inline;
+    content: "\A     "; /* newline before next param */
+    white-space: pre;
+}
+
+/* Brand colours, taken from the logo files in _static/brand. */
+:root {
+    --cubie-ink: #141821;
+    --cubie-orange: #ff8a3d;
+    /* A darker orange that keeps 5:1 contrast on white for text. */
+    --cubie-orange-text: #b4500f;
+    --cubie-surface: #eef1f6;
+}
+
+/* Sidebar and narrow-screen header */
+
+.wy-nav-side,
+.wy-side-nav-search,
+.wy-nav-top {
+    background: var(--cubie-ink);
+}
+
+/* The SVG lockup has no intrinsic size, so give it a height. */
+.wy-side-nav-search > a img.logo {
+    height: 40px;
+    width: auto;
+}
+
+.wy-side-nav-search > a {
+    margin-bottom: 0.5em;
+}
+
+.wy-nav-top img.logo {
+    height: 32px;
+    width: auto;
+    margin: 0;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    vertical-align: middle;
+}
+
+.wy-side-nav-search input[type="text"] {
+    border-color: var(--cubie-ink);
+}
+
+.wy-side-nav-search input[type="text"]:focus {
+    border-color: var(--cubie-orange);
+}
+
+.wy-menu-vertical p.caption,
+.wy-menu-vertical header {
+    color: var(--cubie-orange);
+}
+
+.wy-menu-vertical a.current {
+    box-shadow: inset 3px 0 0 var(--cubie-orange);
+}
+
+.wy-menu-vertical a:active {
+    background-color: var(--cubie-orange);
+    color: var(--cubie-ink);
+}
+
+/* Page content */
+
+.rst-content a,
+.rst-content a:visited,
+.wy-breadcrumbs a,
+.wy-breadcrumbs a:visited,
+footer a,
+footer a:visited {
+    color: var(--cubie-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--cubie-orange);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+}
+
+.rst-content a:hover,
+.wy-breadcrumbs a:hover,
+footer a:hover {
+    color: var(--cubie-ink);
+    text-decoration-thickness: 3px;
+}
+
+/* Keep the underline off icon links and heading anchors. */
+.rst-content a.headerlink,
+.wy-breadcrumbs a.icon,
+.rst-content .btn,
+.rst-content .btn:visited {
+    text-decoration: none;
+}
+
+.rst-content a code,
+.rst-content a tt {
+    color: var(--cubie-ink);
+}
+
+.rst-content code.literal,
+.rst-content tt.literal,
+.rst-content .viewcode-link,
+.rst-content .viewcode-back {
+    color: var(--cubie-orange-text);
+}
+
+html.writer-html5 .rst-content dl[class]:not(.option-list):not(.field-list):not(.footnote):not(.citation):not(.glossary):not(.simple) > dt {
+    background: var(--cubie-surface);
+    color: var(--cubie-ink);
+    border-top-color: var(--cubie-orange);
+}
