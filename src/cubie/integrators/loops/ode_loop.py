@@ -41,7 +41,13 @@ from typing import Callable, Optional, Set
 
 from attrs import define, field
 from numpy import int32 as np_int32
-from numba_cuda_mlir.types import boolean as bool_, float32, float64, int32
+from numba_cuda_mlir.types import (
+    boolean as bool_,
+    float32,
+    float64,
+    int32,
+    uint32,
+)
 from cubie._cudasim_extensions import cuda, fmin
 from cubie.backend.intrinsics import narrow_f64, unroll_if
 
@@ -691,15 +697,17 @@ class IVPLoop(CUDAFactory):
                     if fixed_mode:
                         next_summary64 = float64(next_update_summary)
 
+                # Index rows with an unsigned value so the compiler drops
+                # the negative-index wrap.
                 save_state(
                     state_buffer,
                     observables_buffer,
                     counters_since_save,
                     t_prec,
-                    state_output[save_idx * save_state_bool, :],
-                    observables_output[save_idx * save_obs_bool, :],
+                    state_output[uint32(save_idx * save_state_bool), :],
+                    observables_output[uint32(save_idx * save_obs_bool), :],
                     iteration_counters_output[
-                        save_idx * save_counters_bool, :
+                        uint32(save_idx * save_counters_bool), :
                     ],
                 )
                 save_idx += int32(1)
@@ -712,8 +720,8 @@ class IVPLoop(CUDAFactory):
                     save_summaries(
                         state_summary_buffer,
                         observable_summary_buffer,
-                        state_summaries_output[statesumm_idx, :],
-                        observable_summaries_output[obsumm_idx, :],
+                        state_summaries_output[uint32(statesumm_idx), :],
+                        observable_summaries_output[uint32(obsumm_idx), :],
                         int32(1),
                     )
 
@@ -1048,10 +1056,14 @@ class IVPLoop(CUDAFactory):
                             observables_buffer,
                             counters_since_save,
                             t_prec,
-                            state_output[save_idx * save_state_bool, :],
-                            observables_output[save_idx * save_obs_bool, :],
+                            state_output[
+                                uint32(save_idx * save_state_bool), :
+                            ],
+                            observables_output[
+                                uint32(save_idx * save_obs_bool), :
+                            ],
                             iteration_counters_output[
-                                save_idx * save_counters_bool, :
+                                uint32(save_idx * save_counters_bool), :
                             ],
                         )
                         save_idx += int32(1)
@@ -1095,9 +1107,11 @@ class IVPLoop(CUDAFactory):
                                 save_summaries(
                                     state_summary_buffer,
                                     observable_summary_buffer,
-                                    state_summaries_output[statesumm_idx, :],
+                                    state_summaries_output[
+                                        uint32(statesumm_idx), :
+                                    ],
                                     observable_summaries_output[
-                                        obssumm_idx, :
+                                        uint32(obssumm_idx), :
                                     ],
                                     samples_per_summary,
                                 )
@@ -1109,8 +1123,10 @@ class IVPLoop(CUDAFactory):
                         save_summaries(
                             state_summary_buffer,
                             observable_summary_buffer,
-                            state_summaries_output[statesumm_idx, :],
-                            observable_summaries_output[obssumm_idx, :],
+                            state_summaries_output[uint32(statesumm_idx), :],
+                            observable_summaries_output[
+                                uint32(obssumm_idx), :
+                            ],
                             update_idx,
                         )
                         summary_idx += int32(1)

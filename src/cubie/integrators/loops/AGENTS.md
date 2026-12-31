@@ -132,6 +132,7 @@ step that lands on `t_end`.
 - `cubie.outputhandling.output_config` (`OutputCompileFlags`)
 
 ### External
-- `numba_cuda_mlir.types` (`boolean as bool_`, `float32`, `float64`, `int32`)
+- `numba_cuda_mlir.types` (`boolean as bool_`, `float32`, `float64`, `int32`,
+  `uint32`)
 - `numpy` (`int32 as np_int32`, for the integer-typed buffers)
 - `attrs`
