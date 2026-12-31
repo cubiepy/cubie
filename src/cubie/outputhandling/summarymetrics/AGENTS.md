@@ -92,9 +92,10 @@ numbered headings (`peaks_1`, `peaks_2`, ...) when `output_size > 1`.
   `+1e30` for minima, `0.0` for sums, magnitudes, and peak counters). Peak and derivative
   history slots are not reset, so finite differences and peak detection continue across
   window boundaries.
-- `std`, `mean_std`, `std_rms`, and `mean_std_rms` store the first sample (`current_index
-  == 0`) as the shift in `buffer[0]`; each `save` writes the completed window's mean into
-  `buffer[0]` as the shift for the next window and zeroes `buffer[1]` and `buffer[2]`.
+- `std`, `mean_std`, `std_rms`, and `mean_std_rms` store the first sample of each window
+  as the shift in `buffer[0]`. Each `save` zeroes `buffer[1]` and sets `buffer[2]` to
+  `-1`, and `update` takes the next sample as the new shift when it finds `buffer[2]`
+  negative.
 
 ## Adding a metric
 Subclass `SummaryMetric` (pass `name`, `precision`, `buffer_size`, `output_size`, and
