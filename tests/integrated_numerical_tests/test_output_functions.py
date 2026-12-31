@@ -56,6 +56,8 @@ def output_functions(output_test_settings, precision):
         output_test_settings["output_types"],
         output_test_settings["saved_state_indices"],
         output_test_settings["saved_observable_indices"],
+        output_test_settings["saved_state_indices"],
+        output_test_settings["saved_observable_indices"],
     )
 
 
@@ -70,7 +72,18 @@ def random_scale(request):
 
 
 @pytest.fixture(scope="function")
-def input_arrays(output_test_settings, random_scale):
+def zero_every(request):
+    """Return the stride at which to zero input samples, or ``None``.
+
+    Parametrise this fixture indirectly to place exact zeros in the
+    input. It changes only the host input arrays, so you can
+    parametrise it without triggering a compile.
+    """
+    return request.param if hasattr(request, "param") else None
+
+
+@pytest.fixture(scope="function")
+def input_arrays(output_test_settings, random_scale, zero_every):
     """Deterministic input state and observable arrays for tests.
 
     Each sample repeats ``sample_repeats`` times, so a setting above 1
@@ -91,6 +104,9 @@ def input_arrays(output_test_settings, random_scale):
     )
     states = np.repeat(states, repeats, axis=0)[:num_samples]
     observables = np.repeat(observables, repeats, axis=0)[:num_samples]
+    if zero_every is not None:
+        states[::zero_every] = 0.0
+        observables[::zero_every] = 0.0
 
     return states, observables
 
@@ -562,6 +578,18 @@ LONG_WINDOW_OUTPUT_SETTINGS = {
 )
 def test_all_summaries_long_run(compare_input_output):
     """Test a long run with frequent summaries."""
+
+
+@pytest.mark.parametrize("zero_every", [3], indirect=True)
+@pytest.mark.parametrize("random_scale", [1e1], indirect=True)
+@pytest.mark.parametrize(
+    "output_test_settings_overrides",
+    [LONG_RUN_OUTPUT_SETTINGS],
+    ids=["large_dataset"],
+    indirect=True,
+)
+def test_peaks_after_zero_sample(compare_input_output):
+    """Peaks and troughs that follow an exact zero sample are found."""
 
 
 @pytest.mark.parametrize(

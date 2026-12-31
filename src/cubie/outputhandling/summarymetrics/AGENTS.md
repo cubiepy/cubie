@@ -81,8 +81,8 @@ numbered headings (`peaks_1`, `peaks_2`, ...) when `output_size > 1`.
 
 ## Buffers and sizing
 - `buffer_size` and `output_size` are either an `int` or a `callable(n)` evaluated with
-  the parsed integer parameter; a callable size with parameter `0` issues a `UserWarning`
-  and evaluates `size(0)`.
+  the parsed integer parameter. `SummaryMetrics` raises `ValueError` when you request a
+  metric with a callable size and a parameter below `1`, such as a bare `"peaks"`.
 - `peaks` and `negative_peaks` use `buffer_size = 3 + n` and `output_size = n`, storing
   the peak counter and recorded indices in an `int32` view of `buffer[2:]` when the
   precision itemsize is at least 4 bytes.

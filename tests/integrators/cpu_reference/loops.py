@@ -227,15 +227,14 @@ def run_reference_loop(
             t32,
         )
 
+    next_summary_sample_time = precision(
+        warmup + t0 + sample_summaries_every
+    )
     if warmup > np.float64(0.0):
         next_save_time = precision(warmup + t0)
-        next_summary_sample_time = precision(warmup + t0)
         save_idx = 0
     else:
         next_save_time = precision(warmup + t0 + save_every)
-        next_summary_sample_time = precision(
-            warmup + t0 + sample_summaries_every
-        )
         state_history = [state.copy()]
         observable_history.append(observables.copy())
         time_history = [precision(t)]
@@ -317,7 +316,7 @@ def run_reference_loop(
             if len(state_history) < max_save_samples:
                 state_history.append(result.state.copy())
                 observable_history.append(result.observables.copy())
-                time_history.append(precision(t32 - warmup))
+                time_history.append(t32)
                 counter_history.append(counters_since_save.copy())
             counters_since_save[:] = 0
             next_save_time = min(
