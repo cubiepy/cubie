@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.19.6](https://github.com/cubiepy/cubie/compare/v0.19.5...v0.19.6) (2026-12-31)
+
+
+### Documentation
+
+* backend and memory launch_key AGENTS.md and docstrings, resolve_defaults docstrings, and timing update behaviour refined ([#1236](https://github.com/cubiepy/cubie/issues/1236)) ([e20b097](https://github.com/cubiepy/cubie/commit/e20b097efff81057da314e1d1ee2023fbf354820))
+* gain-based controller selection, ERK step defaults, and ERKStep docstrings updated ([#1230](https://github.com/cubiepy/cubie/issues/1230)) ([14476f9](https://github.com/cubiepy/cubie/commit/14476f9c75d914bc68b8e2e5620cd4d17c66af46))
+
 ## [0.19.5](https://github.com/cubiepy/cubie/compare/v0.19.4...v0.19.5) (2026-12-30)
 
 
