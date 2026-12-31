@@ -561,7 +561,7 @@ _stock_array_cache_key = _descriptor._array_cache_key
 
 
 def _contiguous(extents: Any, strides: Any, itemsize: int) -> bool:
-    """Return ``True`` if the array has no gaps between elements."""
+    """Return whether ``strides`` are contiguous for ``extents``."""
     step = itemsize
     for extent, stride in zip(extents, strides):
         if stride != step:
@@ -573,22 +573,26 @@ def _contiguous(extents: Any, strides: Any, itemsize: int) -> bool:
 def _array_cache_key(
     arg: Any, ty: Any, *, runtime_type: Any = None
 ) -> Tuple:
-    """Describe an array so that Numba knows whether to recompile.
+    """Return the launch cache key for a kernel array argument.
+
+    Return ``arg.launch_key`` directly when present. Otherwise read
+    ``__cuda_array_interface__`` once to build the cache key, or
+    delegate to Numba's stock function when ``arg`` has no
+    ``__cuda_array_interface__``.
 
     Parameters
     ----------
     arg
         Array passed to the kernel.
     ty, runtime_type
-        Extra arguments for Numba's own version of this function. We
-        call that version for arrays such as PyTorch tensors.
+        Type arguments forwarded to Numba's stock cache-key function
+        when ``arg`` does not expose ``__cuda_array_interface__``.
 
     Returns
     -------
     tuple
-        The array's dtype, its number of dimensions, its memory order
-        (``"C"``, ``"F"`` or ``"A"`` for neither), whether it is
-        read-only, and whether it is aligned in memory.
+        ``(dtype, ndim, layout, readonly, aligned)``, where ``layout``
+        is ``"C"``, ``"F"``, or ``"A"`` for neither.
     """
     key = getattr(arg, "launch_key", None)
     if key is not None:

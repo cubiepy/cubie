@@ -13,7 +13,10 @@ import time as a singleton by convention rather than enforcing one via
 
 For each registered device label, cubie returns native `DeviceNDArray` views of
 a flat buffer drawn from the device's stream-ordered pool and freed on the
-owner's stream so freeing never waits for the whole device. For pinned host
+owner's stream so freeing never waits for the whole device. In
+`c_contiguous_view`, cubie sets `launch_key` on each returned device view so
+cubie skips inspecting the array interface in
+`cubie.backend.utils._array_cache_key` on each kernel launch. For pinned host
 arrays, cubie allocates Numba page-locked blocks and keeps collected blocks for
 reuse by the next request that fits. In the supporting modules, cubie provides
 `StreamGroups` (CUDA stream grouping), `ArrayRequest` and `ArrayResponse`

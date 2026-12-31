@@ -309,11 +309,11 @@ Update Behaviour
 When you call :meth:`~cubie.batchsolving.solver.Solver.update` to change step parameters
 mid-session, cubie remembers which values you set explicitly and which
 values it derived for you. Cubie never overrides a value you set, and
-recalculates only derived values if they become inconsistent with your
-changes. For example, if you set only ``dt=0.01`` and later update
-``dt=0.001``, cubie recalculates both bounds around the new ``dt``. If
-you had also set ``dt_min=1e-4`` explicitly, cubie keeps ``dt_min`` at
-``1e-4`` and recalculates only ``dt_max``.
+recalculates only the derived values from your updated settings. For
+example, if you set only ``dt=0.01`` and later update ``dt=0.001``,
+cubie recalculates both bounds around the new ``dt``. If you had also
+set ``dt_min=1e-4`` explicitly, cubie keeps ``dt_min`` at ``1e-4`` and
+recalculates only ``dt_max``.
 
 Complete Example
 ----------------

@@ -44,11 +44,11 @@ an owner in the same stream group.
 
 See Also
 --------
-:class:`~cubie.memory.array_requests.ArrayRequest`
+~cubie.memory.array_requests.ArrayRequest
     Describe a single allocation request.
-:class:`~cubie.memory.array_requests.ArrayResponse`
+~cubie.memory.array_requests.ArrayResponse
     Report allocation outcomes including chunking metadata.
-:class:`~cubie.memory.stream_groups.StreamGroups`
+~cubie.memory.stream_groups.StreamGroups
     Manage CUDA stream groups used by the memory manager.
 """
 
@@ -222,7 +222,26 @@ def _remove_spill_file(mapping: Any, path: str) -> None:
 def c_contiguous_view(
     buffer: Any, shape: Tuple[int, ...], dtype: DTypeLike
 ) -> Any:
-    """View the start of a flat byte device buffer as a C array."""
+    """View the start of a flat device buffer as a C-contiguous array.
+
+    Attach ``launch_key`` to the returned view so kernel launches skip
+    rebuilding its Numba array cache key.
+
+    Parameters
+    ----------
+    buffer
+        Flat byte device buffer providing ``stream`` and ``gpu_data``.
+    shape
+        Dimensions of the returned view.
+    dtype
+        Element dtype of the returned view.
+
+    Returns
+    -------
+    DeviceNDArray
+        C-contiguous device view over ``buffer`` with ``launch_key``
+        set.
+    """
     dtype = np_dtype(dtype)
     strides = []
     step = dtype.itemsize
@@ -548,11 +567,11 @@ class MemoryManager:
 
     See Also
     --------
-    :class:`~cubie.memory.array_requests.ArrayRequest`
+    ~cubie.memory.array_requests.ArrayRequest
         Describe a single allocation request.
-    :class:`~cubie.memory.array_requests.ArrayResponse`
+    ~cubie.memory.array_requests.ArrayResponse
         Report allocation outcomes.
-    :class:`~cubie.memory.stream_groups.StreamGroups`
+    ~cubie.memory.stream_groups.StreamGroups
         Manage CUDA stream groups.
     """
 
@@ -1047,7 +1066,7 @@ class MemoryManager:
 
     @property
     def auto_pool_proportion(self):
-        """Total proportion of VRAM currently distributed automatically."""
+        """Total fraction of VRAM assigned to the automatic pool."""
         self._purge_dead_instances()
         auto_settings = [
             self.registry[instance_id] for instance_id in self._auto_pool
@@ -1414,7 +1433,7 @@ class MemoryManager:
         return entry
 
     def _reserve_pinned_bytes(self, nbytes: int, force: bool = False) -> bool:
-        """Reserve ``nbytes`` against the pinned budget unless forced."""
+        """Reserve ``nbytes`` from the pinned budget unless forced."""
         with self._pinned_lock:
             self._apply_pinned_releases()
             budget = self.pinned_budget_bytes
@@ -1794,7 +1813,7 @@ class MemoryManager:
         request: ArrayRequest,
         stream: Stream,
     ) -> object:
-        """View the label's buffer, replaced when small or off-stream."""
+        """Return a device view for ``key``, reallocating if needed."""
         _ensure_cuda_context()
         nbytes = prod(request.shape) * np_dtype(request.dtype).itemsize
         buffer = settings.buffers.get(key)
@@ -2136,7 +2155,7 @@ class MemoryManager:
         return None
 
     def _owned_by(self, instance_id: int, owner_id: int) -> bool:
-        """Return whether a registered instance belongs to ``owner_id``."""
+        """Return whether ``instance_id`` belongs to ``owner_id``."""
         settings = self.registry.get(instance_id)
         return settings is not None and settings.owner_id == owner_id
 
@@ -2327,7 +2346,7 @@ class MemoryManager:
 def partition_covers(
     partition: Tuple[int, int], num_runs: int
 ) -> bool:
-    """Return whether the even chunks of ``partition`` hold ``num_runs``."""
+    """Return whether ``partition`` covers ``num_runs`` evenly."""
     chunk_length, num_chunks = partition
     if chunk_length < 1 or num_chunks < 1:
         return False
