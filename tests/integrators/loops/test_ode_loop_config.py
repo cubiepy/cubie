@@ -72,6 +72,7 @@ BUFFER_LOCATION_FIELDS = [
     "dt_location",
     "accept_step_location",
     "proposed_counters_location",
+    "save_row_location",
 ]
 
 

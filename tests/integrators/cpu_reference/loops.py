@@ -227,21 +227,46 @@ def run_reference_loop(
             t32,
         )
 
+    end_time = precision(warmup + t0 + duration)
+    output_start = precision(precision(warmup) + precision(t0))
+    slack = precision(0.6 * np.finfo(precision).eps)
+
+    def reach(time):
+        """Return ``time`` moved one unit of roundoff later."""
+        return precision(time + precision(abs(time) * slack))
+
+    def event_time(index, interval, is_last):
+        """Return the time ``index`` intervals after the output start."""
+        scheduled = precision(
+            output_start + precision(precision(index) * interval)
+        )
+        if is_last and reach(scheduled) >= end_time:
+            return end_time
+        return min(scheduled, end_time)
+
+    def save_time_at(index):
+        return event_time(index, save_every, index >= max_save_samples - 1)
+
+    def sample_time_at(index):
+        # Sample ``index`` is the last when it is the count-th taken.
+        taken_before = index - first_sample
+        return event_time(
+            index,
+            sample_summaries_every,
+            taken_before >= max_summary_samples - 1,
+        )
+
+    first_sample = 1
     if warmup > np.float64(0.0):
-        next_save_time = precision(warmup + t0)
-        next_summary_sample_time = precision(warmup + t0)
         save_idx = 0
     else:
-        next_save_time = precision(warmup + t0 + save_every)
-        next_summary_sample_time = precision(
-            warmup + t0 + sample_summaries_every
-        )
         state_history = [state.copy()]
         observable_history.append(observables.copy())
         time_history = [precision(t)]
         save_idx = 1
+    next_save_time = save_time_at(save_idx)
+    next_summary_sample_time = sample_time_at(first_sample)
 
-    end_time = precision(warmup + t0 + duration)
     if not summarise:
         # No summary events are scheduled.
         next_summary_sample_time = precision(np.inf)
@@ -272,14 +297,21 @@ def run_reference_loop(
             break
 
         # An unclamped step would reach the next event.
-        if precision(t + dt) >= next_event_time:
+        landing = reach(precision(t + dt))
+        if landing >= next_event_time:
             forced_dt = min(precision(next_event_time - t32), dt)
             truncated = bool(forced_dt != dt)
             dt = forced_dt
-            if next_event_time == next_save_time:
-                do_save = True
-            if next_event_time == next_summary_sample_time:
-                do_summary_sample = True
+            # A clamped step lands on the earliest event only.
+            if truncated:
+                landing = reach(next_event_time)
+            do_save = bool(
+                save_idx < max_save_samples and next_save_time <= landing
+            )
+            do_summary_sample = bool(
+                summary_idx < max_summary_samples
+                and next_summary_sample_time <= landing
+            )
 
         result = stepper.step(
             state=state,
@@ -317,23 +349,20 @@ def run_reference_loop(
             if len(state_history) < max_save_samples:
                 state_history.append(result.state.copy())
                 observable_history.append(result.observables.copy())
-                time_history.append(precision(t32 - warmup))
+                time_history.append(max(t32, next_save_time))
                 counter_history.append(counters_since_save.copy())
             counters_since_save[:] = 0
-            next_save_time = min(
-                precision(next_save_time + save_every), end_time
-            )
             save_idx += 1
+            next_save_time = save_time_at(save_idx)
 
         if do_summary_sample:
             if summary_idx < max_summary_samples:
                 summary_state_history.append(result.state.copy())
                 summary_observable_history.append(result.observables.copy())
-            next_summary_sample_time = min(
-                precision(next_summary_sample_time + sample_summaries_every),
-                end_time,
-            )
             summary_idx += 1
+            next_summary_sample_time = sample_time_at(
+                summary_idx + first_sample
+            )
 
     state_output = _collect_saved_outputs(
         state_history,

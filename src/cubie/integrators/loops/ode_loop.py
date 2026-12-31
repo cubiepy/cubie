@@ -40,9 +40,9 @@ See Also
 from typing import Callable, Optional, Set
 
 from attrs import define, field
-from numpy import int32 as np_int32
+from numpy import finfo as np_finfo, int32 as np_int32
 from numba_cuda_mlir.types import boolean as bool_, float32, float64, int32
-from cubie._cudasim_extensions import cuda, fmin
+from cubie._cudasim_extensions import cuda, fmax, fmin
 from cubie.backend.intrinsics import narrow_f64, unroll_if
 
 from cubie.CUDAFactory import (
@@ -94,6 +94,7 @@ ALL_LOOP_SETTINGS = {
     "state_summary_location",
     "observable_summary_location",
     "dt_location",
+    "save_row_location",
     "accept_step_location",
     "proposed_counters_location",
 } | ALL_UNROLL_PARAMETERS | ALL_JIT_PARAMETERS
@@ -360,6 +361,13 @@ class IVPLoop(CUDAFactory):
             "dt", self, 1, config.dt_location
         )
         buffer_registry.register(
+            "save_row",
+            self,
+            1,
+            config.save_row_location,
+            dtype=np_int32,
+        )
+        buffer_registry.register(
             "accept_step",
             self,
             1,
@@ -438,6 +446,7 @@ class IVPLoop(CUDAFactory):
             "controller_persistent", self, zero=True
         )
         alloc_dt = getalloc("dt", self, zero=True)
+        alloc_save_row = getalloc("save_row", self, zero=True)
         alloc_accept_step = getalloc("accept_step", self, zero=True)
         alloc_proposed_counters = getalloc("proposed_counters", self)
         alloc_initialiser_shared = getalloc(
@@ -456,8 +465,16 @@ class IVPLoop(CUDAFactory):
         # Timing values
         initial_dt = config.dt
         typed_zero = precision(0.0)
+        typed_one = precision(1.0)
         save_every = config.save_every
         sample_summaries_every = config.sample_summaries_every
+        # Count a step as reaching an event when it ends on the
+        # representable time just before the event. Adding a fraction
+        # of a time rounds to the next representable time when the
+        # fraction is above eps / 2, the half-spacing at the bottom of a
+        # binade, and below 3 * eps / 4, one and a half spacings at the
+        # top. 0.6 * eps sits between the two bounds.
+        due_slack = precision(0.6 * np_finfo(config.precision).eps)
         samples_per_summary = int32(config.samples_per_summary)
 
         # Boolean control-flow constants
@@ -465,6 +482,12 @@ class IVPLoop(CUDAFactory):
         save_regularly = config.save_regularly
         summarise_last = config.summarise_last
         summarise_regularly = config.summarise_regularly
+        # Write the first row of a save-last run at the output start.
+        # With summaries compiled, schedule that row as a save event;
+        # without them, step to the output start as if it were the end
+        # time.
+        save_scheduled = save_regularly or (save_last and summarise)
+        retarget_end = save_last and not summarise
 
         # Loop sizes from config (sizes also used for iteration bounds)
         n_states = int32(config.n_states)
@@ -477,6 +500,47 @@ class IVPLoop(CUDAFactory):
         n_error = int32(config.n_error)
 
         fixed_mode = not config.is_adaptive
+
+        # no cover: start
+        @cuda.jit(
+            device=True,
+            inline=True,
+            **self.jit_kwargs,
+        )
+        def event_time(
+            output_start, intervals, interval, end_time, is_last
+        ):  # pragma: no cover - CUDA fns not marked in coverage
+            """Return the time of a scheduled event.
+
+            Parameters
+            ----------
+            output_start
+                Time of the first output row.
+            intervals
+                Whole number of intervals between the output start and
+                the event, as a float.
+            interval
+                Spacing between events.
+            end_time
+                End time of the run.
+            is_last
+                Whether the event is the last one of its schedule.
+
+            Returns
+            -------
+            float
+                ``output_start + intervals * interval``, capped at
+                ``end_time``. The last event of a schedule also returns
+                ``end_time`` from the representable time just before it.
+            """
+            scheduled = output_start + intervals * interval
+            reach = scheduled + abs(scheduled) * due_slack
+            at_end_time = is_last & bool_(reach >= end_time)
+            return cuda.selp(
+                at_end_time, end_time, fmin(scheduled, end_time)
+            )
+
+        # no cover: end
 
         # no cover: start
         @cuda.jit(
@@ -539,7 +603,8 @@ class IVPLoop(CUDAFactory):
                 Initial integration time.
             save_count
                 Number of scheduled save rows, including the initial
-                save (:meth:`SingleIntegratorRun.save_event_count`).
+                save (:meth:`SingleIntegratorRun.save_event_count`), as
+                a float in the run precision.
             summary_count
                 Number of scheduled summary samples
                 (:meth:`SingleIntegratorRun.summary_sample_count`).
@@ -601,6 +666,7 @@ class IVPLoop(CUDAFactory):
                 shared_scratch, persistent_local
             )
             dt = alloc_dt(shared_scratch, persistent_local)
+            save_row = alloc_save_row(shared_scratch, persistent_local)
             accept_step = alloc_accept_step(shared_scratch, persistent_local)
 
             proposed_counters = alloc_proposed_counters(
@@ -623,11 +689,21 @@ class IVPLoop(CUDAFactory):
             first_step_flag = True
             prev_step_accepted_flag = True
             stagnant_counts = int32(0)
-            save_idx = int32(0)
             summary_idx = int32(0)
             update_idx = int32(0)
-            next_save = precision(settling_time + t0)
-            next_update_summary = precision(settling_time + t0)
+            # Derive every event time from its interval count, counted
+            # from the output start.
+            output_start = precision(settling_time + t0)
+            next_save = output_start
+            next_update_summary = output_start
+            save_intervals = typed_zero
+            sample_intervals = typed_zero
+            if retarget_end:
+                final_time = t_end
+                if settling_time > 0.0:
+                    t_end = output_start
+                    if fixed_mode:
+                        t_end64 = float64(t_end)
             if fixed_mode:
                 next_save64 = float64(next_save)
                 next_summary64 = float64(next_update_summary)
@@ -680,42 +756,55 @@ class IVPLoop(CUDAFactory):
             # starting at t0
             if settling_time == 0.0:
                 # Save at t0, then advance to the first interval save.
+                save_intervals = typed_one
                 if save_regularly:
-                    next_save = precision(next_save + save_every)
-                    if fixed_mode:
-                        next_save64 = float64(next_save)
-                if summarise:
-                    next_update_summary = precision(
-                        sample_summaries_every + next_update_summary
+                    next_save = event_time(
+                        output_start,
+                        save_intervals,
+                        save_every,
+                        t_end,
+                        bool_(save_intervals + typed_one >= save_count),
                     )
                     if fixed_mode:
-                        next_summary64 = float64(next_update_summary)
+                        next_save64 = float64(next_save)
 
                 save_state(
                     state_buffer,
                     observables_buffer,
                     counters_since_save,
                     t_prec,
-                    state_output[save_idx * save_state_bool, :],
-                    observables_output[save_idx * save_obs_bool, :],
-                    iteration_counters_output[
-                        save_idx * save_counters_bool, :
-                    ],
+                    state_output[int32(0), :],
+                    observables_output[int32(0), :],
+                    iteration_counters_output[int32(0), :],
                 )
-                save_idx += int32(1)
+                save_row[0] = int32(1)
 
-                # Zero the summary accumulators before stepping
-                # (divisor unused).
-                if summarise:
-                    statesumm_idx = summary_idx * summarise_state_bool
-                    obsumm_idx = summary_idx * summarise_obs_bool
-                    save_summaries(
-                        state_summary_buffer,
-                        observable_summary_buffer,
-                        state_summaries_output[statesumm_idx, :],
-                        observable_summaries_output[obsumm_idx, :],
-                        int32(1),
-                    )
+            # Take the first summary sample one interval after the output
+            # start, so that every window ends on a sample.
+            if summarise:
+                sample_intervals = typed_one
+                next_update_summary = event_time(
+                    output_start,
+                    sample_intervals,
+                    sample_summaries_every,
+                    t_end,
+                    bool_(summary_count <= int32(1)),
+                )
+                if fixed_mode:
+                    next_summary64 = float64(next_update_summary)
+
+            # Reset the summary accumulators before stepping (divisor
+            # unused).
+            if summarise:
+                statesumm_idx = summary_idx * summarise_state_bool
+                obsumm_idx = summary_idx * summarise_obs_bool
+                save_summaries(
+                    state_summary_buffer,
+                    observable_summary_buffer,
+                    state_summaries_output[statesumm_idx, :],
+                    observable_summaries_output[obsumm_idx, :],
+                    int32(1),
+                )
 
             status = int32(success | init_status)
             iteration_status = int32(0)
@@ -764,11 +853,11 @@ class IVPLoop(CUDAFactory):
                 # --------------------------------------------------- #
                 #           Events due - end, update, save            #
                 # --------------------------------------------------- #
-                if save_regularly or summarise:
+                if save_scheduled or summarise:
                     # Keep stepping until every schedule finishes.
                     finished = True
-                    if save_regularly:
-                        save_finished = bool_(save_idx >= save_count)
+                    if save_scheduled:
+                        save_finished = bool_(save_intervals >= save_count)
                         finished &= save_finished
                     if summarise:
                         summary_finished = bool_(
@@ -795,16 +884,18 @@ class IVPLoop(CUDAFactory):
                 if not finished:
                     # Determine output actions for this step
                     # Compile-time constants enable branch elimination
-                    if save_regularly:
+                    if save_scheduled or summarise:
+                        t_reach = t_next + abs(t_next) * due_slack
+                    if save_scheduled:
                         do_save = (
-                            bool_(t_next >= next_save) & ~save_finished
+                            bool_(t_reach >= next_save) & ~save_finished
                         )
                     else:
                         do_save = False
 
                     if summarise:
                         do_update_summary = (
-                            bool_(t_next >= next_update_summary)
+                            bool_(t_reach >= next_update_summary)
                             & ~summary_finished
                         )
                     else:
@@ -825,7 +916,7 @@ class IVPLoop(CUDAFactory):
                         if not fixed_mode:
                             next_event = t_end
                         # Pull the event time back to a due save.
-                        if do_save and save_regularly:
+                        if do_save and save_scheduled:
                             next_event = fmin(next_event, next_save)
                             # Keep the f64 copy aligned with f32.
                             if fixed_mode:
@@ -850,6 +941,18 @@ class IVPLoop(CUDAFactory):
                         gap = precision(next_event - t_prec)
                         dt_eff = fmin(gap, dt_raw)
                         truncated = bool_(dt_eff != dt_raw)
+                        # Fire only the events at the time a clamped
+                        # step lands on.
+                        if truncated:
+                            event_reach = (
+                                next_event + abs(next_event) * due_slack
+                            )
+                            if save_scheduled:
+                                do_save &= bool_(next_save <= event_reach)
+                            if summarise:
+                                do_update_summary &= bool_(
+                                    next_update_summary <= event_reach
+                                )
                         if save_last or summarise_last:
                             # Mark a due t_end event as the end step.
                             at_end |= bool_(next_event == t_end)
@@ -1036,9 +1139,26 @@ class IVPLoop(CUDAFactory):
                     do_final_summary &= accept
 
                     if do_save:
-                        # Advance the save schedule, capped at t_end,
+                        # Stamp a save that fired within roundoff of
+                        # its scheduled time with that time.
+                        save_time = fmax(t_prec, next_save)
+                        # Read the row index from its buffer, so that
+                        # the interval count is the only save counter
+                        # held in a register across a step.
+                        row = save_row[0]
+                        save_row[0] = row + int32(1)
+                        save_intervals = save_intervals + typed_one
+                        # Advance the save schedule,
                         if save_regularly:
-                            next_save = fmin(next_save + save_every, t_end)
+                            next_save = event_time(
+                                output_start,
+                                save_intervals,
+                                save_every,
+                                t_end,
+                                bool_(
+                                    save_intervals + typed_one >= save_count
+                                ),
+                            )
                             # and refresh its f64 copy in fixed mode.
                             if fixed_mode:
                                 next_save64 = float64(next_save)
@@ -1047,14 +1167,18 @@ class IVPLoop(CUDAFactory):
                             state_buffer,
                             observables_buffer,
                             counters_since_save,
-                            t_prec,
-                            state_output[save_idx * save_state_bool, :],
-                            observables_output[save_idx * save_obs_bool, :],
+                            save_time,
+                            state_output[row * save_state_bool, :],
+                            observables_output[row * save_obs_bool, :],
                             iteration_counters_output[
-                                save_idx * save_counters_bool, :
+                                row * save_counters_bool, :
                             ],
                         )
-                        save_idx += int32(1)
+                        # Step on to the end of the run.
+                        if retarget_end:
+                            t_end = final_time
+                            if fixed_mode:
+                                t_end64 = float64(t_end)
 
                         # Reset iteration counters after save
                         if save_counters_bool:
@@ -1066,9 +1190,15 @@ class IVPLoop(CUDAFactory):
                     if do_update_summary:
                         # Advance the summary schedule the same way.
                         if summarise:
-                            next_update_summary = fmin(
-                                next_update_summary + sample_summaries_every,
+                            sample_intervals = sample_intervals + typed_one
+                            next_update_summary = event_time(
+                                output_start,
+                                sample_intervals,
+                                sample_summaries_every,
                                 t_end,
+                                bool_(
+                                    update_idx + int32(2) >= summary_count
+                                ),
                             )
                             if fixed_mode:
                                 next_summary64 = float64(

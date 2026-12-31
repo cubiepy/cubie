@@ -144,6 +144,11 @@ outputs (states, observables, timestamps and iteration counters).
        output_types=["state"],
    )
 
+Cubie saves row ``k`` at ``t0 + settling_time + k * save_every``, to
+within one unit of roundoff in the precision of the system. If
+``duration`` is not a whole number of ``save_every`` intervals, the last
+row is the last one that fits inside ``duration``.
+
 summarise_every
 ~~~~~~~~~~~~~~~
 
@@ -220,7 +225,9 @@ Cubie computes summaries over fixed, non-overlapping windows rather than
 sliding windows:
 
 1. Every ``sample_summaries_every`` time units, cubie samples the
-   variables and updates each metric.
+   variables and updates each metric. The first sample is one
+   ``sample_summaries_every`` after the start of the recorded period
+   (``t0 + settling_time``), so each window ends on a sample.
 2. Every ``summarise_every`` time units, cubie finalises the metrics for
    the completed window, writes the results, and resets each window's
    statistics. For derivative and peak metrics, cubie continues tracking
