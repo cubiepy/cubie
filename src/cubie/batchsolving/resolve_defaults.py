@@ -69,7 +69,7 @@ DT_MIN_DECADES = 4
 
 
 def given_or(given: Any, name: str, default: Any) -> Any:
-    """Return the given value of ``name``, or ``default`` if not given."""
+    """Return the given value of ``name``, or ``default`` if unset."""
     value = getattr(given, name)
     return default if value is None else value
 
@@ -218,7 +218,11 @@ def resolve_step_bounds(
     dt_max: Optional[float],
     is_adaptive: bool,
 ) -> Dict[str, Any]:
-    """Fill the step bounds from ``dt``, or a fixed ``dt`` from the bounds.
+    """Resolve step bounds from ``dt``, or fixed ``dt`` from bounds.
+
+    For an adaptive controller with ``dt`` given, derive missing bounds
+    using :data:`DT_MIN_DECADES` below ``dt`` and
+    :data:`STEP_BOUND_DECADES` above ``dt``.
 
     Parameters
     ----------
@@ -433,7 +437,7 @@ def output_flags(
     n_observables: int,
     precision: type,
 ) -> Tuple[bool, bool]:
-    """Return whether the outputs include time-domain and summary arrays.
+    """Return flags for active time-domain and summary outputs.
 
     Parameters
     ----------
@@ -475,7 +479,7 @@ def resolve_loop_timing(
     has_time_domain_outputs: bool,
     has_summary_outputs: bool,
 ) -> Dict[str, Any]:
-    """Return the save and summary intervals and the flags selecting them.
+    """Return save and summary intervals and their active flags.
 
     Parameters
     ----------
@@ -524,7 +528,7 @@ def resolve_loop_timing(
 def _newton_rtol_inverted(
     newton_rtol: Any, controller_rtol: Any, precision: type
 ) -> bool:
-    """Return whether the floored Newton rtol reaches the controller's."""
+    """Return whether floored Newton rtol reaches controller rtol."""
     floor = 4.0 * float(np_finfo(precision).eps)
     controller = asarray(controller_rtol, dtype=float).reshape(-1)
     newton = asarray(newton_rtol, dtype=float).reshape(-1)
