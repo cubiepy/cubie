@@ -1147,7 +1147,7 @@ class BatchSolverKernel(CUDAFactory):
         loopfunction = self.single_integrator.device_function
 
         output_flags = self.active_outputs
-        save_state = output_flags.state
+        save_state = output_flags.state or config.compile_flags.save_time
         save_observables = output_flags.observables
         save_state_summaries = output_flags.state_summaries
         save_observable_summaries = output_flags.observable_summaries

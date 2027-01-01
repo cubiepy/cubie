@@ -1356,6 +1356,26 @@ def test_solve_ivp_forwards_save_every_and_settling_time(
     assert np.diff(times) == pytest.approx(0.04)
 
 
+def test_saved_times_match_without_saved_states(
+    solver_mutable, simple_initial_values, simple_parameters, driver_settings
+):
+    """Saved times are the same whether or not states are saved."""
+    times = [
+        solver_mutable.solve(
+            simple_initial_values,
+            simple_parameters,
+            drivers=driver_settings,
+            duration=0.05,
+            output_types=output_types,
+        ).time
+        for output_types in (
+            ["state", "observables", "time"],
+            ["observables", "time"],
+        )
+    ]
+    np.testing.assert_array_equal(times[1], times[0])
+
+
 def test_solve_ivp_accepts_callable():
     """solve_ivp builds the system from a SciPy-style callable."""
     def vdp(t, y, mu):

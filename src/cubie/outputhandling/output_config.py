@@ -167,6 +167,8 @@ class OutputCompileFlags(_CubieConfigBase):
         Whether state saving is enabled. The default is ``False``.
     save_observables
         Whether observable saving is enabled. The default is ``False``.
+    save_time
+        Whether time saving is enabled. The default is ``False``.
     summarise
         Whether any summary metric is enabled. The default is
         ``False``.
@@ -184,6 +186,9 @@ class OutputCompileFlags(_CubieConfigBase):
         default=False, validator=attrsval_instance_of(bool)
     )
     save_observables: bool = field(
+        default=False, validator=attrsval_instance_of(bool)
+    )
+    save_time: bool = field(
         default=False, validator=attrsval_instance_of(bool)
     )
     summarise: bool = field(
@@ -466,6 +471,7 @@ class OutputConfig(CUDAFactoryConfig):
         return OutputCompileFlags(
             save_state=self.save_state,
             save_observables=self.save_observables,
+            save_time=self.save_time,
             summarise=self.save_summaries,
             summarise_observables=self.summarise_observables,
             summarise_state=self.summarise_state,
