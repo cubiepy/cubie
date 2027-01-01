@@ -196,7 +196,7 @@ def test_n_stage_neumann_skips_zero_stage_coupling(
         stage_nodes=stage_nodes,
     )
     ast.parse(code)
-    assert "_cubie_codegen_n = int32(4)" in code
+    assert "_cubie_codegen_n = uint32(4)" in code
     assert "def preconditioner(" in code
 
 

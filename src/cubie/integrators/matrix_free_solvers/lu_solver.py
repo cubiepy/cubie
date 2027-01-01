@@ -34,7 +34,6 @@ from cubie._utils import (
     PrecisionDType,
 )
 from cubie.buffer_registry import buffer_registry
-from numba_cuda_mlir.types import int32
 from cubie._cudasim_extensions import cuda
 from cubie.integrators.matrix_free_solvers.linear_solver_base import (
     LinearSolverBase,
@@ -192,15 +191,15 @@ class LUSolver(LinearSolverBase):
             persistent_local
                 Persistent local scratch memory pool.
             krylov_iters_out
-                Single-element ``int32`` array set to ``1``.
+                Single-element ``uint32`` array set to ``1``.
 
             Returns
             -------
-            int32
+            uint32
                 Status code returned by ``lu_solve`` (always ``0``).
             """
             factor = alloc_factor(shared, persistent_local)
-            krylov_iters_out[0] = int32(1)
+            krylov_iters_out[0] = 1
             return lu_solve(
                 state,
                 parameters,

@@ -96,6 +96,6 @@ child factory.
 - `cubie.outputhandling` (`OutputFunctions`, `OutputCompileFlags`)
 - The four integrators subpackages
 ### External
-- `numba` (`cuda.jit`, `int32`, `from_dtype`)
+- `numba` (`cuda.jit`, `uint32`, `from_dtype`)
 - `numpy`
 - `attrs`

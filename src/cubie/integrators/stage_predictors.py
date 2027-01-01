@@ -66,7 +66,7 @@ from cubie.CUDAFactory import (
     CUDAFactoryConfig,
     build_config,
 )
-from numba_cuda_mlir.types import int32
+from numba_cuda_mlir.types import uint32
 from cubie._cudasim_extensions import cuda
 from cubie.backend.intrinsics import unroll_if
 from cubie.integrators.algorithms.base_algorithm_step import (
@@ -508,12 +508,12 @@ class DenseStagePredictor(CUDAFactory):
         config = self.compile_settings
         numba_precision = config.numba_precision
         typed_zero = numba_precision(0.0)
-        n = int32(config.n_states)
-        stage_count = int32(config.stage_count)
-        transform_size = int32(config.transform_size)
-        first_predicted = int32(config.first_predicted_row)
-        predicted_count = int32(config.predicted_count)
-        power_count = int32(config.power_count)
+        n = uint32(config.n_states)
+        stage_count = uint32(config.stage_count)
+        transform_size = uint32(config.transform_size)
+        first_predicted = uint32(config.first_predicted_row)
+        predicted_count = uint32(config.predicted_count)
+        power_count = uint32(config.power_count)
         ratio_coefficients = config.ratio_coefficients
         unroll_stage = config.unroll.unroll_stage
         unroll_step_element = config.unroll.unroll_step_element
@@ -553,7 +553,7 @@ class DenseStagePredictor(CUDAFactory):
                     range(power_count), unroll_other_small
                 ):
                     flat_idx = (
-                        (power_count - int32(1) - power_idx)
+                        (power_count - 1 - power_idx)
                         * transform_size
                         + entry_idx
                     )

@@ -11,7 +11,7 @@ computed on demand and invalidated when any buffer is modified.
 Each buffer has a ``dtype``, which defaults to the run precision of
 the parent that registers it. Shared and persistent memory arrays are
 typed at the parent's precision, so a buffer whose dtype differs
-(e.g. ``np_int32`` iteration counters) receives its slice through a
+(e.g. ``np_uint32`` iteration counters) receives its slice through a
 ``view`` of the parent array.
 """
 
@@ -33,9 +33,13 @@ from numpy import dtype as np_dtype, float32 as np_float32
 
 from cubie._cudasim_extensions import cuda
 from cubie.backend.intrinsics import unroll_if, UnrollFlag
-from numba_cuda_mlir.types import float32, int32
+from numba_cuda_mlir.types import float32, uint32
 
-from cubie._utils import getype_validator, buffer_dtype_validator
+from cubie._utils import (
+    MAX_DEVICE_INDEX,
+    buffer_dtype_validator,
+    inrangetype_validator,
+)
 from numba_cuda_mlir.numba_cuda.np.numpy_support import from_dtype
 from cubie.backend.jit import compile_kwargs
 
@@ -67,7 +71,9 @@ class CUDABuffer:
     """
 
     name: str = field(validator=attrsval_instance_of(str))
-    size: int = field(validator=getype_validator(int, 0))
+    size: int = field(
+        validator=inrangetype_validator(int, 0, MAX_DEVICE_INDEX)
+    )
     location: str = field(
         validator=attrsval_in(["shared", "local"])
     )
@@ -214,7 +220,7 @@ class CUDABuffer:
         _needs_view = self.needs_view
         _zero = zero
         _unroll = unroll
-        elements = int32(self.size)
+        elements = uint32(self.size)
 
         # no cover: start
         @cuda.jit(device=True, inline=True, **compile_kwargs)
@@ -797,7 +803,7 @@ class BufferRegistry:
         dtype
             NumPy element type of the buffer. Defaults to the
             parent's ``precision``. Pass a dtype only for buffers
-            that differ from it (for example, ``np_int32`` counters).
+            that differ from it (for example, ``np_uint32`` counters).
         protected
             Ranges of the window, in parent elements, holding
             persistent storage.

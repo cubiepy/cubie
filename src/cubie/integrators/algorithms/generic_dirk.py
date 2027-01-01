@@ -32,8 +32,8 @@ See Also
 from typing import Any, Callable, Dict, Optional, Tuple
 
 from attrs import evolve, field, validators, frozen
-from numpy import int32 as np_int32
-from numba_cuda_mlir.types import int32
+from numpy import uint32 as np_uint32
+from numba_cuda_mlir.types import uint32
 from cubie._cudasim_extensions import cuda
 from cubie.CUDAFactory import (
     UnrollChoice,
@@ -351,7 +351,7 @@ class DIRKStep(ODEImplicitStep):
             self,
             1 if self.smooth_error else 0,
             'local',
-            dtype=np_int32,
+            dtype=np_uint32,
         )
         if self.smooth_error:
             # Reuse solver_shared, which is unused after the solve
@@ -475,12 +475,13 @@ class DIRKStep(ODEImplicitStep):
         use_cached_solve = self.uses_cached_solve
         prepare_jacobian = config.prepare_jacobian_fn
 
-        n = int32(n)
+        n = uint32(n)
+        n_drivers = uint32(n_drivers)
         unroll_stage = self.compile_settings.unroll.unroll_stage
         unroll_step_element = self.compile_settings.unroll.unroll_step_element
         unroll_accumulator = self.compile_settings.unroll.unroll_accumulator
-        stage_count = int32(tableau.stage_count)
-        stages_except_first = stage_count - int32(1)
+        stage_count = uint32(tableau.stage_count)
+        stages_except_first = stage_count - 1
 
         # Compile-time toggles
         has_evaluate_driver_at_t = drivers_fn is not None
@@ -492,7 +493,7 @@ class DIRKStep(ODEImplicitStep):
         explicit_a_coeffs = tableau.explicit_terms(precision)
         solution_weights = tableau.typed_vector(tableau.b, precision)
         typed_zero = numba_precision(0.0)
-        success = int32(CUBIE_RESULT_CODES.SUCCESS)
+        success = uint32(CUBIE_RESULT_CODES.SUCCESS)
         error_weights = self.error_weights
         stage_time_fractions = tableau.typed_vector(tableau.c, precision)
         diagonal_coeffs = tableau.typed_vector(tableau.diagonal, precision)
@@ -504,20 +505,20 @@ class DIRKStep(ODEImplicitStep):
         b_row = tableau.b_matches_a_row
         b_hat_row = self.error_row
         if b_row is not None:
-            b_row = int32(b_row)
+            b_row = uint32(b_row)
         captures_error = b_hat_row is not None
         if captures_error:
-            b_hat_row = int32(b_hat_row)
+            b_hat_row = uint32(b_hat_row)
 
         explicit_first_stage = tableau.explicit_first_stage
         explicit_last_stage = tableau.explicit_last_stage
-        last_implicit_stage = int32(tableau.last_implicit_stage)
+        last_implicit_stage = uint32(tableau.last_implicit_stage)
         explicit_tail_count = stages_except_first - last_implicit_stage
         prediction_source_stages = tableau.prediction_source_stages
         max_step_ratio = tableau.dense_prediction_ratio_limit(
             config.precision
         )
-        accumulator_length = int32(max(stage_count - 1, 0) * n)
+        accumulator_length = stages_except_first * n
 
         # Get child allocators for Newton solver
         alloc_solver_shared, alloc_solver_persistent = (
@@ -572,11 +573,11 @@ class DIRKStep(ODEImplicitStep):
             #     numba_precision[::1],
             #     numba_precision,
             #     numba_precision,
-            #     int32,
-            #     int32,
+            #     boolean,
+            #     boolean,
             #     numba_precision[::1],
             #     numba_precision[::1],
-            #     int32[::1],
+            #     uint32[::1],
             # ),
             device=True,
             inline=True,
@@ -662,8 +663,6 @@ class DIRKStep(ODEImplicitStep):
             #            Stage 0: may reuse cached values                     #
             # --------------------------------------------------------------- #
 
-            first_step = first_step_flag != int32(0)
-
             if use_dense_prediction:
                 previous_dt = previous_step_size[0]
                 # Safe to store on a rejected attempt: prediction is
@@ -678,10 +677,9 @@ class DIRKStep(ODEImplicitStep):
                 )
                 step_ratio = dt_scalar / safe_previous_dt
                 # Predict only from an accepted step within the ceiling.
-                previous_accepted = accepted_flag != int32(0)
                 apply_prediction = (
-                    (not first_step)
-                    and previous_accepted
+                    (not first_step_flag)
+                    and accepted_flag
                     and (step_ratio <= max_step_ratio)
                 )
                 predict_stages(
@@ -697,13 +695,9 @@ class DIRKStep(ODEImplicitStep):
             # Compile-time branch: guarded by static configuration flags
             if first_same_as_last and multistage:
                 # Runtime branch: depends on previous step acceptance
-                if not first_step:
+                if not first_step_flag:
                     mask = cuda.activemask()
-                    all_threads_accepted = cuda.all_sync(
-                        mask,
-                        accepted_flag != int32(0),
-                    )
-                    use_cached_rhs = all_threads_accepted
+                    use_cached_rhs = cuda.all_sync(mask, accepted_flag)
             else:
                 use_cached_rhs = False
 
@@ -768,7 +762,7 @@ class DIRKStep(ODEImplicitStep):
                         solver_persistent,
                         counters,
                     )
-                    status_code = int32(status_code | solver_status)
+                    status_code |= solver_status
 
                     if use_dense_prediction:
                         for idx in unroll_if(range(n), unroll_step_element):
@@ -800,13 +794,13 @@ class DIRKStep(ODEImplicitStep):
                 if accumulates_output:
                     # Standard accumulation
                     proposed_state[idx] += solution_weight * rhs_value
-                elif b_row == int32(0):
+                elif b_row == 0:
                     # Direct assignment when stage 0 matches b_row
                     proposed_state[idx] = stage_base[idx]
                 if accumulates_error:
                     # Standard accumulation
                     error[idx] += error_weight * rhs_value
-                elif b_hat_row == int32(0):
+                elif b_hat_row == 0:
                     # Direct assignment for error
                     error[idx] = stage_base[idx]
 
@@ -824,14 +818,14 @@ class DIRKStep(ODEImplicitStep):
             ):
 
                 stage_offset = prev_idx * n
-                stage_idx = prev_idx + int32(1)
+                stage_idx = prev_idx + 1
                 matrix_col = explicit_a_coeffs[prev_idx]
 
                 # Stream previous stage's RHS into accumulators for successors
                 for successor_idx in unroll_if(
                     range(stages_except_first), unroll_stage
                 ):
-                    coeff = matrix_col[successor_idx + int32(1)]
+                    coeff = matrix_col[successor_idx + 1]
                     row_offset = successor_idx * n
                     for idx in unroll_if(range(n), unroll_step_element):
                         contribution = coeff * stage_rhs[idx]
@@ -876,7 +870,7 @@ class DIRKStep(ODEImplicitStep):
                     solver_persistent,
                     counters,
                 )
-                status_code = int32(status_code | solver_status)
+                status_code |= solver_status
 
                 if use_dense_prediction:
                     for idx in unroll_if(range(n), unroll_step_element):
@@ -912,13 +906,13 @@ class DIRKStep(ODEImplicitStep):
                 ):
                     prev_idx = last_implicit_stage + tail_idx
                     stage_offset = prev_idx * n
-                    stage_idx = prev_idx + int32(1)
+                    stage_idx = prev_idx + 1
                     matrix_col = explicit_a_coeffs[prev_idx]
 
                     for successor_idx in unroll_if(
                         range(stages_except_first), unroll_stage
                     ):
-                        coeff = matrix_col[successor_idx + int32(1)]
+                        coeff = matrix_col[successor_idx + 1]
                         row_offset = successor_idx * n
                         for idx in unroll_if(range(n), unroll_step_element):
                             contribution = coeff * stage_rhs[idx]
@@ -991,7 +985,7 @@ class DIRKStep(ODEImplicitStep):
             if use_smoothed_error:
                 # Solve (M - g*h*J) x = M @ raw at the final stage.
                 apply_mass(error, error_rhs)
-                error_solve_iters[0] = int32(0)
+                error_solve_iters[0] = 0
                 # Don't keep the error solve's status, it doesn't hurt the step
                 error_solver(
                     stage_base,
@@ -1025,7 +1019,7 @@ class DIRKStep(ODEImplicitStep):
                 end_time,
             )
 
-            return int32(status_code)
+            return status_code
         # no cover: end
         return StepCache(step_fn=step, nonlinear_solver_fn=nonlinear_solver_fn)
 

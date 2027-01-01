@@ -40,17 +40,17 @@ and `NewtonKrylov`. Access each compiled device callable through its
 ## Device-function signatures
 - **Linear solvers (`MRLinearSolver`, `BiCGSTABSolver`, `LUSolver`):**
   `linear_solver(state, parameters, drivers, base_state, cached_aux, t, h, a_ij,
-  rhs, x, shared, persistent_local, krylov_iters_out) -> int32`. `cached_aux`
-  may be zero-length, and `krylov_iters_out` is a length-1 `int32` array. For
+  rhs, x, shared, persistent_local, krylov_iters_out) -> uint32`. `cached_aux`
+  may be zero-length, and `krylov_iters_out` is a length-1 `uint32` array. For
   iterative solvers, cubie overwrites `rhs` with the final residual and `x`
   (the initial guess) with the solution. For `LUSolver`, cubie leaves `rhs`
   untouched, ignores the initial guess in `x`, and always returns `SUCCESS`.
 - **`NewtonKrylov`:**
   `nonlinear_solver_fn(stage_increment, parameters, drivers, cached_aux, t, h,
   a_ij, base_state, step_start, shared_scratch, persistent_scratch, counters) ->
-  int32`. Cubie updates `stage_increment` in place. When
+  uint32`. Cubie updates `stage_increment` in place. When
   `use_cached_auxiliaries=True`, cubie solves at `step_start`. `counters` is a
-  length-2 `int32` array where entry `[0]` records Newton iterations and entry
+  length-2 `uint32` array where entry `[0]` records Newton iterations and entry
   `[1]` records total Krylov iterations.
 - **Status bits:** Solvers OR-combine `CUBIE_RESULT_CODES` flags (`../AGENTS.md`)
   and never pack iteration counts into the status word. Callers OR the returned
@@ -73,7 +73,7 @@ and `NewtonKrylov`. Access each compiled device callable through its
 - `BiCGSTABSolver`: `bicg_r0_hat`, `bicg_p`, `bicg_v`, `bicg_tmp`, `bicg_s_hat`.
 - `LUSolver`: `lu_factor` (length `lu_nnz`, placed at `lu_factor_location`, or
   length 0 for substitution-only variants).
-- `NewtonKrylov`: `delta`, `residual`, `krylov_iters_local` (length 1, `int32`),
+- `NewtonKrylov`: `delta`, `residual`, `krylov_iters_local` (length 1, `uint32`),
   `prev_theta` (length 1, persistent contraction history).
 
 ## Norms and convergence

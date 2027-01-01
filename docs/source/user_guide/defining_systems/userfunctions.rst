@@ -83,6 +83,10 @@ with cubie. Cubie calls your device function directly from the GPU code.
        duration=0.5,
    )
 
+Convert integers to ``int64`` in your device function if a sum or a
+product can exceed 32 bits. Cubie wraps ``int32`` and ``uint32`` results
+at 32 bits when it compiles your function into its kernel.
+
 Function derivatives
 --------------------
 

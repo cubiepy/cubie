@@ -40,8 +40,8 @@ See Also
 from typing import Callable, Optional, Set
 
 from attrs import define, field
-from numpy import int32 as np_int32
-from numba_cuda_mlir.types import boolean as bool_, float32, float64, int32
+from numpy import bool_ as np_bool, uint32 as np_uint32
+from numba_cuda_mlir.types import boolean as bool_, float32, float64, uint32
 from cubie._cudasim_extensions import cuda, fmin
 from cubie.backend.intrinsics import narrow_f64, unroll_if
 
@@ -342,7 +342,7 @@ class IVPLoop(CUDAFactory):
             self,
             n_counters,
             config.counters_location,
-            dtype=np_int32,
+            dtype=np_uint32,
         )
         buffer_registry.register(
             "state_summary",
@@ -364,14 +364,14 @@ class IVPLoop(CUDAFactory):
             self,
             1,
             config.accept_step_location,
-            dtype=np_int32,
+            dtype=np_bool,
         )
         buffer_registry.register(
             "proposed_counters",
             self,
             2,
             config.proposed_counters_location,
-            dtype=np_int32,
+            dtype=np_uint32,
         )
 
     def build(self) -> IVPLoopCache:
@@ -388,9 +388,9 @@ class IVPLoop(CUDAFactory):
         # narrow_f64 skips the ftz subnormal guard on the t narrowing.
         narrow_time = narrow_f64 if precision == float32 else precision
 
-        success = int32(CUBIE_RESULT_CODES.SUCCESS)
-        step_too_small = int32(CUBIE_RESULT_CODES.STEP_TOO_SMALL)
-        stagnation = int32(CUBIE_RESULT_CODES.STAGNATION)
+        success = uint32(CUBIE_RESULT_CODES.SUCCESS)
+        step_too_small = uint32(CUBIE_RESULT_CODES.STEP_TOO_SMALL)
+        stagnation = uint32(CUBIE_RESULT_CODES.STAGNATION)
 
         save_state = config.save_state_fn
         update_summaries = config.update_summaries_fn
@@ -403,12 +403,8 @@ class IVPLoop(CUDAFactory):
         starting_step_fn = config.starting_step_fn
 
         flags = config.compile_flags
-        save_obs_bool = flags.save_observables
-        save_state_bool = flags.save_state
-        summarise_obs_bool = flags.summarise_observables
-        summarise_state_bool = flags.summarise_state
-        summarise = summarise_obs_bool or summarise_state_bool
-        save_counters_bool = flags.save_counters
+        summarise = flags.summarise_state or flags.summarise_observables
+        save_counters = flags.save_counters
 
         # Get allocators from buffer registry
         getalloc = buffer_registry.get_allocator
@@ -458,7 +454,7 @@ class IVPLoop(CUDAFactory):
         typed_zero = precision(0.0)
         save_every = config.save_every
         sample_summaries_every = config.sample_summaries_every
-        samples_per_summary = int32(config.samples_per_summary)
+        samples_per_summary = uint32(config.samples_per_summary)
 
         # Boolean control-flow constants
         save_last = config.save_last
@@ -467,14 +463,14 @@ class IVPLoop(CUDAFactory):
         summarise_regularly = config.summarise_regularly
 
         # Loop sizes from config (sizes also used for iteration bounds)
-        n_states = int32(config.n_states)
+        n_states = uint32(config.n_states)
         unroll_step_element = config.unroll.unroll_step_element
         unroll_other_small = config.unroll.unroll_other_small
-        n_parameters = int32(config.n_parameters)
-        n_observables = int32(config.n_observables)
-        n_drivers = int32(config.n_drivers)
-        n_counters = int32(config.n_counters)
-        n_error = int32(config.n_error)
+        n_parameters = uint32(config.n_parameters)
+        n_observables = uint32(config.n_observables)
+        n_drivers = uint32(config.n_drivers)
+        n_counters = uint32(config.n_counters)
+        n_error = uint32(config.n_error)
 
         fixed_mode = not config.is_adaptive
 
@@ -500,6 +496,7 @@ class IVPLoop(CUDAFactory):
             t0,
             save_count,
             summary_count,
+            run_index,
         ):  # pragma: no cover - CUDA fns not marked in coverage
             """Integrate a single trajectory inside the CUDA loop.
 
@@ -510,9 +507,9 @@ class IVPLoop(CUDAFactory):
             Parameters
             ----------
             initial_states
-                1D device array containing the initial state vector.
+                2D device array containing each run's initial states.
             parameters
-                1D device array containing static parameters.
+                2D device array containing each run's parameters.
             driver_coefficients
                 3D device array containing precomputed spline
                 coefficients.
@@ -522,15 +519,15 @@ class IVPLoop(CUDAFactory):
                 1D device array providing persistent local-memory
                 buffers.
             state_output
-                2D device array storing accepted state snapshots.
+                3D device array storing accepted state snapshots.
             observables_output
-                2D device array storing accepted observable snapshots.
+                3D device array storing accepted observable snapshots.
             state_summaries_output
-                2D device array storing finalised state summaries.
+                3D device array storing finalised state summaries.
             observable_summaries_output
-                2D device array storing finalised observable summaries.
+                3D device array storing finalised observable summaries.
             iteration_counters_output
-                2D device array storing per-save iteration counters.
+                3D device array storing per-save iteration counters.
             duration
                 Recorded integration duration after ``settling_time``.
             settling_time
@@ -543,6 +540,9 @@ class IVPLoop(CUDAFactory):
             summary_count
                 Number of scheduled summary samples
                 (:meth:`SingleIntegratorRun.summary_sample_count`).
+            run_index
+                Index of this run on the last axis of every input and
+                output array.
 
             Returns
             -------
@@ -622,10 +622,10 @@ class IVPLoop(CUDAFactory):
 
             first_step_flag = True
             prev_step_accepted_flag = True
-            stagnant_counts = int32(0)
-            save_idx = int32(0)
-            summary_idx = int32(0)
-            update_idx = int32(0)
+            stagnant_counts = uint32(0)
+            save_idx = uint32(0)
+            summary_idx = uint32(0)
+            update_idx = uint32(0)
             next_save = precision(settling_time + t0)
             next_update_summary = precision(settling_time + t0)
             if fixed_mode:
@@ -635,12 +635,12 @@ class IVPLoop(CUDAFactory):
             #                     Seed t=0 values                     #
             # ------------------------------------------------------- #
             for k in unroll_if(range(n_states), unroll_other_small):
-                state_buffer[k] = initial_states[k]
+                state_buffer[k] = initial_states[k, run_index]
             for k in unroll_if(range(n_parameters), unroll_other_small):
-                parameters_buffer[k] = parameters[k]
+                parameters_buffer[k] = parameters[k, run_index]
 
             # Evaluate initial drivers at t0.
-            if drivers_fn is not None and n_drivers > int32(0):
+            if drivers_fn is not None and n_drivers > 0:
                 drivers_fn(
                     t_prec,
                     driver_coefficients,
@@ -648,8 +648,8 @@ class IVPLoop(CUDAFactory):
                 )
 
             # Solve for a consistent DAE start before the t0 save.
-            proposed_counters[0] = int32(0)
-            proposed_counters[1] = int32(0)
+            proposed_counters[0] = 0
+            proposed_counters[1] = 0
             init_status = initialise_state_fn(
                 state_buffer,
                 parameters_buffer,
@@ -659,15 +659,15 @@ class IVPLoop(CUDAFactory):
                 initialiser_persistent,
                 proposed_counters,
             )
-            init_failed = bool_(init_status != int32(0))
+            init_failed = init_status != success
 
             # The initialiser's iterations land in the t0 save row.
-            if save_counters_bool:
+            if save_counters:
                 for i in unroll_if(range(n_counters), unroll_other_small):
-                    if i < int32(2):
+                    if i < 2:
                         counters_since_save[i] += proposed_counters[i]
 
-            if n_observables > int32(0):
+            if n_observables > 0:
                 observables_fn(
                     state_buffer,
                     parameters_buffer,
@@ -696,29 +696,29 @@ class IVPLoop(CUDAFactory):
                     observables_buffer,
                     counters_since_save,
                     t_prec,
-                    state_output[save_idx * save_state_bool, :],
-                    observables_output[save_idx * save_obs_bool, :],
-                    iteration_counters_output[
-                        save_idx * save_counters_bool, :
-                    ],
+                    state_output,
+                    observables_output,
+                    iteration_counters_output,
+                    save_idx,
+                    run_index,
                 )
-                save_idx += int32(1)
+                save_idx += 1
 
                 # Zero the summary accumulators before stepping
                 # (divisor unused).
                 if summarise:
-                    statesumm_idx = summary_idx * summarise_state_bool
-                    obsumm_idx = summary_idx * summarise_obs_bool
                     save_summaries(
                         state_summary_buffer,
                         observable_summary_buffer,
-                        state_summaries_output[statesumm_idx, :],
-                        observable_summaries_output[obsumm_idx, :],
-                        int32(1),
+                        state_summaries_output,
+                        observable_summaries_output,
+                        uint32(1),
+                        summary_idx,
+                        run_index,
                     )
 
-            status = int32(success | init_status)
-            iteration_status = int32(0)
+            status = init_status
+            iteration_status = success
             # Estimate this run's starting step. Reuse the proposal and
             # error buffers as scratch since the first step overwrites
             # them before reading.
@@ -740,16 +740,16 @@ class IVPLoop(CUDAFactory):
                     starting_step_persistent,
                 )
             dt[0] = dt_raw
-            accept_step[0] = int32(0)
+            accept_step[0] = False
             # Time an unclamped step would reach.
             t_next64 = t + float64(dt_raw)
             t_next = narrow_time(t_next64)
 
             # Initialize iteration counters
             for i in unroll_if(range(n_counters), unroll_other_small):
-                counters_since_save[i] = int32(0)
-                if i < int32(2):
-                    proposed_counters[i] = int32(0)
+                counters_since_save[i] = 0
+                if i < 2:
+                    proposed_counters[i] = 0
 
             mask = cuda.activemask()
             # A failed initialisation ends the run at the t0 save.
@@ -884,36 +884,34 @@ class IVPLoop(CUDAFactory):
                         t_next = narrow_time(t_next64)
 
                     # Take a step
-                    proposed_counters[0] = int32(0)
-                    proposed_counters[1] = int32(0)
-                    step_status = int32(
-                        step_fn(
-                            state_buffer,
-                            state_proposal_buffer,
-                            parameters_buffer,
-                            driver_coefficients,
-                            drivers_buffer,
-                            drivers_proposal_buffer,
-                            observables_buffer,
-                            observables_proposal_buffer,
-                            error,
-                            dt_eff,
-                            t_prec,
-                            first_step_flag,
-                            prev_step_accepted_flag,
-                            algo_shared,
-                            algo_persistent,
-                            proposed_counters,
-                        )
+                    proposed_counters[0] = 0
+                    proposed_counters[1] = 0
+                    step_status = step_fn(
+                        state_buffer,
+                        state_proposal_buffer,
+                        parameters_buffer,
+                        driver_coefficients,
+                        drivers_buffer,
+                        drivers_proposal_buffer,
+                        observables_buffer,
+                        observables_proposal_buffer,
+                        error,
+                        dt_eff,
+                        t_prec,
+                        first_step_flag,
+                        prev_step_accepted_flag,
+                        algo_shared,
+                        algo_persistent,
+                        proposed_counters,
                     )
 
                     first_step_flag = False
                     niters = proposed_counters[0]
-                    iteration_status = int32(iteration_status | step_status)
+                    iteration_status |= step_status
 
                     # Reject failed steps in adaptive mode, or abort
                     # in fixed mode.
-                    step_failed = bool_(step_status != int32(0))
+                    step_failed = step_status != success
                     irrecoverable = bool_(
                         irrecoverable or (fixed_mode and step_failed)
                     )
@@ -936,11 +934,8 @@ class IVPLoop(CUDAFactory):
                             ctrl_persistent,
                         )
 
-                        accept = bool_(accept_step[0] != int32(0))
-                        accept = bool_(accept and (not step_failed))
-                        iteration_status = int32(
-                            iteration_status | controller_status
-                        )
+                        accept = bool_(accept_step[0] and not step_failed)
+                        iteration_status |= controller_status
 
                         # Abort if the controller signals
                         # STEP_TOO_SMALL.
@@ -955,33 +950,33 @@ class IVPLoop(CUDAFactory):
                     dt_raw = dt[0]
 
                     # Accumulate iteration counters if active
-                    if save_counters_bool:
+                    if save_counters:
                         for i in unroll_if(
                             range(n_counters), unroll_other_small
                         ):
-                            if i < int32(2):
+                            if i < 2:
                                 # Add Newton and Krylov counts.
                                 counters_since_save[i] += proposed_counters[i]
-                            elif i == int32(2):
+                            elif i == 2:
                                 # Increment total steps counter
-                                counters_since_save[i] += int32(1)
+                                counters_since_save[i] += 1
                             elif not accept:
                                 # Increment rejected steps counter
-                                counters_since_save[i] += int32(1)
+                                counters_since_save[i] += 1
 
                     # Allow one boundary clamp that leaves t unchanged,
                     # and mark two consecutive non-advancing steps as
                     # stagnant.
                     stagnant_counts = cuda.selp(
                         time_advances,
-                        int32(0),
-                        int32(stagnant_counts + int32(1)),
+                        uint32(0),
+                        stagnant_counts + 1,
                     )
 
-                    stagnant = bool_(stagnant_counts >= int32(2))
+                    stagnant = stagnant_counts >= 2
                     iteration_status = cuda.selp(
                         stagnant,
-                        int32(iteration_status | stagnation),
+                        iteration_status | stagnation,
                         iteration_status,
                     )
                     irrecoverable = bool_(irrecoverable or stagnant)
@@ -991,11 +986,11 @@ class IVPLoop(CUDAFactory):
                     # rejections never reach the caller.
                     status = cuda.selp(
                         irrecoverable,
-                        int32(status | iteration_status),
+                        status | iteration_status,
                         status,
                     )
                     if accept:
-                        iteration_status = int32(0)
+                        iteration_status = success
 
                     t = cuda.selp(accept, t_proposal, t)
                     t_prec = cuda.selp(accept, t_prec_proposal, t_prec)
@@ -1024,11 +1019,7 @@ class IVPLoop(CUDAFactory):
                             accept, new_obs, old_obs
                         )
 
-                    prev_step_accepted_flag = cuda.selp(
-                        accept,
-                        int32(1),
-                        int32(0),
-                    )
+                    prev_step_accepted_flag = accept
 
                     # Outputs fire only on accepted steps.
                     do_save &= accept
@@ -1048,20 +1039,20 @@ class IVPLoop(CUDAFactory):
                             observables_buffer,
                             counters_since_save,
                             t_prec,
-                            state_output[save_idx * save_state_bool, :],
-                            observables_output[save_idx * save_obs_bool, :],
-                            iteration_counters_output[
-                                save_idx * save_counters_bool, :
-                            ],
+                            state_output,
+                            observables_output,
+                            iteration_counters_output,
+                            save_idx,
+                            run_index,
                         )
-                        save_idx += int32(1)
+                        save_idx += 1
 
                         # Reset iteration counters after save
-                        if save_counters_bool:
+                        if save_counters:
                             for i in unroll_if(
                                 range(n_counters), unroll_other_small
                             ):
-                                counters_since_save[i] = int32(0)
+                                counters_since_save[i] = 0
 
                     if do_update_summary:
                         # Advance the summary schedule the same way.
@@ -1083,37 +1074,33 @@ class IVPLoop(CUDAFactory):
                                 observable_summary_buffer,
                                 update_idx,
                             )
-                        update_idx += int32(1)
+                        update_idx += 1
 
                         if summarise_regularly:
                             # Flush once enough samples accumulate.
-                            if update_idx % samples_per_summary == int32(0):
-                                statesumm_idx = (
-                                    summary_idx * summarise_state_bool
-                                )
-                                obssumm_idx = summary_idx * summarise_obs_bool
+                            if update_idx % samples_per_summary == 0:
                                 save_summaries(
                                     state_summary_buffer,
                                     observable_summary_buffer,
-                                    state_summaries_output[statesumm_idx, :],
-                                    observable_summaries_output[
-                                        obssumm_idx, :
-                                    ],
+                                    state_summaries_output,
+                                    observable_summaries_output,
                                     samples_per_summary,
+                                    summary_idx,
+                                    run_index,
                                 )
-                                summary_idx += int32(1)
+                                summary_idx += 1
 
                     if do_final_summary:
-                        statesumm_idx = summary_idx * summarise_state_bool
-                        obssumm_idx = summary_idx * summarise_obs_bool
                         save_summaries(
                             state_summary_buffer,
                             observable_summary_buffer,
-                            state_summaries_output[statesumm_idx, :],
-                            observable_summaries_output[obssumm_idx, :],
+                            state_summaries_output,
+                            observable_summaries_output,
                             update_idx,
+                            summary_idx,
+                            run_index,
                         )
-                        summary_idx += int32(1)
+                        summary_idx += 1
 
         # no cover: end
         return IVPLoopCache(loop_fn=loop_fn)

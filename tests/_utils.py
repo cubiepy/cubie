@@ -8,7 +8,7 @@ from typing import Mapping, Optional, Union, Dict, Any, Callable
 
 import numpy as np
 import pytest
-from numba_cuda_mlir.types import int32
+from numba_cuda_mlir.types import uint32
 from numba_cuda_mlir.numba_cuda.np.numpy_support import from_dtype
 from cubie._cudasim_extensions import cuda
 from cubie.backend.jit import compile_kwargs
@@ -1029,8 +1029,9 @@ def run_device_loop(
     init_state = np.array(initial_state, dtype=precision, copy=True)
     status = np.zeros(1, dtype=np.int32)
 
-    d_init = cuda.to_device(init_state)
-    d_params = cuda.to_device(params)
+    # Index one run on the last axis, as the batch kernel does.
+    d_init = cuda.to_device(init_state[:, np.newaxis])
+    d_params = cuda.to_device(params[:, np.newaxis])
     if driver_array is None:
         order = int(solver_config["order"])
         width = min(system.num_drivers, 1)
@@ -1041,11 +1042,11 @@ def run_device_loop(
             driver_array.coefficients, dtype=precision, copy=True
         )
     d_driver_coeffs = cuda.to_device(driver_coefficients)
-    d_state_out = cuda.to_device(state_output)
-    d_obs_out = cuda.to_device(observables_output)
-    d_state_sum = cuda.to_device(state_summary_output)
-    d_obs_sum = cuda.to_device(observable_summary_output)
-    d_counters_out = cuda.to_device(counters_output)
+    d_state_out = cuda.to_device(state_output[..., np.newaxis])
+    d_obs_out = cuda.to_device(observables_output[..., np.newaxis])
+    d_state_sum = cuda.to_device(state_summary_output[..., np.newaxis])
+    d_obs_sum = cuda.to_device(observable_summary_output[..., np.newaxis])
+    d_counters_out = cuda.to_device(counters_output[..., np.newaxis])
     d_status = cuda.to_device(status)
 
     # Build before sizing: the build refreshes nested child buffer
@@ -1057,8 +1058,8 @@ def run_device_loop(
     persistent_required = max(1, singleintegratorrun.persistent_local_elements)
 
     numba_precision = from_dtype(precision)
-    save_count = np.int32(singleintegratorrun.save_event_count(duration))
-    summary_count = np.int32(
+    save_count = np.uint32(singleintegratorrun.save_event_count(duration))
+    summary_count = np.uint32(
         singleintegratorrun.summary_sample_count(duration)
     )
 
@@ -1098,6 +1099,7 @@ def run_device_loop(
             t0,
             save_count,
             summary_count,
+            np.uint32(0),
         )
 
     stream = default_memmgr.get_group_stream()
@@ -1114,11 +1116,11 @@ def run_device_loop(
     )
     stream.synchronize()
 
-    state_host = d_state_out.copy_to_host()
-    observables_host = d_obs_out.copy_to_host()
-    state_summary_host = d_state_sum.copy_to_host()
-    observable_summary_host = d_obs_sum.copy_to_host()
-    counters_host = d_counters_out.copy_to_host()
+    state_host = d_state_out.copy_to_host()[..., 0]
+    observables_host = d_obs_out.copy_to_host()[..., 0]
+    state_summary_host = d_state_sum.copy_to_host()[..., 0]
+    observable_summary_host = d_obs_sum.copy_to_host()[..., 0]
+    counters_host = d_counters_out.copy_to_host()[..., 0]
     status_value = int(d_status.copy_to_host()[0])
 
     return LoopRunResult(
@@ -1878,9 +1880,9 @@ def run_controller_device_step(
     )
 
     dt = np.asarray([dt0], dtype=precision)
-    accept = np.zeros(1, dtype=np.int32)
+    accept = np.zeros(1, dtype=np.bool_)
     status = np.zeros(1, dtype=np.int32)
-    niters_val = np.int32(niters)
+    niters_val = np.uint32(niters)
     truncated_val = bool(truncated)
     shared_scratch = np.zeros(1, dtype=precision)
     if local_mem is not None:
@@ -2021,7 +2023,7 @@ def _step_schedule_kernel(
         proposed_observables = cuda.local.array(
             n_obs, dtype=numba_precision
         )
-        counters = cuda.local.array(2, dtype=int32)
+        counters = cuda.local.array(2, dtype=uint32)
         for i in range(persistent_len):
             persistent[i] = numba_precision(0.0)
         for i in range(n):
@@ -2037,13 +2039,13 @@ def _step_schedule_kernel(
         counters[0] = 0
         counters[1] = 0
         time_value = numba_precision(0.0)
-        status = int32(0)
+        status = uint32(0)
         n_steps = dt_schedule.shape[0]
         for step_index in range(n_steps):
             if step_index == n_steps - 1:
                 counters[0] = 0
                 counters[1] = 0
-            first_flag = int32(1) if step_index == 0 else int32(0)
+            first_flag = step_index == 0
             result = step_fn(
                 state_vec,
                 proposed,
@@ -2057,12 +2059,12 @@ def _step_schedule_kernel(
                 dt_schedule[step_index],
                 time_value,
                 first_flag,
-                int32(1),
+                True,
                 shared,
                 persistent,
                 counters,
             )
-            status = int32(status | result)
+            status |= result
             time_value += dt_schedule[step_index]
             for i in range(n):
                 state_vec[i] = proposed[i]

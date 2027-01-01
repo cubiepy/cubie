@@ -58,9 +58,10 @@ def _run_save_state_kernel(
     d_counters = cuda.to_device(
         np.array(counter_values, dtype=precision)
     )
-    d_state_out = cuda.to_device(state_out)
-    d_obs_out = cuda.to_device(obs_out)
-    d_counters_out = cuda.to_device(counters_out)
+    # Shape each output for one save of one run.
+    d_state_out = cuda.to_device(state_out.reshape(1, -1, 1))
+    d_obs_out = cuda.to_device(obs_out.reshape(1, -1, 1))
+    d_counters_out = cuda.to_device(counters_out.reshape(1, -1, 1))
 
     step_val = precision(current_step)
 
@@ -71,7 +72,8 @@ def _run_save_state_kernel(
         idx = cuda.grid(1)
         if idx > 0:
             return
-        fn(st, obs, ctrs, step, st_out, obs_out, ctrs_out)
+        row = run = np.uint32(0)
+        fn(st, obs, ctrs, step, st_out, obs_out, ctrs_out, row, run)
 
     stream = default_memmgr.get_group_stream()
     kernel[1, 1, stream](
@@ -81,9 +83,9 @@ def _run_save_state_kernel(
     stream.synchronize()
 
     return (
-        d_state_out.copy_to_host(),
-        d_obs_out.copy_to_host(),
-        d_counters_out.copy_to_host(),
+        d_state_out.copy_to_host().ravel(),
+        d_obs_out.copy_to_host().ravel(),
+        d_counters_out.copy_to_host().ravel(),
     )
 
 

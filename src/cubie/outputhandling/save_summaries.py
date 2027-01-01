@@ -28,7 +28,7 @@ over a Python collection.
 
 from typing import Callable, Optional, Sequence, Union
 
-from numba_cuda_mlir.types import int32
+from numba_cuda_mlir.types import uint32
 from cubie._cudasim_extensions import cuda
 from cubie.backend.intrinsics import unroll_if, UnrollFlag
 from numpy.typing import ArrayLike
@@ -118,11 +118,11 @@ def chain_metrics(
     if len(metric_functions) == 0:
         return do_nothing
     current_metric_fn = metric_functions[0]
-    current_buffer_offset = buffer_offsets[0]
-    current_buffer_size = buffer_sizes[0]
-    current_output_offset = output_offsets[0]
-    current_output_size = output_sizes[0]
-    current_metric_param = function_params[0]
+    current_buffer_offset = uint32(buffer_offsets[0])
+    current_buffer_size = uint32(buffer_sizes[0])
+    current_output_offset = uint32(output_offsets[0])
+    current_output_size = uint32(output_sizes[0])
+    current_metric_param = uint32(function_params[0])
 
     remaining_metric_fns = metric_functions[1:]
     remaining_buffer_offsets = buffer_offsets[1:]
@@ -229,14 +229,13 @@ def save_summary_factory(
         Compiled CUDA device function that writes summary results and
         resets window buffers at the end of each summary window.
     """
-    num_summarised_states = int32(len(summarised_state_indices))
-    num_summarised_observables = int32(len(summarised_observable_indices))
+    num_summarised_states = uint32(len(summarised_state_indices))
+    num_summarised_observables = uint32(len(summarised_observable_indices))
 
     save_functions = summary_metrics.save_functions(summaries_list)
 
-    buff_per_var = summaries_buffer_height_per_var
-    total_buffer_size = int32(buff_per_var)
-    total_output_size = int32(summary_metrics.summaries_output_height(
+    total_buffer_size = uint32(summaries_buffer_height_per_var)
+    total_output_size = uint32(summary_metrics.summaries_output_height(
         summaries_list))
 
     buffer_offsets = summary_metrics.buffer_offsets(summaries_list)
@@ -272,11 +271,13 @@ def save_summary_factory(
     def save_summaries_fn(
         buffer_state_summaries,
         buffer_observable_summaries,
-        output_state_summaries_window,
-        output_observable_summaries_window,
+        output_state_summaries,
+        output_observable_summaries,
         summarise_every,
+        summary_idx,
+        run_index,
     ):
-        """Write summary metrics from working buffers to output slices.
+        """Write summary metrics from working buffers to one output row.
 
         Parameters
         ----------
@@ -285,22 +286,26 @@ def save_summary_factory(
         buffer_observable_summaries
             Device array slice of accumulated observable summary
             values.
-        output_state_summaries_window
-            Device array slice populated in place with state summary
-            results.
-        output_observable_summaries_window
-            Device array slice populated in place with observable
-            summary results.
+        output_state_summaries
+            Device array of state summaries, with shape
+            ``(windows, summaries, runs)``.
+        output_observable_summaries
+            Device array of observable summaries, with the same axes.
         summarise_every
             Number of samples collected in the completed window.
+        summary_idx
+            Row of each output array to write.
+        run_index
+            Run of each output array to write.
 
         Notes
         -----
         Runs the chained metric save callback once for each selected
         state and observable, writing each variable's results into its
-        contiguous segment of the output slice.
+        contiguous segment of the output row.
         """
         if summarise_states:
+            output_row = output_state_summaries[summary_idx, :, run_index]
             for state_index in unroll_if(
                 range(num_summarised_states), unroll
             ):
@@ -312,7 +317,7 @@ def save_summary_factory(
                         buffer_array_slice_start : buffer_array_slice_start
                         + total_buffer_size
                     ],
-                    output_state_summaries_window[
+                    output_row[
                         out_array_slice_start : out_array_slice_start
                         + total_output_size
                     ],
@@ -320,6 +325,9 @@ def save_summary_factory(
                 )
 
         if summarise_observables:
+            output_row = output_observable_summaries[
+                summary_idx, :, run_index
+            ]
             for observable_index in unroll_if(
                 range(num_summarised_observables), unroll
             ):
@@ -331,7 +339,7 @@ def save_summary_factory(
                         buffer_array_slice_start : buffer_array_slice_start
                         + total_buffer_size
                     ],
-                    output_observable_summaries_window[
+                    output_row[
                         out_array_slice_start : out_array_slice_start
                         + total_output_size
                     ],

@@ -27,7 +27,7 @@ attrs-config mechanics shared by all factories. This file covers only the contro
 ## Device-function contract (`IVPLoop` must match)
 - Every compiled controller uses the same signature: `(dt, state, state_prev, error,
   niters, truncated, accept_out, shared_scratch, persistent_local)`.
-- The controller writes `accept_out[0] = int32(1)` to accept or `int32(0)` to reject.
+- The controller writes `accept_out[0] = True` to accept or `False` to reject.
 - `IVPLoop` sets `truncated` when it clamps a step onto an output boundary. When the
   controller accepts a truncated step, it leaves `dt` and the history unchanged and
   returns `SUCCESS`. When the controller rejects a truncated step, it shrinks `dt`

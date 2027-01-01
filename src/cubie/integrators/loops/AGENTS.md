@@ -24,10 +24,10 @@ intervals, boolean control-flow constants, and device-function references.
 `IVPLoop` registers the following buffers in run precision: `state`,
 `proposed_state`, `parameters`, `drivers`, `proposed_drivers`, `observables`,
 `proposed_observables`, `error`, `state_summary`, `observable_summary`, and
-`dt` (size 1). It also registers three `np_int32` buffers: `counters` (per-save
-iteration counts), `accept_step` (size 1), and `proposed_counters` (size 2, for
-Newton and Krylov counts). The step controller writes the next step size to
-`dt[0]` and its accept flag to `accept_step[0]`.
+`dt` (size 1). It also registers two `np_uint32` buffers, `counters` (per-save
+iteration counts) and `proposed_counters` (size 2, for Newton and Krylov
+counts), and the `np_bool` buffer `accept_step` (size 1). The step controller
+writes the next step size to `dt[0]` and its accept flag to `accept_step[0]`.
 
 `SingleIntegratorRunCore` registers the algorithm step, controller,
 `DAEInitialiser`, and `StartingStepEstimator` as children `'algorithm'`,
@@ -132,6 +132,7 @@ step that lands on `t_end`.
 - `cubie.outputhandling.output_config` (`OutputCompileFlags`)
 
 ### External
-- `numba_cuda_mlir.types` (`boolean as bool_`, `float32`, `float64`, `int32`)
-- `numpy` (`int32 as np_int32`, for the integer-typed buffers)
+- `numba_cuda_mlir.types` (`boolean as bool_`, `float32`, `float64`, `uint32`)
+- `numpy` (`bool_ as np_bool`, `uint32 as np_uint32`, for the flag and counter
+  buffers)
 - `attrs`

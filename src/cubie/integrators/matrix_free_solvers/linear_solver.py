@@ -26,7 +26,7 @@ See Also
 from math import sqrt as math_sqrt
 
 from attrs import field, validators, frozen
-from numba_cuda_mlir.types import int32
+from numba_cuda_mlir.types import uint32
 from cubie._cudasim_extensions import cuda, fmin
 from cubie.backend.intrinsics import unroll_if
 
@@ -154,17 +154,17 @@ class MRLinearSolver(IterativeLinearSolverBase):
         reference_is_state = config.norm_reference == "state"
 
         # Cast compile-time constants to device types.
-        n_val = int32(n)
+        n_val = uint32(n)
         unroll_solver_element = config.unroll.unroll_solver_element
         unroll_krylov_exits = config.unroll.unroll_krylov_exits
-        max_iters_val = int32(max_iters)
+        max_iters_val = uint32(max_iters)
         precision_numba = config.numba_precision
         typed_zero = precision_numba(0.0)
         typed_reduction = config.residual_reduction
         typed_floor = config.residual_floor
         typed_largest = config.largest_finite
-        success = int32(CUBIE_RESULT_CODES.SUCCESS)
-        max_linear_iters_exceeded = int32(
+        success = uint32(CUBIE_RESULT_CODES.SUCCESS)
+        max_linear_iters_exceeded = uint32(
             CUBIE_RESULT_CODES.MAX_LINEAR_ITERATIONS_EXCEEDED
         )
 
@@ -244,12 +244,12 @@ class MRLinearSolver(IterativeLinearSolverBase):
             persistent_local
                 Persistent local scratch memory pool.
             krylov_iters_out
-                Single-element ``int32`` array receiving the iteration
+                Single-element ``uint32`` array receiving the iteration
                 count.
 
             Returns
             -------
-            int32
+            uint32
                 ``0`` on convergence, or ``4`` on reaching
                 ``max_iters`` without converging.
             """
@@ -287,12 +287,12 @@ class MRLinearSolver(IterativeLinearSolverBase):
             mask = cuda.activemask()
             converged = acc <= tol2
 
-            iter_count = int32(0)
+            iter_count = uint32(0)
             for _ in unroll_if(range(max_iters_val), unroll_krylov_exits):
                 if cuda.all_sync(mask, converged):
                     break
 
-                iter_count += int32(1)
+                iter_count += 1
                 if preconditioned:
                     preconditioner(
                         state,

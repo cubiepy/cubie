@@ -27,7 +27,8 @@ over a Python collection.
 
 from typing import Callable, Optional, Sequence, Union
 
-from numba_cuda_mlir.types import int32
+from numba_cuda_mlir.types import uint32
+from numpy import asarray, uint32 as np_uint32
 from cubie._cudasim_extensions import cuda
 from cubie.backend.intrinsics import unroll_if, UnrollFlag
 from numpy.typing import ArrayLike
@@ -111,9 +112,9 @@ def chain_metrics(
         return do_nothing
 
     current_fn = metric_functions[0]
-    current_offset = buffer_offsets[0]
-    current_size = buffer_sizes[0]
-    current_param = function_params[0]
+    current_offset = uint32(buffer_offsets[0])
+    current_size = uint32(buffer_sizes[0])
+    current_param = uint32(function_params[0])
 
     remaining_functions = metric_functions[1:]
     remaining_offsets = buffer_offsets[1:]
@@ -204,10 +205,15 @@ def update_summary_factory(
         Compiled CUDA device function that updates the working buffers
         in place at each summary sample point.
     """
-    num_summarised_states = int32(len(summarised_state_indices))
-    num_summarised_observables = int32(len(summarised_observable_indices))
-    buff_per_var = summaries_buffer_height_per_var
-    total_buffer_size = int32(buff_per_var)
+    summarised_state_indices = asarray(
+        summarised_state_indices, dtype=np_uint32
+    )
+    summarised_observable_indices = asarray(
+        summarised_observable_indices, dtype=np_uint32
+    )
+    num_summarised_states = uint32(len(summarised_state_indices))
+    num_summarised_observables = uint32(len(summarised_observable_indices))
+    total_buffer_size = uint32(summaries_buffer_height_per_var)
     buffer_offsets = summary_metrics.buffer_offsets(summaries_list)
     num_metrics = len(buffer_offsets)
 

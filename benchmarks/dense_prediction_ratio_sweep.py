@@ -70,7 +70,7 @@ sys.path.insert(0, str(REPO_ROOT))
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
 from cubie.buffer_registry import buffer_registry  # noqa: E402
-from numba_cuda_mlir.types import int32  # noqa: E402
+from numba_cuda_mlir.types import uint32  # noqa: E402
 from cubie._cudasim_extensions import cuda  # noqa: E402
 from numba_cuda_mlir.numba_cuda.np.numpy_support import (  # noqa: E402
     from_dtype,
@@ -261,7 +261,7 @@ class ProbeContext:
             proposed_observables = cuda.local.array(
                 n_obs, dtype=numba_precision
             )
-            counters = cuda.local.array(2, dtype=int32)
+            counters = cuda.local.array(2, dtype=uint32)
             for i in range(persistent_len):
                 persistent[i] = numba_precision(0.0)
             for i in range(n):
@@ -277,7 +277,7 @@ class ProbeContext:
             counters[0] = 0
             counters[1] = 0
             time_value = numba_precision(0.0)
-            status = int32(0)
+            status = uint32(0)
             n_steps = dt_schedule.shape[0]
             for step_index in range(n_steps):
                 if step_index == n_steps - 1:
@@ -287,9 +287,7 @@ class ProbeContext:
                             out_history[i] = history[i]
                     counters[0] = 0
                     counters[1] = 0
-                first_flag = (
-                    int32(1) if step_index == 0 else int32(0)
-                )
+                first_flag = step_index == 0
                 result = step_fn(
                     state,
                     proposed,
@@ -303,12 +301,12 @@ class ProbeContext:
                     dt_schedule[step_index],
                     time_value,
                     first_flag,
-                    int32(1),
+                    True,
                     shared,
                     persistent,
                     counters,
                 )
-                status = int32(status | result)
+                status |= result
                 time_value += dt_schedule[step_index]
                 for i in range(n):
                     state[i] = proposed[i]

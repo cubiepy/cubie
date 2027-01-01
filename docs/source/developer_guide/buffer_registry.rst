@@ -31,7 +31,7 @@ You describe each buffer with a ``CUDABuffer``:
 
 ``dtype``
    Element type of the buffer. Cubie defaults to the parent's run precision.
-   For buffers with another element type (such as ``np.int32`` iteration
+   For buffers with another element type (such as ``np.uint32`` iteration
    counters), pass an explicit ``dtype`` so cubie returns a typed view of
    the underlying slice.
 

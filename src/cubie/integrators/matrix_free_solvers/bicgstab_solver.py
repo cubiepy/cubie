@@ -23,7 +23,7 @@ See Also
 from math import sqrt as math_sqrt
 
 from attrs import frozen
-from numba_cuda_mlir.types import int32
+from numba_cuda_mlir.types import uint32
 from cubie.backend.intrinsics import unroll_if
 from cubie._cudasim_extensions import cuda, fmin
 from numpy import float32 as np_float32, float64 as np_float64
@@ -142,20 +142,20 @@ class BiCGSTABSolver(IterativeLinearSolverBase):
         jit_kwargs = self.jit_kwargs
 
         # Cast compile-time constants to device types.
-        n_val = int32(n)
+        n_val = uint32(n)
         unroll_solver_element = config.unroll.unroll_solver_element
         unroll_krylov_exits = config.unroll.unroll_krylov_exits
-        max_iters_val = int32(max_iters)
+        max_iters_val = uint32(max_iters)
         precision_numba = config.numba_precision
         typed_zero = precision_numba(0.0)
         typed_reduction = config.residual_reduction
         typed_floor = config.residual_floor
         typed_largest = config.largest_finite
-        success = int32(CUBIE_RESULT_CODES.SUCCESS)
-        max_linear_iters_exceeded = int32(
+        success = uint32(CUBIE_RESULT_CODES.SUCCESS)
+        max_linear_iters_exceeded = uint32(
             CUBIE_RESULT_CODES.MAX_LINEAR_ITERATIONS_EXCEEDED
         )
-        bicgstab_breakdown = int32(CUBIE_RESULT_CODES.BICGSTAB_BREAKDOWN)
+        bicgstab_breakdown = uint32(CUBIE_RESULT_CODES.BICGSTAB_BREAKDOWN)
 
         # Set absolute floors for rho and omega plus overflow guards
         # on recurrence quotients. Flag any quotient above dot_clamp
@@ -254,12 +254,12 @@ class BiCGSTABSolver(IterativeLinearSolverBase):
             persistent_local
                 Persistent local scratch memory pool.
             krylov_iters_out
-                Single-element ``int32`` array receiving the iteration
+                Single-element ``uint32`` array receiving the iteration
                 count.
 
             Returns
             -------
-            int32
+            uint32
                 ``0`` on convergence, ``4`` on reaching ``max_iters``,
                 or ``128`` on BiCGSTAB breakdown.
             """
@@ -284,7 +284,7 @@ class BiCGSTABSolver(IterativeLinearSolverBase):
                 converged = rhs_norm2 <= tol2
                 # Skip seeding when every active lane has converged.
                 if cuda.all_sync(mask, converged):
-                    krylov_iters_out[0] = int32(0)
+                    krylov_iters_out[0] = 0
                     return success
             else:
                 converged = False
@@ -321,7 +321,7 @@ class BiCGSTABSolver(IterativeLinearSolverBase):
             broken = False
             finished = converged
 
-            iter_count = int32(0)
+            iter_count = uint32(0)
 
             for _ in unroll_if(range(max_iters_val), unroll_krylov_exits):
                 if cuda.all_sync(mask, finished):
@@ -329,7 +329,7 @@ class BiCGSTABSolver(IterativeLinearSolverBase):
 
                 iter_count = cuda.selp(
                     not finished,
-                    int32(iter_count + int32(1)),
+                    iter_count + 1,
                     iter_count,
                 )
 

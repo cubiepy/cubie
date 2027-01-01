@@ -84,7 +84,7 @@ numbered headings (`peaks_1`, `peaks_2`, ...) when `output_size > 1`.
   the parsed integer parameter; a callable size with parameter `0` issues a `UserWarning`
   and evaluates `size(0)`.
 - `peaks` and `negative_peaks` use `buffer_size = 3 + n` and `output_size = n`, storing
-  the peak counter and recorded indices in an `int32` view of `buffer[2:]` when the
+  the peak counter and recorded indices in a `uint32` view of `buffer[2:]` when the
   precision itemsize is at least 4 bytes.
 - `dxdt_*` and `d2xdt2_*` capture `sample_summaries_every` (or its square) at build time,
   commit extrema with `cuda.selp`, and divide in `save`.
@@ -109,5 +109,5 @@ a combined metric automatically, add a `frozenset` entry to `SummaryMetrics._com
   `cubie._utils` (`gttype_validator`, `PrecisionDType`, `precision_converter`,
   `precision_validator`); `cubie._cudasim_extensions` (`cuda`).
 ### External
-- `numba_cuda_mlir` (`types.int32`); `numpy` (`dtype`, `float32`, `int32`); `attrs`;
+- `numba_cuda_mlir` (`types.uint32`); `numpy` (`dtype`, `float32`, `uint32`); `attrs`;
   `math` (`sqrt`, `fabs`).

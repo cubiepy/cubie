@@ -8,7 +8,7 @@ Published Classes
 
 Notes
 -----
-Cubie combines per-run status flags into a single ``int32`` bit-field
+Cubie combines per-run status flags into a single ``uint32`` bit-field
 on the device (``SUCCESS`` is ``0``) and decodes that word back into
 named :class:`CUBIE_RESULT_CODES` flags on the host. Cubie captures
 the integer flag values as compile-time closure constants in device

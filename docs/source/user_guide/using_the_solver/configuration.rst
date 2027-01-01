@@ -210,7 +210,7 @@ change them.
     step as Newton iterations increase. Raising this value softens that
     reduction, and lowering it makes cubie shrink the step more strongly
     when Newton solves take many iterations. Cubie doesn't stop the
-    Newton solve at this count.
+    Newton solve at this count. Give an integer from 0 to 32767.
 
     - Default: ``5``
 

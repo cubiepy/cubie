@@ -52,7 +52,6 @@ from typing import (
 
 from numpy import (
     bool_ as np_bool,
-    int32 as np_int32,
     allclose,
     any as np_any,
     arange,
@@ -65,12 +64,13 @@ from numpy import (
     floating,
     full_like,
     transpose as np_transpose,
+    uint32 as np_uint32,
     zeros,
     vstack,
 )
 from numpy.linalg import solve as np_solve
 from attrs import cmp_using, define, field, fields, validators, frozen
-from numba_cuda_mlir.types import int32
+from numba_cuda_mlir.types import int32, uint32
 from cubie._cudasim_extensions import cuda
 from cubie.backend.intrinsics import unroll_if
 from numpy.typing import NDArray
@@ -579,16 +579,16 @@ class ArrayInterpolator(CUDAFactory):
         config = self.compile_settings
         jit_kwargs = self.jit_kwargs
 
-        order = int32(self.order)
-        n_inputs = int32(self.num_inputs)
-        n_derivatives = int32(config.n_driver_derivatives)
+        order = uint32(self.order)
+        n_inputs = uint32(self.num_inputs)
+        n_derivatives = uint32(config.n_driver_derivatives)
         has_derivatives = config.n_driver_derivatives > 0
         # Unroll the derivative loops fully to compile out unused
         # operations.
         always_unroll = (True, None)
         derivative_drivers = asarray(
             [driver for driver, _ in config.driver_derivatives],
-            dtype=np_int32,
+            dtype=np_uint32,
         )
         resolution = precision(self.driver_sample_period)
         inv_resolution = precision(precision(1.0) / resolution)
@@ -633,9 +633,8 @@ class ArrayInterpolator(CUDAFactory):
                 ):
                     driver = derivative_drivers[derivative]
                     acc = zero_value
-                    for power in unroll_if(
-                        range(order, int32(-1), int32(-1)), always_unroll
-                    ):
+                    for step in unroll_if(range(order + 1), always_unroll):
+                        power = order - step
                         term = (
                             coefficients[
                                 seg,
@@ -669,21 +668,23 @@ class ArrayInterpolator(CUDAFactory):
             time = precision(time)
             scaled = (time - evaluation_start) * inv_resolution
             scaled_floor = precision(math.floor(scaled))
-            idx = int32(scaled_floor)
+            # Keep the interval signed until we move it into the table,
+            # because we get a negative one before the first sample.
+            interval = int32(scaled_floor)
             if wrap:
-                seg = int32(idx % num_segments)
+                interval %= num_segments
                 tau = precision(scaled - scaled_floor)
                 in_range = True
             else:
                 in_range = (scaled >= precision(0.0)) and (
                     scaled <= num_segments
                 )
-                seg = cuda.selp(idx < int32(0), int32(0), idx)
-                seg = cuda.selp(
-                    seg >= num_segments, int32(num_segments - 1), seg
+                interval = cuda.selp(interval < 0, int32(0), interval)
+                interval = cuda.selp(
+                    interval >= num_segments, num_segments - 1, interval
                 )
-                tau = precision(scaled - precision(seg))
-            return seg, tau, in_range
+                tau = precision(scaled - precision(interval))
+            return uint32(interval), tau, in_range
 
         @cuda.jit(device=True, inline=True, **jit_kwargs)
         def evaluate_all(time, coefficients, out) -> None:
@@ -705,10 +706,8 @@ class ArrayInterpolator(CUDAFactory):
             ):
                 acc = coefficients[seg, input_index, order]
                 # Horner's rule below the top power, down to 0.
-                for k in unroll_if(
-                    range(order - int32(1), int32(-1), int32(-1)),
-                    unroll_other_small,
-                ):
+                for step in unroll_if(range(order), unroll_other_small):
+                    k = order - 1 - step
                     acc = acc * tau + coefficients[seg, input_index, k]
                 out[input_index] = acc if in_range else zero_value
             if has_derivatives:
@@ -735,10 +734,8 @@ class ArrayInterpolator(CUDAFactory):
             ):
                 acc = precision(order) * coefficients[seg, input_index, order]
                 # Horner's rule below the top power, down to 1.
-                for k in unroll_if(
-                    range(order - int32(1), int32(0), int32(-1)),
-                    unroll_other_small,
-                ):
+                for step in unroll_if(range(order - 1), unroll_other_small):
+                    k = order - 1 - step
                     acc = acc * tau + precision(k) * (
                         coefficients[seg, input_index, k]
                     )
@@ -813,12 +810,13 @@ class ArrayInterpolator(CUDAFactory):
 
         coefficients = self.coefficients
         device_eval = self.drivers_fn
+        num_times = uint32(num_points)
 
         # no cover: start
         @cuda.jit(**self.jit_kwargs)
         def _evaluate_kernel(times_device, coefficients_device, out_device):
-            idx = int32(cuda.grid(1))
-            if idx < times_device.shape[0]:
+            idx = uint32(cuda.grid(1))
+            if idx < num_times:
                 device_eval(
                     times_device[idx],
                     coefficients_device,
@@ -1150,7 +1148,7 @@ class ArrayInterpolator(CUDAFactory):
         Returns
         -------
         coefficient_index
-            An int32 array of shape ``(derivatives, order + 1)`` giving
+            A uint32 array of shape ``(derivatives, order + 1)`` giving
             the spline coefficient that power ``q`` of each derivative
             reads.
         factor
@@ -1168,7 +1166,7 @@ class ArrayInterpolator(CUDAFactory):
         derivatives = self.compile_settings.driver_derivatives
         rows = len(derivatives)
         inv_period = 1.0 / float(self.driver_sample_period)
-        coefficient_index = zeros((rows, order + 1), dtype=np_int32)
+        coefficient_index = zeros((rows, order + 1), dtype=np_uint32)
         factor = zeros((rows, order + 1), dtype=precision)
         is_leading_power = zeros((rows, order + 1), dtype=np_bool)
         is_lower_power = zeros((rows, order + 1), dtype=np_bool)

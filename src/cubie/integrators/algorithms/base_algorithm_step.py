@@ -54,7 +54,7 @@ from numpy import (
     dtype as np_dtype,
     float16 as np_float16,
     float32 as np_float32,
-    int32 as np_int32,
+    uint32 as np_uint32,
     ndarray as np_ndarray,
     sum as np_sum,
     tril as np_tril,
@@ -154,7 +154,7 @@ ALL_ALGORITHM_STEP_PARAMETERS = {
     # Newton-Krylov buffer location parameters
     "krylov_iters_local_location",
     "prev_theta_location",
-    # Rosenbrock int32 buffer location parameters
+    # Rosenbrock scratch buffer location parameters
     "base_state_placeholder_location",
     "krylov_iters_out_location",
 }
@@ -536,7 +536,7 @@ class ButcherTableau:
         last_stage_at_node = {}
         for stage, node in enumerate(self.c):
             last_stage_at_node[node] = stage
-        return np_array(list(last_stage_at_node.values()), dtype=np_int32)
+        return np_array(list(last_stage_at_node.values()), dtype=np_uint32)
 
     @property
     def first_same_as_last(self) -> bool:

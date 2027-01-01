@@ -27,7 +27,7 @@ See Also
 """
 
 from attrs import field, frozen
-from numba_cuda_mlir.types import int32
+from numba_cuda_mlir.types import uint32
 from cubie._cudasim_extensions import cuda
 from cubie.result_codes import CUBIE_RESULT_CODES
 
@@ -112,7 +112,7 @@ class FixedStepController(BaseStepController):
         ControllerCache
             Cache holding the compiled fixed-step device function.
         """
-        success = int32(CUBIE_RESULT_CODES.SUCCESS)
+        success = uint32(CUBIE_RESULT_CODES.SUCCESS)
 
         # no cover: start
         @cuda.jit(
@@ -143,7 +143,7 @@ class FixedStepController(BaseStepController):
                 Previous state vector.
             error : device array
                 Estimated local error vector.
-            niters : int32
+            niters : uint32
                 Newton iteration count for the current step.
             truncated : bool
                 True when the loop forced the step onto an output
@@ -157,10 +157,10 @@ class FixedStepController(BaseStepController):
 
             Returns
             -------
-            int32
+            uint32
                 ``SUCCESS`` (zero), keeping the current step size.
             """
-            accept_out[0] = int32(1)
+            accept_out[0] = True
             return success
 
         # no cover: end

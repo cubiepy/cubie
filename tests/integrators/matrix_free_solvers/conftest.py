@@ -347,7 +347,7 @@ def newton_edge_kernel(newton_edge_case, newton_edge_solver, precision):
         parameters = cuda.local.array(1, precision)
         drivers = cuda.local.array(1, precision)
         base_state = cuda.local.array(n_states, precision)
-        counters = cuda.local.array(2, np.int32)
+        counters = cuda.local.array(2, np.uint32)
         cached_aux = cuda.local.array(1, precision)
         shared = cuda.shared.array(shared_size, precision)
         persistent = cuda.local.array(persistent_size, precision)
@@ -360,8 +360,8 @@ def newton_edge_kernel(newton_edge_case, newton_edge_solver, precision):
         for index in range(n_states):
             base_state[index] = precision(0.0)
         for solve in range(2):
-            counters[0] = np.int32(0)
-            counters[1] = np.int32(0)
+            counters[0] = 0
+            counters[1] = 0
             statuses[solve] = solver(
                 states[solve],
                 parameters,
@@ -683,7 +683,7 @@ def counting_solver_kernel():
             persistent_local = cuda.local.array(
                 persistent_size, dtype=precision
             )
-            counters = cuda.local.array(1, np.int32)
+            counters = cuda.local.array(1, np.uint32)
             cached_aux = cuda.local.array(1, precision)
             flag[0] = solver(
                 state,
@@ -743,7 +743,7 @@ def solver_kernel():
             persistent_local = cuda.local.array(
                 persistent_size, dtype=precision
             )
-            counters = cuda.local.array(1, np.int32)
+            counters = cuda.local.array(1, np.uint32)
             cached_aux = cuda.local.array(1, precision)
             flag[0] = solver(
                 state,
@@ -961,7 +961,7 @@ def newton_kernel(precision):
             params = cuda.local.array(1, precision)
             drivers = cuda.local.array(1, precision)
             cached_aux = cuda.local.array(1, precision)
-            counters = cuda.local.array(2, np.int32)
+            counters = cuda.local.array(2, np.uint32)
             a_ij = precision(1.0)
             shared = cuda.shared.array(shared_size, precision)
             persistent_local = cuda.local.array(

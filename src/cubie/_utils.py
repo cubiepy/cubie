@@ -54,6 +54,7 @@ from numpy import (
     array as np_array,
     array_equal,
     asarray,
+    bool_ as np_bool,
     dtype as np_dtype,
     float16 as np_float16,
     float32 as np_float32,
@@ -66,6 +67,7 @@ from numpy import (
     isfinite as np_isfinite,
     isscalar,
     ndarray,
+    uint32 as np_uint32,
 )
 from numpy.typing import ArrayLike
 from numba_cuda_mlir.numba_cuda import types as numba_types
@@ -142,9 +144,17 @@ ALLOWED_BUFFER_DTYPES = {
     np_dtype(np_float16),
     np_dtype(np_float32),
     np_dtype(np_float64),
+    np_dtype(np_bool),
+    np_dtype(np_uint32),
     np_dtype(np_int32),
     np_dtype(np_int64),
 }
+
+MAX_DEVICE_INDEX = 2**31 - 1
+"""Largest ``uint32`` value to index a device array with.
+
+``numba-cuda-mlir`` reads a larger index as a negative number.
+"""
 
 
 def precision_converter(value: PrecisionDType) -> type[np_floating]:
@@ -176,11 +186,11 @@ def buffer_dtype_validator(
     __: Attribute,
     value: type,
 ) -> None:
-    """Validate that value is a supported buffer dtype (float or int)."""
+    """Validate that value is a supported buffer dtype."""
     if np_dtype(value) not in ALLOWED_BUFFER_DTYPES:
         raise ValueError(
             "Buffer dtype must be one of float16, float32, float64, "
-            "int32, or int64",
+            "bool, uint32, int32, or int64",
         )
 
 

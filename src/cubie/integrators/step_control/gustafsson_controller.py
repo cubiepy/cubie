@@ -30,7 +30,7 @@ See Also
 
 from typing import Callable
 
-from numba_cuda_mlir.types import int32
+from numba_cuda_mlir.types import uint32
 from cubie._cudasim_extensions import cuda
 from attrs import field, frozen
 
@@ -41,7 +41,7 @@ from cubie.integrators.step_control.adaptive_step_controller import (
 )
 from cubie._utils import (
     PrecisionDType,
-    getype_validator,
+    inrangetype_validator,
 )
 from cubie.result_codes import CUBIE_RESULT_CODES
 from cubie.integrators.step_control.base_step_controller import ControllerCache
@@ -62,7 +62,7 @@ class GustafssonStepControlConfig(AdaptiveStepControlConfig):
 
     _newton_target_iters: int = field(
         default=5,
-        validator=getype_validator(int, 0),
+        validator=inrangetype_validator(int, 0, 32767),
     )
 
     def __attrs_post_init__(self):
@@ -142,8 +142,8 @@ class GustafssonController(BaseAdaptiveStepController):
 
         expo = precision(1.0 / (2 * (algorithm_order + 1)))
         safety = precision(safety)
-        newton_target_iters = int(self.newton_target_iters)
-        gain_numerator = precision((1 + 2 * newton_target_iters)) * safety
+        doubled_target_iters = uint32(2 * self.newton_target_iters)
+        gain_numerator = precision(1 + doubled_target_iters) * safety
         typed_one = precision(1.0)
         typed_large = precision(1e16)
         deadband_min = precision(self.deadband_min)
@@ -153,8 +153,8 @@ class GustafssonController(BaseAdaptiveStepController):
         deadband_disabled = (deadband_min == typed_one) and (
             deadband_max == typed_one
         )
-        success = int32(CUBIE_RESULT_CODES.SUCCESS)
-        step_too_small = int32(CUBIE_RESULT_CODES.STEP_TOO_SMALL)
+        success = uint32(CUBIE_RESULT_CODES.SUCCESS)
+        step_too_small = uint32(CUBIE_RESULT_CODES.STEP_TOO_SMALL)
 
         # step sizes and norms can be approximate - fastmath is fine
         # no cover: start
@@ -186,7 +186,7 @@ class GustafssonController(BaseAdaptiveStepController):
                 Previous state vector.
             error : device array
                 Estimated local error vector.
-            niters : int32
+            niters : uint32
                 Newton iteration count for the current step.
             truncated : bool
                 True when the loop forced the step onto an output
@@ -200,7 +200,7 @@ class GustafssonController(BaseAdaptiveStepController):
 
             Returns
             -------
-            int32
+            uint32
                 ``SUCCESS`` (zero), or ``STEP_TOO_SMALL`` when the
                 proposed step falls at or below ``dt_min``.
             """
@@ -218,9 +218,9 @@ class GustafssonController(BaseAdaptiveStepController):
             nrm2 = cuda.selp(nrm2 <= typed_large, nrm2, typed_large)
 
             accept = nrm2 <= typed_one
-            accept_out[0] = int32(1) if accept else int32(0)
+            accept_out[0] = accept
 
-            denom = precision(niters + 2 * newton_target_iters)
+            denom = precision(niters + doubled_target_iters)
             tmp = gain_numerator / denom
             fac = safety if safety < tmp else tmp
             gain_basic = precision(fac * (nrm2 ** (-expo)))

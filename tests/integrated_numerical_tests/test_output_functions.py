@@ -337,22 +337,25 @@ def output_functions_test_kernel(
         state_summaries[:] = 0.0
         observable_summaries[:] = 0.0
 
-        counters = cuda.local.array(4, dtype=np.int32)
+        counters = cuda.local.array(4, dtype=np.uint32)
         counters[:] = 0
 
         # Initialize summary buffers with sentinel values
         dummy_state_summary_out = cuda.local.array(
-            state_summary_output_height, dtype=numba_precision
+            (1, state_summary_output_height, 1), dtype=numba_precision
         )
         dummy_obs_summary_out = cuda.local.array(
-            obs_summary_output_height, dtype=numba_precision
+            (1, obs_summary_output_height, 1), dtype=numba_precision
         )
+        run_index = np.uint32(0)
         save_summaries_fn(
             state_summaries,
             observable_summaries,
             dummy_state_summary_out,
             dummy_obs_summary_out,
             summarise_every,
+            np.uint32(0),
+            run_index,
         )
 
         for i in range(_state_input.shape[0]):
@@ -366,9 +369,11 @@ def output_functions_test_kernel(
                 current_observable,
                 counters,
                 i,
-                _state_output[i, :],
-                _observable_output[i, :],
-                _counters_output[i, :],
+                _state_output,
+                _observable_output,
+                _counters_output,
+                i,
+                run_index,
             )
 
             update_summary_metrics_func(
@@ -384,9 +389,11 @@ def output_functions_test_kernel(
                 save_summaries_fn(
                     state_summaries,
                     observable_summaries,
-                    _state_summaries_output[sample_index, :],
-                    _observable_summaries_output[sample_index, :],
+                    _state_summaries_output,
+                    _observable_summaries_output,
                     summarise_every,
+                    sample_index,
+                    run_index,
                 )
 
     return _output_functions_test_kernel
@@ -427,15 +434,15 @@ def compare_input_output(
 
     d_state_input = cuda.to_device(state_input)
     d_observable_input = cuda.to_device(observable_input)
-    d_state_output = cuda.to_device(state_output)
-    d_observable_output = cuda.to_device(observable_output)
+    d_state_output = cuda.to_device(state_output[..., np.newaxis])
+    d_observable_output = cuda.to_device(observable_output[..., np.newaxis])
     d_state_summaries_output = cuda.to_device(
-        state_summaries_output
+        state_summaries_output[..., np.newaxis]
     )
     d_observable_summaries_output = cuda.to_device(
-        observable_summaries_output
+        observable_summaries_output[..., np.newaxis]
     )
-    d_counters_output = cuda.to_device(counters_output)
+    d_counters_output = cuda.to_device(counters_output[..., np.newaxis])
 
     kernel_shared_memory = n_states + n_observables
     summary_buffer_size = (
@@ -461,11 +468,11 @@ def compare_input_output(
 
     stream.synchronize()
 
-    state_output = d_state_output.copy_to_host()
-    observable_output = d_observable_output.copy_to_host()
-    state_summaries_output = d_state_summaries_output.copy_to_host()
+    state_output = d_state_output.copy_to_host()[..., 0]
+    observable_output = d_observable_output.copy_to_host()[..., 0]
+    state_summaries_output = d_state_summaries_output.copy_to_host()[..., 0]
     observable_summaries_output = (
-        d_observable_summaries_output.copy_to_host()
+        d_observable_summaries_output.copy_to_host()[..., 0]
     )
 
     expected_state_output, expected_observable_output = (

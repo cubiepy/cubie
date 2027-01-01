@@ -17,7 +17,8 @@ See Also
 
 from typing import Callable, Optional, Sequence, Union
 
-from numba_cuda_mlir.types import int32
+from numba_cuda_mlir.types import uint32
+from numpy import asarray, uint32 as np_uint32
 from cubie._cudasim_extensions import cuda
 from cubie.backend.intrinsics import unroll_if, UnrollFlag
 from numpy.typing import ArrayLike
@@ -74,15 +75,17 @@ def save_state_factory(
     -----
     Call the compiled device function with ``(current_state,
     current_observables, current_counters, current_step,
-    output_states_slice, output_observables_slice,
-    output_counters_slice)``. The function writes into
-    ``output_states_slice``, ``output_observables_slice``, and
-    ``output_counters_slice`` in place using write-through stores.
+    output_states, output_observables, output_counters, save_idx,
+    run_index)``. The function writes row ``save_idx`` of run
+    ``run_index`` in each enabled output with write-through stores.
     """
-    # Extract sizes from heights object
-    nobs = int32(len(saved_observable_indices))
-    nstates = int32(len(saved_state_indices))
-    ncounters = int32(4)
+    saved_state_indices = asarray(saved_state_indices, dtype=np_uint32)
+    saved_observable_indices = asarray(
+        saved_observable_indices, dtype=np_uint32
+    )
+    nobs = uint32(len(saved_observable_indices))
+    nstates = uint32(len(saved_state_indices))
+    ncounters = uint32(4)
 
     # no cover: start
     @cuda.jit(
@@ -95,9 +98,11 @@ def save_state_factory(
         current_observables,
         current_counters,
         current_step,
-        output_states_slice,
-        output_observables_slice,
-        output_counters_slice,
+        output_states,
+        output_observables,
+        output_counters,
+        save_idx,
+        run_index,
     ):
         """Write selected state, observable, time, and counter values.
 
@@ -111,15 +116,18 @@ def save_state_factory(
             Device array of the four iteration counter values.
         current_step
             Scalar time value for the current save point.
-        output_states_slice
-            Device array slice populated in place with saved state and
-            optional timestamp values.
-        output_observables_slice
-            Device array slice populated in place with saved observable
-            values.
-        output_counters_slice
-            Device array slice populated in place with iteration
-            counter values.
+        output_states
+            Device array of saved states and optional timestamps, with
+            shape ``(saves, variables, runs)``.
+        output_observables
+            Device array of saved observables, with the same axes.
+        output_counters
+            Device array of saved iteration counters, with the same
+            axes.
+        save_idx
+            Row of each output array to write.
+        run_index
+            Run of each output array to write.
 
         Notes
         -----
@@ -127,26 +135,30 @@ def save_state_factory(
         index ``len(saved_state_indices)`` immediately after the copied
         state entries.
         """
+        if save_state or save_time:
+            state_row = output_states[save_idx, :, run_index]
         if save_state:
             for k in unroll_if(range(nstates), unroll):
                 cuda.stwt(
-                    output_states_slice,
+                    state_row,
                     k,
                     current_state[saved_state_indices[k]],
                 )
         if save_time:
             # Append time at the end of the state output
-            cuda.stwt(output_states_slice, nstates, current_step)
+            cuda.stwt(state_row, nstates, current_step)
         if save_observables:
+            observable_row = output_observables[save_idx, :, run_index]
             for m in unroll_if(range(nobs), unroll):
                 cuda.stwt(
-                    output_observables_slice,
+                    observable_row,
                     m,
                     current_observables[saved_observable_indices[m]],
                 )
         if save_counters:
+            counter_row = output_counters[save_idx, :, run_index]
             for i in unroll_if(range(ncounters), unroll):
-                cuda.stwt(output_counters_slice, i, current_counters[i])
+                cuda.stwt(counter_row, i, current_counters[i])
         # no cover: stop
 
     return save_state_fn
