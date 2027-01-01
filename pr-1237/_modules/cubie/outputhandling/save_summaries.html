@@ -581,11 +581,13 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">save_summaries_fn</span><span class="p">(</span>
         <span class="n">buffer_state_summaries</span><span class="p">,</span>
         <span class="n">buffer_observable_summaries</span><span class="p">,</span>
-        <span class="n">output_state_summaries_window</span><span class="p">,</span>
-        <span class="n">output_observable_summaries_window</span><span class="p">,</span>
+        <span class="n">output_state_summaries</span><span class="p">,</span>
+        <span class="n">output_observable_summaries</span><span class="p">,</span>
         <span class="n">summarise_every</span><span class="p">,</span>
+        <span class="n">summary_idx</span><span class="p">,</span>
+        <span class="n">run_index</span><span class="p">,</span>
     <span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Write summary metrics from working buffers to output slices.</span>
+<span class="w">        </span><span class="sd">"""Write summary metrics from working buffers to one output row.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -594,22 +596,26 @@
 <span class="sd">        buffer_observable_summaries</span>
 <span class="sd">            Device array slice of accumulated observable summary</span>
 <span class="sd">            values.</span>
-<span class="sd">        output_state_summaries_window</span>
-<span class="sd">            Device array slice populated in place with state summary</span>
-<span class="sd">            results.</span>
-<span class="sd">        output_observable_summaries_window</span>
-<span class="sd">            Device array slice populated in place with observable</span>
-<span class="sd">            summary results.</span>
+<span class="sd">        output_state_summaries</span>
+<span class="sd">            Device array of state summaries, with shape</span>
+<span class="sd">            ``(windows, summaries, runs)``.</span>
+<span class="sd">        output_observable_summaries</span>
+<span class="sd">            Device array of observable summaries, with the same axes.</span>
 <span class="sd">        summarise_every</span>
 <span class="sd">            Number of samples collected in the completed window.</span>
+<span class="sd">        summary_idx</span>
+<span class="sd">            Row of each output array to write.</span>
+<span class="sd">        run_index</span>
+<span class="sd">            Run of each output array to write.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
 <span class="sd">        Runs the chained metric save callback once for each selected</span>
 <span class="sd">        state and observable, writing each variable's results into its</span>
-<span class="sd">        contiguous segment of the output slice.</span>
+<span class="sd">        contiguous segment of the output row.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="n">summarise_states</span><span class="p">:</span>
+            <span class="n">output_row</span> <span class="o">=</span> <span class="n">output_state_summaries</span><span class="p">[</span><span class="n">summary_idx</span><span class="p">,</span> <span class="p">:,</span> <span class="n">run_index</span><span class="p">]</span>
             <span class="k">for</span> <span class="n">state_index</span> <span class="ow">in</span> <span class="n">unroll_if</span><span class="p">(</span>
                 <span class="nb">range</span><span class="p">(</span><span class="n">num_summarised_states</span><span class="p">),</span> <span class="n">unroll</span>
             <span class="p">):</span>
@@ -621,7 +627,7 @@
                         <span class="n">buffer_array_slice_start</span> <span class="p">:</span> <span class="n">buffer_array_slice_start</span>
                         <span class="o">+</span> <span class="n">total_buffer_size</span>
                     <span class="p">],</span>
-                    <span class="n">output_state_summaries_window</span><span class="p">[</span>
+                    <span class="n">output_row</span><span class="p">[</span>
                         <span class="n">out_array_slice_start</span> <span class="p">:</span> <span class="n">out_array_slice_start</span>
                         <span class="o">+</span> <span class="n">total_output_size</span>
                     <span class="p">],</span>
@@ -629,6 +635,9 @@
                 <span class="p">)</span>
 
         <span class="k">if</span> <span class="n">summarise_observables</span><span class="p">:</span>
+            <span class="n">output_row</span> <span class="o">=</span> <span class="n">output_observable_summaries</span><span class="p">[</span>
+                <span class="n">summary_idx</span><span class="p">,</span> <span class="p">:,</span> <span class="n">run_index</span>
+            <span class="p">]</span>
             <span class="k">for</span> <span class="n">observable_index</span> <span class="ow">in</span> <span class="n">unroll_if</span><span class="p">(</span>
                 <span class="nb">range</span><span class="p">(</span><span class="n">num_summarised_observables</span><span class="p">),</span> <span class="n">unroll</span>
             <span class="p">):</span>
@@ -640,7 +649,7 @@
                         <span class="n">buffer_array_slice_start</span> <span class="p">:</span> <span class="n">buffer_array_slice_start</span>
                         <span class="o">+</span> <span class="n">total_buffer_size</span>
                     <span class="p">],</span>
-                    <span class="n">output_observable_summaries_window</span><span class="p">[</span>
+                    <span class="n">output_row</span><span class="p">[</span>
                         <span class="n">out_array_slice_start</span> <span class="p">:</span> <span class="n">out_array_slice_start</span>
                         <span class="o">+</span> <span class="n">total_output_size</span>
                     <span class="p">],</span>

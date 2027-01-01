@@ -1626,35 +1626,23 @@
             <span class="n">rx_shared_memory</span> <span class="o">=</span> <span class="n">shared_memory</span><span class="p">[</span><span class="n">run_idx_low</span><span class="p">:</span><span class="n">run_idx_high</span><span class="p">]</span><span class="o">.</span><span class="n">view</span><span class="p">(</span>
                 <span class="n">precision</span>
             <span class="p">)</span>
-            <span class="c1"># Index every array, because the loop never reads or writes</span>
-            <span class="c1"># the ones its settings disable.</span>
-            <span class="n">rx_inits</span> <span class="o">=</span> <span class="n">inits</span><span class="p">[:,</span> <span class="n">run_index</span><span class="p">]</span>
-            <span class="n">rx_params</span> <span class="o">=</span> <span class="n">params</span><span class="p">[:,</span> <span class="n">run_index</span><span class="p">]</span>
-            <span class="n">rx_state</span> <span class="o">=</span> <span class="n">state_output</span><span class="p">[:,</span> <span class="p">:,</span> <span class="n">run_index</span><span class="p">]</span>
-            <span class="n">rx_observables</span> <span class="o">=</span> <span class="n">observables_output</span><span class="p">[:,</span> <span class="p">:,</span> <span class="n">run_index</span><span class="p">]</span>
-            <span class="n">rx_state_summaries</span> <span class="o">=</span> <span class="n">state_summaries_output</span><span class="p">[:,</span> <span class="p">:,</span> <span class="n">run_index</span><span class="p">]</span>
-            <span class="n">rx_observables_summaries</span> <span class="o">=</span> <span class="n">observables_summaries_output</span><span class="p">[</span>
-                <span class="p">:,</span> <span class="p">:,</span> <span class="n">run_index</span>
-            <span class="p">]</span>
-            <span class="n">rx_iteration_counters</span> <span class="o">=</span> <span class="n">iteration_counters_output</span><span class="p">[</span>
-                <span class="p">:,</span> <span class="p">:,</span> <span class="n">run_index</span>
-            <span class="p">]</span>
             <span class="n">status</span> <span class="o">=</span> <span class="n">loopfunction</span><span class="p">(</span>
-                <span class="n">rx_inits</span><span class="p">,</span>
-                <span class="n">rx_params</span><span class="p">,</span>
+                <span class="n">inits</span><span class="p">,</span>
+                <span class="n">params</span><span class="p">,</span>
                 <span class="n">c_coefficients</span><span class="p">,</span>
                 <span class="n">rx_shared_memory</span><span class="p">,</span>
                 <span class="n">persistent_local</span><span class="p">,</span>
-                <span class="n">rx_state</span><span class="p">,</span>
-                <span class="n">rx_observables</span><span class="p">,</span>
-                <span class="n">rx_state_summaries</span><span class="p">,</span>
-                <span class="n">rx_observables_summaries</span><span class="p">,</span>
-                <span class="n">rx_iteration_counters</span><span class="p">,</span>
+                <span class="n">state_output</span><span class="p">,</span>
+                <span class="n">observables_output</span><span class="p">,</span>
+                <span class="n">state_summaries_output</span><span class="p">,</span>
+                <span class="n">observables_summaries_output</span><span class="p">,</span>
+                <span class="n">iteration_counters_output</span><span class="p">,</span>
                 <span class="n">duration</span><span class="p">,</span>
                 <span class="n">warmup</span><span class="p">,</span>
                 <span class="n">t0</span><span class="p">,</span>
                 <span class="n">save_count</span><span class="p">,</span>
                 <span class="n">summary_count</span><span class="p">,</span>
+                <span class="n">run_index</span><span class="p">,</span>
             <span class="p">)</span>
             <span class="k">if</span> <span class="n">tx</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
                 <span class="n">status_codes_output</span><span class="p">[</span><span class="n">run_index</span><span class="p">]</span> <span class="o">=</span> <span class="n">status</span>

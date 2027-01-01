@@ -354,10 +354,9 @@ timestamps, and counters at each save point.</p>
 <p class="rubric">Notes</p>
 <p>Call the compiled device function with <code class="docutils literal notranslate"><span class="pre">(current_state,</span>
 <span class="pre">current_observables,</span> <span class="pre">current_counters,</span> <span class="pre">current_step,</span>
-<span class="pre">output_states_slice,</span> <span class="pre">output_observables_slice,</span>
-<span class="pre">output_counters_slice)</span></code>. The function writes into
-<code class="docutils literal notranslate"><span class="pre">output_states_slice</span></code>, <code class="docutils literal notranslate"><span class="pre">output_observables_slice</span></code>, and
-<code class="docutils literal notranslate"><span class="pre">output_counters_slice</span></code> in place using write-through stores.</p>
+<span class="pre">output_states,</span> <span class="pre">output_observables,</span> <span class="pre">output_counters,</span> <span class="pre">save_idx,</span>
+<span class="pre">run_index)</span></code>. The function writes row <code class="docutils literal notranslate"><span class="pre">save_idx</span></code> of run
+<code class="docutils literal notranslate"><span class="pre">run_index</span></code> in each enabled output with write-through stores.</p>
 </dd></dl>
 
 </section>
