@@ -404,7 +404,7 @@ class IVPLoop(CUDAFactory):
 
         flags = config.compile_flags
         save_obs_bool = flags.save_observables
-        save_state_bool = flags.save_state
+        save_state_bool = flags.save_state or flags.save_time
         summarise_obs_bool = flags.summarise_observables
         summarise_state_bool = flags.summarise_state
         summarise = summarise_obs_bool or summarise_state_bool

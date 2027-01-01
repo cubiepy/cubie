@@ -249,7 +249,7 @@ class OutputArrays(BaseArrayManager):
         """
         cf = solver_instance.compile_flags
         active = {"status_codes"}  # always written by the kernel
-        if cf.save_state:
+        if cf.save_state or cf.save_time:
             active.add("state")
         if cf.save_observables:
             active.add("observables")
