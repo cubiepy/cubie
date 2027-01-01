@@ -8,7 +8,6 @@ import attrs
 
 import numpy as np
 import pytest
-from numba_cuda_mlir.types import int32
 from numba_cuda_mlir.numba_cuda.np.numpy_support import from_dtype
 from cubie._cudasim_extensions import cuda
 from cubie.backend.jit import compile_kwargs
@@ -113,8 +112,8 @@ def _execute_step_twice(
     )
 
     status = np.zeros(2, dtype=np.int32)
-    counters_first = np.zeros(2, dtype=np.int32)
-    counters_second = np.zeros(2, dtype=np.int32)
+    counters_first = np.zeros(2, dtype=np.uint32)
+    counters_second = np.zeros(2, dtype=np.uint32)
 
     shared_bytes = precision(0).itemsize * shared_elems
     persistent_len = max(1, step_object.persistent_local_buffer_size)
@@ -210,8 +209,8 @@ def _execute_step_twice(
             error_vec_first,
             dt_scalar,
             zero,
-            int32(1),
-            int32(1),
+            True,
+            True,
             shared,
             persistent,
             counters_vec_first,
@@ -241,8 +240,8 @@ def _execute_step_twice(
             error_vec_second,
             dt_scalar,
             dt_scalar,
-            int32(0),
-            int32(1),
+            False,
+            True,
             shared,
             persistent,
             counters_vec_second,

@@ -19,7 +19,7 @@ from cubie._env import lineinfo_default
 
 # MLIR JIT options included in every compile.
 _BACKEND_JIT_OPTIONS: Mapping[str, Any] = MappingProxyType(
-    {"experimental_ast_transforms": True}
+    {"experimental_ast_transforms": True, "integer32_arithmetic": True}
 )
 
 JIT_FLAG_DEFAULTS: Mapping[str, bool] = MappingProxyType(
@@ -52,7 +52,8 @@ def _render_jit_kwargs(lineinfo: bool) -> dict[str, Any]:
     -------
     dict[str, Any]
         Keyword arguments containing ``fastmath``, ``lineinfo``,
-        ``lto``, and ``experimental_ast_transforms``.
+        ``lto``, ``experimental_ast_transforms``, and
+        ``integer32_arithmetic``.
     """
     return {
         "fastmath": {
@@ -94,7 +95,8 @@ def get_jit_kwargs(
     -------
     dict[str, Any]
         Keyword arguments containing ``fastmath``, ``lineinfo``,
-        ``lto``, and ``experimental_ast_transforms``.
+        ``lto``, ``experimental_ast_transforms``, and
+        ``integer32_arithmetic``.
     """
     if jit_flags is None:
         return _render_jit_kwargs(lineinfo_default())

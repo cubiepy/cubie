@@ -37,9 +37,9 @@ device functions from it when compiling summary callbacks.
 In `OutputFunctions`, cubie compiles three device functions that you call from
 the integration loop (`save_state_fn`, `update_summaries_fn`, and
 `save_summaries_fn`):
-- In `save_state_fn(current_state, current_observables, current_counters, current_step, output_states_slice, output_observables_slice, output_counters_slice)`, cubie writes the selected states, the time at slot `nstates` (when `save_time` is enabled), the selected observables, and the four iteration counters (when `save_counters` is enabled), each using `stwt`.
+- In `save_state_fn(current_state, current_observables, current_counters, current_step, output_states, output_observables, output_counters, save_idx, run_index)`, cubie writes the selected states, the time at slot `nstates` (when `save_time` is enabled), the selected observables, and the four iteration counters (when `save_counters` is enabled), each using `stwt`. Cubie indexes `[save_idx, :, run_index]` only in the outputs you enable, because cubie allocates a single element for a disabled output.
 - In `update_summaries_fn(current_state, current_observables, state_summary_buffer, observable_summary_buffer, current_step)`, cubie runs the metric update chain once per summarised variable.
-- In `save_summaries_fn(buffer_state_summaries, buffer_observable_summaries, output_state_summaries_window, output_observable_summaries_window, summarise_every)`, cubie runs the metric save chain and flushes the working buffers to the summary output arrays once per window.
+- In `save_summaries_fn(buffer_state_summaries, buffer_observable_summaries, output_state_summaries, output_observable_summaries, summarise_every, summary_idx, run_index)`, cubie runs the metric save chain and flushes the working buffers to the summary output arrays once per window.
 
 Because cubie validates all three callable entries of `OutputFunctionCache`
 (`save_state_fn`, `update_summaries_fn`, and `save_summaries_fn`), cubie
@@ -100,8 +100,8 @@ chain, cubie also threads output offsets and sizes through each step. See
 - `cubie.backend.intrinsics` (`unroll_if`, `UnrollFlag`)
 - `cubie.outputhandling.summarymetrics` (`summary_metrics`)
 ### External
-- `numba_cuda_mlir.types` (`int32`)
+- `numba_cuda_mlir.types` (`uint32`)
 - `attrs` (`define`, `frozen`, `field`, `Factory`, `cmp_using`, `evolve`,
   `fields`, `validators`)
 - `numpy` (`any`, `array`, `array_equal`, `asarray`, `int32`, `int_`,
-  `ndarray`, `unique`)
+  `ndarray`, `uint32`, `unique`)

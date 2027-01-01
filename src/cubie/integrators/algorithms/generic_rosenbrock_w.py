@@ -40,12 +40,12 @@ from cubie.CUDAFactory import (
     UnrollChoice,
     build_config,
 )
-from numba_cuda_mlir.types import int32
+from numba_cuda_mlir.types import uint32
 from cubie._cudasim_extensions import cuda
 from cubie.backend.intrinsics import unroll_if
 
 from cubie.result_codes import CUBIE_RESULT_CODES
-from numpy import array as np_array, int32 as np_int32
+from numpy import array as np_array, uint32 as np_uint32
 
 from cubie._utils import (
     device_function_field,
@@ -283,14 +283,13 @@ class GenericRosenbrockWStep(ODEImplicitStep):
             self,
             1,
             config.base_state_placeholder_location,
-            dtype=np_int32,
         )
         buffer_registry.register(
             "krylov_iters_out",
             self,
             1,
             config.krylov_iters_out_location,
-            dtype=np_int32,
+            dtype=np_uint32,
         )
 
     def build_implicit_helpers(self) -> None:
@@ -396,31 +395,32 @@ class GenericRosenbrockWStep(ODEImplicitStep):
         time_derivative_rhs = config.time_derivative_fn
         driver_derivative_fn = config.driver_derivative_fn
 
-        n = int32(n)
+        n = uint32(n)
+        n_drivers = uint32(n_drivers)
         unroll_stage = self.compile_settings.unroll.unroll_stage
         unroll_step_element = self.compile_settings.unroll.unroll_step_element
-        stage_count = int32(self.stage_count)
-        stages_except_first = stage_count - int32(1)
+        stage_count = uint32(self.stage_count)
+        stages_except_first = stage_count - 1
         has_evaluate_driver_at_t = drivers_fn is not None
         has_error = self.uses_error
         use_smoothed_error = self.smooth_error
         apply_mass = config.apply_mass_fn
         has_algebraic_rows = not all(config.mass_flags)
         typed_zero = numba_precision(0.0)
-        success = int32(CUBIE_RESULT_CODES.SUCCESS)
+        success = uint32(CUBIE_RESULT_CODES.SUCCESS)
 
         precision = config.precision
         mass_flags = config.mass_flags
         differential_rows = np_array(
             [row for row, flag in enumerate(mass_flags) if flag],
-            dtype=np_int32,
+            dtype=np_uint32,
         )
         algebraic_rows = np_array(
             [row for row, flag in enumerate(mass_flags) if not flag],
-            dtype=np_int32,
+            dtype=np_uint32,
         )
-        differential_count = int32(len(differential_rows))
-        algebraic_count = int32(len(algebraic_rows))
+        differential_count = uint32(len(differential_rows))
+        algebraic_count = uint32(len(algebraic_rows))
         a_coeffs = tableau.typed_columns(tableau.a, precision)
         C_coeffs = tableau.typed_columns(tableau.C, precision)
         gamma_stages = tableau.typed_gamma_stages(precision)
@@ -436,10 +436,10 @@ class GenericRosenbrockWStep(ODEImplicitStep):
         b_row = tableau.b_matches_a_row
         b_hat_row = self.error_row
         if b_row is not None:
-            b_row = int32(b_row)
+            b_row = uint32(b_row)
         captures_error = b_hat_row is not None
         if captures_error:
-            b_hat_row = int32(b_hat_row)
+            b_hat_row = uint32(b_hat_row)
 
         # Get allocators from buffer registry
         alloc_solver_shared, alloc_solver_persistent = (
@@ -469,11 +469,11 @@ class GenericRosenbrockWStep(ODEImplicitStep):
             #     numba_precision[::1],
             #     numba_precision,
             #     numba_precision,
-            #     int32,
-            #     int32,
+            #     boolean,
+            #     boolean,
             #     numba_precision[::1],
             #     numba_precision[::1],
-            #     int32[::1],
+            #     uint32[::1],
             # ),
             device=True,
             inline=True,
@@ -516,7 +516,7 @@ class GenericRosenbrockWStep(ODEImplicitStep):
 
             current_time = time_scalar
             end_time = current_time + dt_scalar
-            final_stage_base = n * (stage_count - int32(1))
+            final_stage_base = n * stages_except_first
             time_derivative = stage_store[
                 final_stage_base : final_stage_base + n
             ]
@@ -583,7 +583,7 @@ class GenericRosenbrockWStep(ODEImplicitStep):
                 ) * dt_scalar
                 stage_rhs[idx] = rhs_value * gamma
 
-            krylov_iters_out[0] = int32(0)
+            krylov_iters_out[0] = 0
 
             # Use stored copy as the initial guess for the first stage.
             status_code |= linear_solver(
@@ -609,11 +609,11 @@ class GenericRosenbrockWStep(ODEImplicitStep):
             for idx in unroll_if(range(n), unroll_step_element):
                 if accumulates_output:
                     proposed_state[idx] += (
-                        stage_increment[idx] * solution_weights[int32(0)]
+                        stage_increment[idx] * solution_weights[0]
                     )
                 if accumulates_error:
                     error[idx] += (
-                        stage_increment[idx] * error_weights[int32(0)]
+                        stage_increment[idx] * error_weights[0]
                     )
 
             # --------------------------------------------------------------- #
@@ -622,7 +622,7 @@ class GenericRosenbrockWStep(ODEImplicitStep):
             for prev_idx in unroll_if(
                 range(stages_except_first), unroll_stage
             ):
-                stage_idx = prev_idx + int32(1)
+                stage_idx = prev_idx + 1
                 stage_offset = stage_idx * n
                 stage_gamma = gamma_stages[stage_idx]
                 stage_time = (
@@ -691,7 +691,7 @@ class GenericRosenbrockWStep(ODEImplicitStep):
                             error[idx] = stage_increment[idx]
 
                 # Overwrite the final accumulator slice with time-derivative
-                if stage_idx == stage_count - int32(1):
+                if stage_idx == stage_count - 1:
                     if has_evaluate_driver_at_t:
                         driver_derivative_fn(
                             current_time,
@@ -792,7 +792,7 @@ class GenericRosenbrockWStep(ODEImplicitStep):
             if use_smoothed_error:
                 # Dead stage_rhs holds the rhs M @ raw_error.
                 apply_mass(error, stage_rhs)
-                krylov_iters_out[0] = int32(0)
+                krylov_iters_out[0] = 0
                 status_code |= linear_solver(
                     state,
                     parameters,

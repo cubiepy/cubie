@@ -37,7 +37,7 @@ from typing import Any, Callable, Dict, Optional, Set, Tuple
 
 from attrs import define, field, frozen, validators
 from numpy import finfo as np_finfo
-from numpy import int32 as np_int32
+from numpy import uint32 as np_uint32
 
 from cubie.CUDAFactory import (
     CUDAFactory,
@@ -53,7 +53,7 @@ from cubie._utils import (
     PrecisionDType,
 )
 from cubie.buffer_registry import buffer_registry
-from numba_cuda_mlir.types import int32
+from numba_cuda_mlir.types import uint32
 from cubie.backend.intrinsics import unroll_if
 from cubie._cudasim_extensions import cuda
 from cubie.integrators.algorithms.ode_implicitstep import (
@@ -301,7 +301,7 @@ class DAEInitialiser(CUDAFactory):
             self,
             counter_size,
             "local",
-            dtype=np_int32,
+            dtype=np_uint32,
         )
         if not config.is_noop:
             buffer_registry.register_child(
@@ -347,6 +347,7 @@ class DAEInitialiser(CUDAFactory):
         DAEInitialiserCache
             Cache holding the compiled device function.
         """
+        success = uint32(CUBIE_RESULT_CODES.SUCCESS)
         if self.compile_settings.is_noop:
             # no cover: start
             @cuda.jit(device=True, inline=True, **self.jit_kwargs)
@@ -360,7 +361,7 @@ class DAEInitialiser(CUDAFactory):
                 counters,
             ):
                 """No-op initialisation for disabled or non-DAE runs."""
-                return int32(0)
+                return success
 
             # no cover: end
             return DAEInitialiserCache(
@@ -373,21 +374,20 @@ class DAEInitialiser(CUDAFactory):
         norm_fn = config.newton_norm_fn
         numba_precision = config.numba_precision
         h = numba_precision(config.initial_step)
-        n = int32(config.n_states)
+        n = uint32(config.n_states)
         unroll_solver_element = config.unroll.unroll_solver_element
         unroll_newton_exits = config.unroll.unroll_newton_exits
-        max_iters = int32(INIT_NEWTON_MAX_ITERS)
-        max_backtracks = int32(INIT_MAX_BACKTRACKS)
+        max_iters = uint32(INIT_NEWTON_MAX_ITERS)
+        max_backtracks = uint32(INIT_MAX_BACKTRACKS)
         typed_zero = numba_precision(0.0)
         typed_one = numba_precision(1.0)
         typed_half = numba_precision(0.5)
         typed_huge = numba_precision(float(np_finfo(config.precision).max))
-        success = int32(CUBIE_RESULT_CODES.SUCCESS)
-        max_iters_exceeded = int32(
+        max_iters_exceeded = uint32(
             CUBIE_RESULT_CODES.MAX_NEWTON_ITERATIONS_EXCEEDED
         )
-        newton_divergence = int32(CUBIE_RESULT_CODES.NEWTON_DIVERGENCE)
-        dae_init_failed = int32(
+        newton_divergence = uint32(CUBIE_RESULT_CODES.NEWTON_DIVERGENCE)
+        dae_init_failed = uint32(
             CUBIE_RESULT_CODES.DAE_INITIALISATION_FAILED
         )
 
@@ -451,8 +451,8 @@ class DAEInitialiser(CUDAFactory):
             converged = False
             failed = False
             last_lin_status = success
-            iters_count = int32(0)
-            total_lin_iters = int32(0)
+            iters_count = uint32(0)
+            total_lin_iters = uint32(0)
             mask = cuda.activemask()
             for _ in unroll_if(range(max_iters), unroll_newton_exits):
                 if cuda.all_sync(mask, converged | failed):
@@ -461,7 +461,7 @@ class DAEInitialiser(CUDAFactory):
 
                 for i in unroll_if(range(n), unroll_solver_element):
                     delta[i] = typed_zero
-                lin_iters[0] = int32(0)
+                lin_iters[0] = 0
                 lin_status = linear_solver_fn(
                     increment,
                     parameters,
@@ -482,10 +482,10 @@ class DAEInitialiser(CUDAFactory):
                     active, lin_status, last_lin_status
                 )
                 iters_count = cuda.selp(
-                    active, int32(iters_count + int32(1)), iters_count
+                    active, iters_count + 1, iters_count
                 )
                 total_lin_iters += cuda.selp(
-                    active, lin_iters[0], int32(0)
+                    active, lin_iters[0], uint32(0)
                 )
 
                 norm2_dz = norm_fn(
@@ -576,7 +576,7 @@ class DAEInitialiser(CUDAFactory):
             )
             fail_bits = cuda.selp(
                 last_lin_status != success,
-                int32(fail_bits | last_lin_status),
+                fail_bits | last_lin_status,
                 fail_bits,
             )
             counters[0] += iters_count
@@ -589,8 +589,8 @@ class DAEInitialiser(CUDAFactory):
                 )
             return cuda.selp(
                 converged,
-                int32(0),
-                int32(fail_bits | dae_init_failed),
+                success,
+                fail_bits | dae_init_failed,
             )
 
         # no cover: end

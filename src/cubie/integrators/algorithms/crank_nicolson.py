@@ -26,7 +26,7 @@ See Also
 from typing import Callable, Optional
 
 from attrs import field, validators, frozen
-from numba_cuda_mlir.types import int32
+from numba_cuda_mlir.types import uint32
 from cubie._cudasim_extensions import cuda
 from cubie.backend.intrinsics import unroll_if
 
@@ -192,7 +192,7 @@ class CrankNicolsonStep(ODEImplicitStep):
         stage_coefficient = numba_precision(0.5)
         be_coefficient = numba_precision(1.0)
         has_evaluate_driver_at_t = drivers_fn is not None
-        n = int32(n)
+        n = uint32(n)
         unroll_step_element = self.compile_settings.unroll.unroll_step_element
 
         use_cached_solve = self.uses_cached_solve
@@ -224,11 +224,11 @@ class CrankNicolsonStep(ODEImplicitStep):
             #     numba_precision[::1],
             #     numba_precision,
             #     numba_precision,
-            #     int32,
-            #     int32,
+            #     boolean,
+            #     boolean,
             #     numba_precision[::1],
             #     numba_precision[::1],
-            #     int32[::1],
+            #     uint32[::1],
             # ),
             device=True,
             inline=True,
@@ -282,9 +282,9 @@ class CrankNicolsonStep(ODEImplicitStep):
             shared
                 Device array providing shared scratch buffers.
             first_step_flag
-                Non-zero on the first integration step.
+                True on the first integration step.
             accepted_flag
-                Non-zero when the previous step was accepted.
+                True when the previous step was accepted.
             persistent_local
                 Device array for persistent local storage (unused here).
             counters
@@ -333,7 +333,7 @@ class CrankNicolsonStep(ODEImplicitStep):
                     proposed_drivers,
                 )
 
-            status = int32(0)
+            status = uint32(0)
             if use_cached_solve:
                 # Both solves share one step-start preparation.
                 status = prepare_jacobian(

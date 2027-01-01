@@ -86,7 +86,7 @@ NONE_TEMPLATE = (
     "                unroll_solver_element=(True, None),\n"
     "                unroll_other_small=(True, None)):\n"
     '    """Identity preconditioner: copies ``v`` into ``out``."""\n'
-    "    _cubie_codegen_n = int32({n_out})\n"
+    "    _cubie_codegen_n = uint32({n_out})\n"
     "    _cubie_codegen_unroll_element = unroll_solver_element\n"
     "    @cuda.jit(\n"
     "        device=True,\n"
@@ -145,8 +145,8 @@ NEUMANN_TEMPLATE = (
     "      )\n"
     "    where `jvp` is a caller-provided buffer for J*v.\n"
     '    """\n'
-    "    _cubie_codegen_n = int32({n_out})\n"
-    "    _cubie_codegen_order = int32(order)\n"
+    "    _cubie_codegen_n = uint32({n_out})\n"
+    "    _cubie_codegen_order = uint32(order)\n"
     "    _cubie_codegen_unroll_element = unroll_solver_element\n"
     "    _cubie_codegen_unroll_small = unroll_other_small\n"
     "{beta_inv_bind}"
@@ -210,7 +210,7 @@ JACOBI_TEMPLATE = (
     "a_ij, v, out, jvp\n"
     "      )\n"
     '    """\n'
-    "    _cubie_codegen_order = int32(order)\n"
+    "    _cubie_codegen_order = uint32(order)\n"
     "    _cubie_codegen_unroll_element = unroll_solver_element\n"
     "    _cubie_codegen_unroll_small = unroll_other_small\n"
     "    if order > 0:\n"

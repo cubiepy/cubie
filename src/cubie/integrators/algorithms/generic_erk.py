@@ -36,7 +36,7 @@ See Also
 from typing import Any, Callable, Dict, Optional, Tuple
 
 from attrs import field, validators, frozen
-from numba_cuda_mlir.types import int32
+from numba_cuda_mlir.types import uint32
 from cubie._cudasim_extensions import cuda
 from cubie.CUDAFactory import (
     UnrollChoice,
@@ -241,15 +241,15 @@ class ERKStep(ODEExplicitStep):
         tableau = config.tableau
 
         typed_zero = numba_precision(0.0)
-        n = int32(n)
+        n = uint32(n)
         unroll_stage = self.compile_settings.unroll.unroll_stage
         unroll_step_element = self.compile_settings.unroll.unroll_step_element
         unroll_accumulator = self.compile_settings.unroll.unroll_accumulator
-        stage_count = int32(tableau.stage_count)
-        stages_except_first = stage_count - int32(1)
-        success = int32(CUBIE_RESULT_CODES.SUCCESS)
+        stage_count = uint32(tableau.stage_count)
+        stages_except_first = stage_count - 1
+        success = uint32(CUBIE_RESULT_CODES.SUCCESS)
 
-        accumulator_length = (tableau.stage_count - 1) * n
+        accumulator_length = stages_except_first * n
 
         has_evaluate_driver_at_t = drivers_fn is not None
         first_same_as_last = self.first_same_as_last
@@ -269,11 +269,12 @@ class ERKStep(ODEExplicitStep):
 
         b_row = tableau.b_matches_a_row
         b_hat_row = self.error_row
-        if b_row is not None:
-            b_row = int32(b_row)
+        captures_state = b_row is not None
+        if captures_state:
+            b_row_offset = uint32(b_row - 1) * n
         captures_error = b_hat_row is not None
         if captures_error:
-            b_hat_row = int32(b_hat_row)
+            b_hat_row_offset = uint32(b_hat_row - 1) * n
 
         # Get allocators from buffer registry
         getalloc = buffer_registry.get_allocator
@@ -294,11 +295,11 @@ class ERKStep(ODEExplicitStep):
             #     numba_precision[::1],
             #     numba_precision,
             #     numba_precision,
-            #     int32,
-            #     int32,
+            #     boolean,
+            #     boolean,
             #     numba_precision[::1],
             #     numba_precision[::1],
-            #     int32[::1],
+            #     uint32[::1],
             # ),
             device=True,
             inline=True,
@@ -349,20 +350,20 @@ class ERKStep(ODEExplicitStep):
                 Proposed step size.
             time_scalar : numba_precision
                 Current simulation time.
-            first_step_flag : int32
-                Non-zero on the first step of the integration.
-            accepted_flag : int32
-                Non-zero when the previous step was accepted.
+            first_step_flag : bool
+                True on the first step of the integration.
+            accepted_flag : bool
+                True when the previous step was accepted.
             shared : array
                 Shared memory pool.
             persistent_local : array
                 Persistent local memory pool.
-            counters : int32 array
+            counters : uint32 array
                 Diagnostic counter array (unused here).
 
             Returns
             -------
-            status_code : int32
+            status_code : uint32
                 Always ``0`` (success).
             """
 
@@ -389,10 +390,7 @@ class ERKStep(ODEExplicitStep):
             if first_same_as_last and multistage:
                 if not first_step_flag:
                     mask = cuda.activemask()
-                    all_threads_accepted = cuda.all_sync(
-                            mask,
-                            accepted_flag != int32(0))
-                    use_cached_rhs = all_threads_accepted
+                    use_cached_rhs = cuda.all_sync(mask, accepted_flag)
             else:
                 use_cached_rhs = False
 
@@ -428,13 +426,13 @@ class ERKStep(ODEExplicitStep):
                 range(stages_except_first), unroll_stage
             ):
                 stage_offset = prev_idx * n
-                stage_idx = prev_idx + int32(1)
+                stage_idx = prev_idx + 1
                 matrix_col = stage_rhs_coeffs[prev_idx]
 
                 for successor_idx in unroll_if(
                     range(stages_except_first), unroll_stage
                 ):
-                    coeff = matrix_col[successor_idx + int32(1)]
+                    coeff = matrix_col[successor_idx + 1]
                     row_offset = successor_idx * n
                     for idx in unroll_if(range(n), unroll_step_element):
                         increment = stage_rhs[idx]
@@ -451,7 +449,7 @@ class ERKStep(ODEExplicitStep):
                     stage_accumulator[base] = (
                         stage_accumulator[base] * dt_scalar + state[idx]
                     )
-                    base += int32(1)
+                    base += 1
 
                 # get rhs for next stage
                 stage_drivers = proposed_drivers
@@ -491,14 +489,14 @@ class ERKStep(ODEExplicitStep):
                         increment = stage_rhs[idx]
                         error[idx] += error_weight * increment
 
-            if b_row is not None:
+            if captures_state:
                 for idx in unroll_if(range(n), unroll_step_element):
                     proposed_state[idx] = stage_accumulator[
-                        (b_row - 1) * n + idx
+                        b_row_offset + idx
                     ]
             if captures_error:
                 for idx in unroll_if(range(n), unroll_step_element):
-                    error[idx] = stage_accumulator[(b_hat_row - 1) * n + idx]
+                    error[idx] = stage_accumulator[b_hat_row_offset + idx]
             # ----------------------------------------------------------- #
             for idx in unroll_if(range(n), unroll_step_element):
                 # Scale and shift f(Y_n) value if accumulated

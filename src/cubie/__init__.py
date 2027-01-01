@@ -13,6 +13,7 @@ if find_spec("numba_cuda_mlir") is None:
 # Patch numba-cuda-mlir before anything compiles.
 import cubie.backend._mlir_compat  # noqa: F401,E402
 import cubie.backend._mlir_cubie_extensions  # noqa: F401,E402
+import cubie.backend._integer_typing  # noqa: F401,E402
 
 from cubie.result_codes import CUBIE_RESULT_CODES  # noqa: E402
 from cubie.batchsolving import *  # noqa

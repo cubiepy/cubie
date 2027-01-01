@@ -122,7 +122,7 @@ def _cached_solver_kernel(n, precision):
             persistent_local = cuda.local.array(
                 scratch_size, dtype=precision
             )
-            counters = cuda.local.array(1, np.int32)
+            counters = cuda.local.array(1, np.uint32)
             flag[0] = solver(
                 state, parameters, drivers, base_state, cached_aux,
                 time_scalar, h, precision(1.0), rhs, x, shared,

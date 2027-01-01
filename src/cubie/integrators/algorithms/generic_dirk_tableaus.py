@@ -56,7 +56,7 @@ from typing import Dict, Tuple
 
 import attrs
 import math
-from numpy import array as np_array, int32 as np_int32, ndarray
+from numpy import array as np_array, uint32 as np_uint32, ndarray
 
 from cubie.integrators.algorithms.base_algorithm_step import ButcherTableau
 
@@ -125,7 +125,7 @@ class DIRKTableau(ButcherTableau):
 
         Start a stage that shares its node with an earlier stage from
         that earlier stage's converged increment, and start every other
-        stage from its own predicted increment. Return an ``int32``
+        stage from its own predicted increment. Return a ``uint32``
         array for device use.
         """
 
@@ -134,7 +134,7 @@ class DIRKTableau(ButcherTableau):
         for stage, node in enumerate(self.c):
             sources.append(latest_stage_at_node.get(node, stage))
             latest_stage_at_node[node] = stage
-        return np_array(sources, dtype=np_int32)
+        return np_array(sources, dtype=np_uint32)
 
 
 IMPLICIT_MIDPOINT_TABLEAU = DIRKTableau(

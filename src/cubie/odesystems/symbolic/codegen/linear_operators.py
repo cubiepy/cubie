@@ -121,7 +121,7 @@ PREPARE_JAC_TEMPLATE = (
     '    """Auto-generated Jacobian auxiliary preparation.\n'
     "    Populates cached_aux with intermediate Jacobian values.\n"
     "    Signature (state, parameters, drivers, t, h, cached_aux)\n"
-    "    -> int32 status; always returns int32(0).\n"
+    "    -> uint32 status; always returns uint32(0).\n"
     '    """\n'
     "    @cuda.jit(\n"
     "        device=True,\n"
@@ -129,7 +129,7 @@ PREPARE_JAC_TEMPLATE = (
     "        **get_jit_kwargs(lineinfo))\n"
     "    def prepare_jac(state, parameters, drivers, t, h, cached_aux):\n"
     "{body}\n"
-    "        return int32(0)\n"
+    "        return uint32(0)\n"
     "    return prepare_jac\n"
     "# Buffer sizes read by the helper registry\n"
     "{func_name}.aux_count = {aux_count}\n"

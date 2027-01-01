@@ -35,10 +35,10 @@ from math import sqrt as math_sqrt
 from typing import Callable, Optional, Set, Dict, Any
 
 from attrs import define, field, validators, frozen
-from numba_cuda_mlir.types import int32
+from numba_cuda_mlir.types import uint32
 from cubie._cudasim_extensions import cuda
 from numpy import finfo as np_finfo
-from numpy import int32 as np_int32
+from numpy import uint32 as np_uint32
 from numpy import ndarray
 
 from cubie._utils import (
@@ -253,7 +253,7 @@ class NewtonKrylov(MatrixFreeSolver):
             self,
             1,
             config.krylov_iters_local_location,
-            dtype=np_int32,
+            dtype=np_uint32,
         )
         # Persist the warm-started contraction estimate across solves.
         buffer_registry.register(
@@ -286,16 +286,16 @@ class NewtonKrylov(MatrixFreeSolver):
         correction_norm_fn = config.norm_fn
 
         n = config.solver_width
-        max_iters = int32(config.max_iters)
+        max_iters = uint32(config.max_iters)
 
         numba_precision = config.numba_precision
         typed_zero = numba_precision(0.0)
         typed_one = numba_precision(1.0)
-        success = int32(CUBIE_RESULT_CODES.SUCCESS)
-        max_newton_iters_exceeded = int32(
+        success = uint32(CUBIE_RESULT_CODES.SUCCESS)
+        max_newton_iters_exceeded = uint32(
             CUBIE_RESULT_CODES.MAX_NEWTON_ITERATIONS_EXCEEDED
         )
-        newton_divergence = int32(CUBIE_RESULT_CODES.NEWTON_DIVERGENCE)
+        newton_divergence = uint32(CUBIE_RESULT_CODES.NEWTON_DIVERGENCE)
         # Comparing <= typed_huge returns False for inf and NaN.
         typed_huge = numba_precision(float(np_finfo(config.precision).max))
         # Acceptance bound on eta * ||dz||.
@@ -306,7 +306,7 @@ class NewtonKrylov(MatrixFreeSolver):
         theta_decay = numba_precision(0.3)
         # Contraction ratio above which cubie flags divergence.
         theta_divergence_bound = numba_precision(2.0)
-        n_val = int32(n)
+        n_val = uint32(n)
         unroll_solver_element = config.unroll.unroll_solver_element
         unroll_newton_exits = config.unroll.unroll_newton_exits
 
@@ -374,12 +374,12 @@ class NewtonKrylov(MatrixFreeSolver):
             persistent_scratch
                 Persistent local scratch memory pool.
             counters
-                Length-2 ``int32`` array accumulating Newton iterations
+                Length-2 ``uint32`` array accumulating Newton iterations
                 in entry ``0`` and linear iterations in entry ``1``.
 
             Returns
             -------
-            int32
+            uint32
                 Bit-flag status word from
                 :class:`~cubie.result_codes.CUBIE_RESULT_CODES`.
             """
@@ -417,14 +417,12 @@ class NewtonKrylov(MatrixFreeSolver):
             # Track the latest active iteration's linear status.
             last_lin_status = success
 
-            iters_count = int32(0)
-            total_krylov_iters = int32(0)
-            iteration = int32(0)
+            iters_count = uint32(0)
+            total_krylov_iters = uint32(0)
             mask = cuda.activemask()
-            for _ in unroll_if(range(max_iters), unroll_newton_exits):
+            for iteration in unroll_if(range(max_iters), unroll_newton_exits):
                 if cuda.all_sync(mask, converged | failed):
                     break
-                iteration += int32(1)
                 active = (not converged) & (not failed)
 
                 residual_fn(
@@ -441,7 +439,7 @@ class NewtonKrylov(MatrixFreeSolver):
                     residual[i] = -residual[i]
                     delta[i] = typed_zero
 
-                krylov_iters_local[0] = int32(0)
+                krylov_iters_local[0] = 0
                 # Evaluate frozen-Jacobian linear solves at step_start.
                 if use_cached_auxiliaries:
                     solve_state = step_start
@@ -464,13 +462,13 @@ class NewtonKrylov(MatrixFreeSolver):
                 )
 
                 total_krylov_iters += cuda.selp(
-                    active, krylov_iters_local[0], int32(0)
+                    active, krylov_iters_local[0], uint32(0)
                 )
                 last_lin_status = cuda.selp(
                     active, lin_status, last_lin_status
                 )
                 iters_count = cuda.selp(
-                    active, int32(iters_count + int32(1)), iters_count
+                    active, iters_count + 1, iters_count
                 )
 
                 norm2_dz = correction_norm_fn(
@@ -492,7 +490,7 @@ class NewtonKrylov(MatrixFreeSolver):
                     max(theta_decay * prev_theta, ndz / ndz_prev_safe),
                     prev_theta,
                 )
-                small_first_step = (iteration == int32(1)) & (
+                small_first_step = (iteration == 0) & (
                     ndz < first_iteration_bound
                 )
                 eta_accept = (theta < typed_one) & (
@@ -540,15 +538,15 @@ class NewtonKrylov(MatrixFreeSolver):
                 converged, min(prev_theta, typed_one), typed_one
             )
 
-            fail_bits = cuda.selp(failed, int32(0), max_newton_iters_exceeded)
+            fail_bits = cuda.selp(failed, success, max_newton_iters_exceeded)
             fail_bits = cuda.selp(
                 failed | diverged,
-                int32(fail_bits | newton_divergence),
+                fail_bits | newton_divergence,
                 fail_bits,
             )
             fail_bits = cuda.selp(
                 last_lin_status != success,
-                int32(fail_bits | last_lin_status),
+                fail_bits | last_lin_status,
                 fail_bits,
             )
             final_status = cuda.selp(converged, success, fail_bits)

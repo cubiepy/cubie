@@ -22,7 +22,7 @@ See Also
 """
 from typing import Any, Callable
 
-from numba_cuda_mlir.types import int32
+from numba_cuda_mlir.types import uint32
 from cubie._cudasim_extensions import cuda
 from attrs import field, frozen
 
@@ -130,8 +130,8 @@ class AdaptiveIController(BaseAdaptiveStepController):
             (deadband_min == typed_one)
             and (deadband_max == typed_one)
         )
-        success = int32(CUBIE_RESULT_CODES.SUCCESS)
-        step_too_small = int32(CUBIE_RESULT_CODES.STEP_TOO_SMALL)
+        success = uint32(CUBIE_RESULT_CODES.SUCCESS)
+        step_too_small = uint32(CUBIE_RESULT_CODES.STEP_TOO_SMALL)
 
         precision = self.compile_settings.numba_precision
         # step sizes and norms can be approximate - fastmath is fine
@@ -165,7 +165,7 @@ class AdaptiveIController(BaseAdaptiveStepController):
                 Previous state vector.
             error : device array
                 Estimated local error vector.
-            niters : int32
+            niters : uint32
                 Newton iteration count for the current step.
             truncated : bool
                 True when the loop forced the step onto an output
@@ -179,14 +179,14 @@ class AdaptiveIController(BaseAdaptiveStepController):
 
             Returns
             -------
-            int32
+            uint32
                 ``SUCCESS`` (zero), or ``STEP_TOO_SMALL`` when the
                 proposed step falls at or below ``dt_min``.
             """
             nrm2 = error_norm(error, state, state_prev)
 
             accept = nrm2 <= typed_one
-            accept_out[0] = int32(1) if accept else int32(0)
+            accept_out[0] = accept
 
             gaintmp = precision(safety * nrm2 ** (-order_exponent))
             gain = clamp(gaintmp, min_step_shrink, max_step_growth)

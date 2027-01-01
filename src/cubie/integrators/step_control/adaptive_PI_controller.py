@@ -30,7 +30,7 @@ See Also
 
 from typing import Any, Callable
 
-from numba_cuda_mlir.types import int32
+from numba_cuda_mlir.types import uint32
 from cubie._cudasim_extensions import cuda
 from attrs import field, frozen
 
@@ -158,8 +158,8 @@ class AdaptivePIController(BaseAdaptiveStepController):
             deadband_max == typed_one
         )
         precision = self.compile_settings.numba_precision
-        success = int32(CUBIE_RESULT_CODES.SUCCESS)
-        step_too_small = int32(CUBIE_RESULT_CODES.STEP_TOO_SMALL)
+        success = uint32(CUBIE_RESULT_CODES.SUCCESS)
+        step_too_small = uint32(CUBIE_RESULT_CODES.STEP_TOO_SMALL)
 
         # step sizes and norms can be approximate - fastmath is fine
         # no cover: start
@@ -191,7 +191,7 @@ class AdaptivePIController(BaseAdaptiveStepController):
                 Previous state vector.
             error : device array
                 Estimated local error vector.
-            niters : int32
+            niters : uint32
                 Newton iteration count for the current step.
             truncated : bool
                 True when the loop forced the step onto an output
@@ -205,7 +205,7 @@ class AdaptivePIController(BaseAdaptiveStepController):
 
             Returns
             -------
-            int32
+            uint32
                 ``SUCCESS`` (zero), or ``STEP_TOO_SMALL`` when the
                 proposed step falls at or below ``dt_min``.
             """
@@ -216,7 +216,7 @@ class AdaptivePIController(BaseAdaptiveStepController):
             err_prev = timestep_buffer[0]
             nrm2 = error_norm(error, state, state_prev)
             accept = nrm2 <= typed_one
-            accept_out[0] = int32(1) if accept else int32(0)
+            accept_out[0] = accept
 
             gain_current = precision(nrm2 ** (-expo1))
             # Fall back to the current error when err_prev is unset.

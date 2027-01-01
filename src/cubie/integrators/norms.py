@@ -16,8 +16,8 @@ linear solvers, and implicit Newton updates:
 from typing import Callable, Optional, Tuple
 from warnings import warn
 
-from numpy import asarray, finfo, int32 as np_int32, ndarray
-from numba_cuda_mlir.types import int32
+from numpy import asarray, finfo, uint32 as np_uint32, ndarray
+from numba_cuda_mlir.types import uint32
 from cubie._cudasim_extensions import cuda
 from cubie.backend.intrinsics import unroll_if
 from attrs import define, field, Converter, frozen, validators
@@ -289,7 +289,7 @@ class ScaledNorm(MultipleInstanceCUDAFactory):
         inv_n = config.inv_n
 
         typed_zero = numba_precision(0.0)
-        n_val = int32(n)
+        n_val = uint32(n)
         unroll_norms = config.unroll.unroll_norms
 
         # no cover: start
@@ -375,9 +375,9 @@ class TiledScaledNorm(ScaledNorm):
         rtol = config.rtol
         numba_precision = config.numba_precision
         inv_n = config.inv_n
-        n_val = int32(config.solver_width)
+        n_val = uint32(config.solver_width)
         unroll_norms = config.unroll.unroll_norms
-        state_n = int32(config.n_states)
+        state_n = uint32(config.n_states)
 
         typed_zero = numba_precision(0.0)
 
@@ -429,7 +429,7 @@ class DIRKCorrectionNorm(CorrectionNorm):
         rtol = config.rtol
         inv_n = config.inv_n
         numba_precision = config.numba_precision
-        n_val = int32(config.solver_width)
+        n_val = uint32(config.solver_width)
         unroll_norms = config.unroll.unroll_norms
         typed_zero = numba_precision(0.0)
 
@@ -470,10 +470,10 @@ class FIRKCorrectionNorm(CorrectionNorm):
         rtol = config.rtol
         inv_n = config.inv_n
         numba_precision = config.numba_precision
-        n_val = int32(config.solver_width)
+        n_val = uint32(config.solver_width)
         unroll_norms = config.unroll.unroll_norms
-        state_n = int32(config.n_states)
-        stage_count = int32(config.stage_count)
+        state_n = uint32(config.n_states)
+        stage_count = uint32(config.stage_count)
         stage_coefficients = config.tableau.a_flat(config.precision)
         typed_zero = numba_precision(0.0)
 
@@ -585,7 +585,7 @@ class TwoRefMaskedScaledNorm(ScaledNorm):
         unroll_norms = config.unroll.unroll_norms
 
         if all(config.mass_flags):
-            n_val = int32(config.n_states)
+            n_val = uint32(config.n_states)
 
             # no cover: start
             @cuda.jit(device=True, inline=True, **jit_kwargs)
@@ -603,8 +603,8 @@ class TwoRefMaskedScaledNorm(ScaledNorm):
             # no cover: end
             return ScaledNormCache(norm_fn=norm_fn)
 
-        flagged_indices = asarray(config.flagged_indices, dtype=np_int32)
-        flagged_count = int32(len(config.flagged_indices))
+        flagged_indices = asarray(config.flagged_indices, dtype=np_uint32)
+        flagged_count = uint32(len(config.flagged_indices))
 
         # no cover: start
         @cuda.jit(device=True, inline=True, **jit_kwargs)

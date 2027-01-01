@@ -37,6 +37,8 @@ from attrs import define, field, frozen, validators
 from numpy import array as np_array
 from numpy import bool_ as np_bool
 
+from numba_cuda_mlir.types import uint32
+
 from cubie._cudasim_extensions import cuda, fmax, fmin
 from cubie._utils import (
     PrecisionDType,
@@ -303,7 +305,7 @@ class StartingStepEstimator(CUDAFactory):
         drivers_fn = config.drivers_fn
         norm_fn = config.norm_fn
         clamp = clamp_factory(config.precision)
-        n_states = config.n_states
+        n_states = uint32(config.n_states)
         has_drivers = drivers_fn is not None and config.n_drivers > 0
         unroll_step_element = config.unroll.unroll_step_element
 

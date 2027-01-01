@@ -50,9 +50,9 @@ from numpy import (
     float64 as np_float64,
     floating,
     int32 as np_int32,
-    int64 as np_int64,
+    uint32 as np_uint32,
 )
-from numba_cuda_mlir.types import float64, int32
+from numba_cuda_mlir.types import float64, uint32
 from cubie._cudasim_extensions import cuda
 
 from attrs import define, field, evolve
@@ -112,7 +112,9 @@ from cubie.outputhandling.output_config import OutputCompileFlags
 from cubie.outputhandling.output_sizes import OutputArrayHeights
 from cubie.integrators.SingleIntegratorRun import SingleIntegratorRun
 from cubie._utils import (
+    MAX_DEVICE_INDEX,
     getype_validator,
+    inrangetype_validator,
     merge_kwargs_into_settings,
     precision_converter,
     precision_validator,
@@ -170,7 +172,9 @@ class RunParams:
         default=1, repr=False, validator=getype_validator(int, 1)
     )
     chunk_length: int = field(
-        default=0, repr=False, validator=getype_validator(int, 0)
+        default=0,
+        repr=False,
+        validator=inrangetype_validator(int, 0, MAX_DEVICE_INDEX),
     )
     precision: type = field(
         default=np_float64,
@@ -270,8 +274,12 @@ class DurationCounts:
 
     output_length: int
     summaries_length: int
-    save_events: int
-    summary_samples: int
+    save_events: int = field(
+        validator=inrangetype_validator(int, 0, MAX_DEVICE_INDEX)
+    )
+    summary_samples: int = field(
+        validator=inrangetype_validator(int, 0, MAX_DEVICE_INDEX)
+    )
 
 
 @define()
@@ -657,9 +665,9 @@ class BatchSolverKernel(CUDAFactory):
             precision(0.0),  # duration
             precision(0.0),  # warmup
             precision(0.0),  # t0
-            np_int32(0),  # save count
-            np_int32(0),  # summary count
-            1,  # runs
+            np_uint32(0),  # save count
+            np_uint32(0),  # summary count
+            np_uint32(0),  # runs
         )
         self._specialization_cache = (precision, args)
         return args
@@ -699,8 +707,8 @@ class BatchSolverKernel(CUDAFactory):
         """Return the kernel's positional arguments for one chunk."""
         duration, warmup, t0 = chunk_run_params.time_scalars
         counts = self._duration_counts(duration)
-        save_count = np_int32(counts.save_events)
-        summary_count = np_int32(counts.summary_samples)
+        save_count = np_uint32(counts.save_events)
+        summary_count = np_uint32(counts.summary_samples)
         return (
             self.input_arrays.device_initial_values,
             self.input_arrays.device_parameters,
@@ -716,7 +724,7 @@ class BatchSolverKernel(CUDAFactory):
             t0,
             save_count,
             summary_count,
-            np_int64(chunk_run_params.runs),
+            np_uint32(chunk_run_params.runs),
         )
 
     def _prepare_batch(
@@ -1146,20 +1154,12 @@ class BatchSolverKernel(CUDAFactory):
 
         loopfunction = self.single_integrator.device_function
 
-        output_flags = self.active_outputs
-        save_state = output_flags.state
-        save_observables = output_flags.observables
-        save_state_summaries = output_flags.state_summaries
-        save_observable_summaries = output_flags.observable_summaries
-        save_iteration_counters = output_flags.iteration_counters
-        read_params = self.system_sizes.swept_parameters > 0
-        needs_padding = self.shared_memory_needs_padding
-
-        shared_elems_per_run = self.shared_memory_elements
         f32_per_element = 2 if (precision is float64) else 1
-        f32_pad_perrun = 1 if needs_padding else 0
-        run_stride_f32 = int(
-            (f32_per_element * shared_elems_per_run + f32_pad_perrun)
+        shared_f32_per_run = uint32(
+            f32_per_element * self.shared_memory_elements
+        )
+        run_stride_f32 = shared_f32_per_run + int(
+            self.shared_memory_needs_padding
         )
 
         # Get memory allocators from buffer registry
@@ -1230,54 +1230,38 @@ class BatchSolverKernel(CUDAFactory):
             None
                 The device kernel performs integration for its side effects.
             """
-            tx = int32(cuda.threadIdx.x)
-            ty = int32(cuda.threadIdx.y)
-            block_index = int32(cuda.blockIdx.x)
-            runs_per_block = int32(cuda.blockDim.y)
-            run_index = int32(runs_per_block * block_index + ty)
+            tx = uint32(cuda.threadIdx.x)
+            ty = uint32(cuda.threadIdx.y)
+            block_index = uint32(cuda.blockIdx.x)
+            runs_per_block = uint32(cuda.blockDim.y)
+            run_index = runs_per_block * block_index + ty
             if run_index >= n_runs:
                 return None
             shared_memory = alloc_shared()
             persistent_local = alloc_persistent()
             c_coefficients = cuda.const.array_like(d_coefficients)
-            run_idx_low = int32(ty * run_stride_f32)
-            run_idx_high = int32(
-                run_idx_low + f32_per_element * shared_elems_per_run
-            )
+            run_idx_low = ty * run_stride_f32
+            run_idx_high = run_idx_low + shared_f32_per_run
             rx_shared_memory = shared_memory[run_idx_low:run_idx_high].view(
                 precision
             )
-            rx_inits = inits[:, run_index]
-            rx_params = params[:, run_index * read_params]
-            rx_state = state_output[:, :, run_index * save_state]
-            rx_observables = observables_output[
-                :, :, run_index * save_observables
-            ]
-            rx_state_summaries = state_summaries_output[
-                :, :, run_index * save_state_summaries
-            ]
-            rx_observables_summaries = observables_summaries_output[
-                :, :, run_index * save_observable_summaries
-            ]
-            rx_iteration_counters = iteration_counters_output[
-                :, :, run_index * save_iteration_counters
-            ]
             status = loopfunction(
-                rx_inits,
-                rx_params,
+                inits,
+                params,
                 c_coefficients,
                 rx_shared_memory,
                 persistent_local,
-                rx_state,
-                rx_observables,
-                rx_state_summaries,
-                rx_observables_summaries,
-                rx_iteration_counters,
+                state_output,
+                observables_output,
+                state_summaries_output,
+                observables_summaries_output,
+                iteration_counters_output,
                 duration,
                 warmup,
                 t0,
                 save_count,
                 summary_count,
+                run_index,
             )
             if tx == 0:
                 status_codes_output[run_index] = status

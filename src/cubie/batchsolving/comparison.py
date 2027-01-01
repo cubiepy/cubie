@@ -33,6 +33,7 @@ from numpy import int32 as np_int32
 from numpy import intp as np_intp
 from numpy import ndarray
 from numpy import take as np_take
+from numpy import uint32 as np_uint32
 
 from cubie.backend.utils import (
     active_blocks_per_multiprocessor,
@@ -107,7 +108,7 @@ def busy_launch(stream: Any) -> None:
     threads = hardware.max_threads_per_multiprocessor // blocks_per_sm
     blocks = blocks_per_sm * hardware.multiprocessor_count
     sink = cuda.device_array(1, dtype="float32")
-    _busy_kernel[blocks, threads, stream](sink, BUSY_CHAIN)
+    _busy_kernel[blocks, threads, stream](sink, np_uint32(BUSY_CHAIN))
 
 
 def warm_clocks(stream: Any) -> float:

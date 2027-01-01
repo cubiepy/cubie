@@ -30,8 +30,8 @@ See Also
 from typing import Any, Callable, Dict, Optional, Tuple
 
 from attrs import field, validators, frozen
-from numpy import int32 as np_int32
-from numba_cuda_mlir.types import int32
+from numpy import uint32 as np_uint32
+from numba_cuda_mlir.types import uint32
 from cubie._cudasim_extensions import cuda
 from cubie.CUDAFactory import (
     UnrollChoice,
@@ -335,7 +335,7 @@ class FIRKStep(ODEImplicitStep):
             self,
             1 if self.smooth_error else 0,
             "local",
-            dtype=np_int32,
+            dtype=np_uint32,
         )
         if self.smooth_error:
             # Reuse solver_shared, which is unused after the solve completes.
@@ -562,11 +562,11 @@ class FIRKStep(ODEImplicitStep):
 
         nonlinear_solver_fn = solver_function
 
-        n = int32(n)
+        n = uint32(n)
         unroll_stage = self.compile_settings.unroll.unroll_stage
         unroll_step_element = self.compile_settings.unroll.unroll_step_element
-        n_drivers = int32(n_drivers)
-        stage_count = int32(self.stage_count)
+        n_drivers = uint32(n_drivers)
+        stage_count = uint32(self.stage_count)
 
         has_evaluate_driver_at_t = drivers_fn is not None
 
@@ -574,7 +574,7 @@ class FIRKStep(ODEImplicitStep):
         stage_rhs_coeffs = tableau.a_flat(precision)
         solution_weights = tableau.typed_vector(tableau.b, precision)
         typed_zero = numba_precision(0.0)
-        success = int32(CUBIE_RESULT_CODES.SUCCESS)
+        success = uint32(CUBIE_RESULT_CODES.SUCCESS)
         error_weights = self.error_weights
         stage_time_fractions = tableau.typed_vector(tableau.c, precision)
 
@@ -584,10 +584,10 @@ class FIRKStep(ODEImplicitStep):
         b_row = tableau.b_matches_a_row
         b_hat_row = self.error_row
         if b_row is not None:
-            b_row = int32(b_row)
+            b_row = uint32(b_row)
         captures_error = b_hat_row is not None
         if captures_error:
-            b_hat_row = int32(b_hat_row)
+            b_hat_row = uint32(b_hat_row)
 
         smoothing_gamma = config.smoothing_gamma
 
@@ -645,11 +645,11 @@ class FIRKStep(ODEImplicitStep):
             #     numba_precision[::1],
             #     numba_precision,
             #     numba_precision,
-            #     int32,
-            #     int32,
+            #     boolean,
+            #     boolean,
             #     numba_precision[::1],
             #     numba_precision[::1],
-            #     int32[::1],
+            #     uint32[::1],
             # ),
             device=True,
             inline=True,
@@ -724,11 +724,9 @@ class FIRKStep(ODEImplicitStep):
                 )
                 step_ratio = dt_scalar / safe_previous_dt
                 # Predict only from an accepted step within the ceiling.
-                first_step = first_step_flag != int32(0)
-                previous_accepted = accepted_flag != int32(0)
                 apply_prediction = (
-                    (not first_step)
-                    and previous_accepted
+                    (not first_step_flag)
+                    and accepted_flag
                     and (step_ratio <= max_step_ratio)
                 )
                 predict_stages(
@@ -785,7 +783,7 @@ class FIRKStep(ODEImplicitStep):
                 solver_persistent,
                 counters,
             )
-            status_code = int32(status_code | solver_status)
+            status_code |= solver_status
 
             for stage_idx in unroll_if(range(stage_count), unroll_stage):
                 if has_evaluate_driver_at_t:
@@ -871,7 +869,7 @@ class FIRKStep(ODEImplicitStep):
                         - smoothing_gamma * dt_scalar * error[idx]
                     )
                     error[idx] = stage_state[idx]
-                error_solve_iters[0] = int32(0)
+                error_solve_iters[0] = 0
 
                 # Solve error at step-start jacobian, discard status.
                 error_solver(

@@ -45,13 +45,14 @@ algorithm name or `ButcherTableau` to the matching factory.
 - Every compiled step function has the same signature: `(state, proposed_state,
   parameters, driver_coefficients, drivers_buffer, proposed_drivers,
   observables, proposed_observables, error, dt_scalar, time_scalar,
-  first_step_flag, accepted_flag, shared, persistent_local, counters)`.
+  first_step_flag, accepted_flag, shared, persistent_local, counters)`. The
+  two flags are booleans.
 - Cubie allocates `error` with length `n_states` only when `uses_error` is
   `True` (`has_error_estimate and is_adaptive`, where `is_adaptive` comes from
   the controller). Otherwise `error` has length zero, cubie compiles out the
   error estimate, and cubie returns zeros from `error_weights`. In
   `CrankNicolsonStep`, cubie overrides `uses_error` to `True`.
-- Every step returns an `int32` status (`../AGENTS.md` lists the codes). In
+- Every step returns a `uint32` status (`../AGENTS.md` lists the codes). In
   implicit steps, cubie bitwise-ORs in each stage solve's status, and in
   explicit steps cubie returns `SUCCESS`. In the loop, cubie zeroes `counters`
   before every step and adds to it on each solve: `[0]` counts Newton
@@ -211,7 +212,7 @@ When `ImplicitStepConfig.inexact_newton` is `True` (default `False` on the
 config, overridden per algorithm in defaults), cubie freezes the Newton
 iteration matrix at the start of each step while keeping the residual exact.
 For frozen-J solves, cubie wires a per-step prepare function
-(`(state, parameters, drivers, t, h, cached_aux) -> int32`, OR'd into the step
+(`(state, parameters, drivers, t, h, cached_aux) -> uint32`, OR'd into the step
 status) into `compile_settings.prepare_jacobian_fn`, resizes
 `cached_auxiliaries`, and sets `use_cached_auxiliaries=True` on the solver.
 With LU, `ImplicitStepConfig.prefactored` (default `True`) controls whether
@@ -237,5 +238,5 @@ both flags and always prefactors.
   `time_derivative_rhs`, paired with variant kwargs).
 
 ### External
-- `numba` (`cuda`, `int32`), `attrs`, `numpy` (coefficient math and
+- `numba` (`cuda`, `uint32`), `attrs`, `numpy` (coefficient math and
   embedded-weight solves).

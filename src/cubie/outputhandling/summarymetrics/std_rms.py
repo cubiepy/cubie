@@ -70,8 +70,8 @@ class StdRms(SummaryMetric):
         # no cover: start
         @cuda.jit(
             # [
-            #     "float32, float32[::1], int32, int32",
-            #     "float64, float64[::1], int32, int32",
+            #     "float32, float32[::1], uint32, uint32",
+            #     "float64, float64[::1], uint32, uint32",
             # ],
             device=True,
             inline=True,
@@ -109,8 +109,8 @@ class StdRms(SummaryMetric):
 
         @cuda.jit(
             # [
-            #     "float32[::1], float32[::1], int32, int32",
-            #     "float64[::1], float64[::1], int32, int32",
+            #     "float32[::1], float32[::1], uint32, uint32",
+            #     "float64[::1], float64[::1], uint32, uint32",
             # ],
             device=True,
             inline=True,

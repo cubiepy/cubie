@@ -589,7 +589,7 @@ def test_error_solver_solves_the_at_state_dense_system(
     rhs_dev = cuda.to_device(rhs.copy(), stream=stream)
     shared_dev = cuda.to_device(np.zeros(256), stream=stream)
     persistent_dev = cuda.to_device(np.zeros(256), stream=stream)
-    iters_dev = cuda.to_device(np.zeros(1, dtype=np.int32), stream=stream)
+    iters_dev = cuda.to_device(np.zeros(1, dtype=np.uint32), stream=stream)
     status_dev = cuda.to_device(
         np.zeros(1, dtype=np.int32), stream=stream
     )
@@ -690,7 +690,7 @@ def _run_one_device_step(step, params, state, dt, time_value):
         proposed_observables = cuda.local.array(
             1, dtype=numba_precision
         )
-        counters = cuda.local.array(2, dtype=np.int32)
+        counters = cuda.local.array(2, dtype=np.uint32)
         for i in range(persistent_len):
             persistent[i] = numba_precision(0.0)
         counters[0] = 0
@@ -707,8 +707,8 @@ def _run_one_device_step(step, params, state, dt, time_value):
             error_out,
             numba_precision(dt),
             numba_precision(time_value),
-            np.int32(1),
-            np.int32(1),
+            True,
+            True,
             shared,
             persistent,
             counters,

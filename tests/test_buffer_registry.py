@@ -121,6 +121,8 @@ def test_cuda_buffer_invalid_dtype_raises():
         pytest.param(np.float32, id="float32"),
         pytest.param(np.float64, id="float64"),
         pytest.param(np.float16, id="float16"),
+        pytest.param(np.bool_, id="bool"),
+        pytest.param(np.uint32, id="uint32"),
         pytest.param(np.int32, id="int32"),
         pytest.param(np.int64, id="int64"),
     ],

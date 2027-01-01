@@ -15,7 +15,7 @@ See Also
 
 from typing import Callable, Optional
 
-from numba_cuda_mlir.types import int32
+from numba_cuda_mlir.types import uint32
 from cubie._cudasim_extensions import cuda
 from cubie.backend.intrinsics import unroll_if
 
@@ -124,9 +124,9 @@ class ExplicitEulerStep(ODEExplicitStep):
         """
 
         has_evaluate_driver_at_t = drivers_fn is not None
-        n = int32(n)
+        n = uint32(n)
         unroll_step_element = self.compile_settings.unroll.unroll_step_element
-        success = int32(CUBIE_RESULT_CODES.SUCCESS)
+        success = uint32(CUBIE_RESULT_CODES.SUCCESS)
 
         # no cover: start
         @cuda.jit(
@@ -142,11 +142,11 @@ class ExplicitEulerStep(ODEExplicitStep):
             #     numba_precision[::1],
             #     numba_precision,
             #     numba_precision,
-            #     int32,
-            #     int32,
+            #     boolean,
+            #     boolean,
             #     numba_precision[::1],
             #     numba_precision[::1],
-            #     int32[::1],
+            #     uint32[::1],
             # ),
             device=True,
             inline=True,
@@ -198,15 +198,15 @@ class ExplicitEulerStep(ODEExplicitStep):
                 Scalar containing the proposed step size.
             time_scalar
                 Scalar containing the current simulation time.
-            first_step_flag : int32
-                Non-zero on the first step of the integration.
-            accepted_flag : int32
-                Non-zero when the previous step was accepted.
+            first_step_flag : bool
+                True on the first step of the integration.
+            accepted_flag : bool
+                True when the previous step was accepted.
             shared
                 Device array providing shared scratch buffers.
             persistent_local
                 Device array for persistent local storage (unused here).
-            counters : int32 array
+            counters : uint32 array
                 Diagnostic counter array (unused here).
 
             Returns

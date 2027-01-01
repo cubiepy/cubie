@@ -34,7 +34,7 @@ missing and resolves `__version__` through
 ## Key Files
 | File | Description |
 |------|-------------|
-| `__init__.py` | Package entry point where cubie checks that `numba-cuda-mlir` is installed, imports `backend/_mlir_compat` and `backend/_mlir_cubie_extensions`, star-imports subpackages, and defines `__all__` and `__version__`. |
+| `__init__.py` | Package entry point where cubie checks that `numba-cuda-mlir` is installed, imports `backend/_mlir_compat`, `backend/_mlir_cubie_extensions`, and `backend/_integer_typing`, star-imports subpackages, and defines `__all__` and `__version__`. |
 | `CUDAFactory.py` | Core cached-compilation framework where cubie defines `DerivedValues` (the `_derived` memo inherited by `CUDAFactory` and `Solver`), `CUDAFactory` (ABC exposing `jit_kwargs` for `@cuda.jit`, `update` which merges, flattens groups, and raises, and `_update` as the subclass hook), `FrozenSettings` (frozen attrs base whose `update(updates)` returns `(replacement, recognised, changed)` after running converters and validators on the replacement), `values_differ`, `build_config` (builds a config from a settings mapping, routing loose keys such as `unroll_*` and `lineinfo` to nested `FrozenSettings` fields), `nested_config_fields`, `JITFlags` (defaults from `backend.jit.JIT_FLAG_DEFAULTS`), `UnrollFlags`, `UnrollChoice`, `unroll_flag_converter`, `ALL_UNROLL_PARAMETERS`, `CUDAFactoryConfig`, `_CubieConfigBase`, `CUDADispatcherCache`, and the `MultipleInstance*` variants. In `CUDAFactory.settings_dict`, cubie merges every direct child factory's `settings_dict`, overlays the config's `init_kwargs`, and filters by `settings_keys` (`None` keeps every key). Override `settings_dict` when a factory derives values so you return them only as given. In `copy()`, cubie calls `type(self)(**settings_dict)`, so override `copy()` on factories that take a system. Cubie derives all config hashes from `_serialize`. |
 | `_serialize.py` | Versioned typed canonical serializer where cubie defines `canonical_bytes` and `canonical_digest` with explicit type tags and length prefixes over the compile-setting value domain (unsupported values raise with no `str()` fallback). Cubie derives every semantic identity (`values_hash`, `config_hash`, helper source and member hashes, swept and fixed parameters) from this serializer, prefixing every digest with `SCHEMA_VERSION`. Implement `_cubie_canonical_()` on custom value objects so cubie can hash them. |
 | `_env.py` | `CUBIE_*` environment-variable registry where cubie defines `env_bool`, `lineinfo_default` (`CUBIE_LINEINFO`), `cache_dir_default` (`CUBIE_CACHE_DIR`), `kernel_cache_dir_default` (`CUBIE_KERNEL_CACHE_DIR`), `max_cache_entries_default` (`CUBIE_MAX_CACHE_ENTRIES`), `operation_ordering_default` (`CUBIE_OPERATION_ORDERING`, the codegen ordering-policy default used by every `operation_ordering` signature default), and `block_schedule_default`, `active_block_schedule`, and `set_active_block_schedule` (`CUBIE_BLOCK_SCHEDULE`, the typed-IR scheduler policy, defaulting to `anchor_dfs`). Cubie folds the active block schedule into the kernel-cache fingerprint. Cubie treats environment values as defaults so explicit solver arguments always win. |
@@ -195,7 +195,7 @@ these conventions.
   re-registration. If you alias a buffer against persistent storage, cubie
   gives it its own allocation instead.
 - Cubie defaults a buffer's `dtype` to the parent's precision. For other
-  element types (such as `np_int32` counters), pass `dtype=` so cubie returns
+  element types (such as `np_uint32` counters), pass `dtype=` so cubie returns
   the slice as a `view` of the parent array.
 - In a child `AGENTS.md`, list only the buffers that subpackage registers and
   do not repeat how the registry works.
@@ -221,6 +221,16 @@ dimension to 1) before allocating.
   warp-voted iteration loops, use `unroll_newton_exits` (Newton and DAE
   initialiser) or `unroll_krylov_exits` (Krylov). For runtime-bounded loops,
   use plain `range`.
+- Use `uint32` for every integer that cannot be negative, and `int32` for
+  every other integer. Do not mix the two in one expression, because
+  `numba-cuda-mlir` then widens the result to 64 bits.
+- Write integer literals bare in expressions (`save_idx += 1`,
+  `save_idx < 2`). Cast a literal where it sets the type of a value, such as
+  a counter's first value (`save_idx = uint32(0)`), a `cuda.selp` argument,
+  or a returned status.
+- Subtract `uint32` values only where the result cannot be negative, because
+  the result wraps below zero.
+- Validate sizes and counts against `_utils.MAX_DEVICE_INDEX`.
 - Prefer `cuda.selp` over branches, except on closure constants that the
   compiler prunes.
 - Let all threads compute and gate their commits rather than their
